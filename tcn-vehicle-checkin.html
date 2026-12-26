@@ -384,7 +384,7 @@ input.switch:checked::after{left:25px}
     </div>
   </section>
 
-  <div class="foot-note"><span data-i18n="foot">Records are saved on this phone (localStorage) and merge into index.html.</span> · <a href="index.html" target="_blank" rel="noopener">index.html</a></div>
+  <div class="foot-note"><span data-i18n="foot">Records are saved on this phone and sent to Google Sheets (queued when offline) — shown in index.html.</span> · <a href="index.html" target="_blank" rel="noopener">index.html</a></div>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -483,7 +483,7 @@ en:{
   offEmpty:'Nothing waiting to send.', offPending:'Pending',
   offKind_trip_start:'Trip start', offKind_stop:'Work log', offKind_trip_end:'Trip end',
   offAdded:'saved to offline queue ({n} pending)', offOnlineGo:'Back online', offOfflineGo:'Offline — saving on this phone',
-  offOnlineToast:'Back online — sending {n} queued item(s)', offSyncedToast:'Offline queue sent ({n} item(s))', offNoNet:'Still offline — will send when connected', offLastSync:'last sync',
+  offOnlineToast:'Back online — sending {n} queued item(s)', offSyncedToast:'Offline queue sent ({n} item(s))', offNoNet:'Still offline — will send when connected', offLastSync:'last sync', offSendFail:'Could not send — kept in the offline queue (will retry)',
   vtype_bus:'Bus', vtype_dredging:'Vacuum / Dredging Truck', vtype_water_tanker:'Water Tanker', vtype_heavy_equipment:'Heavy Equipment', vtype_other:'Other',
   vsub_excavator:'Excavator', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader (Sweeper)',
   lblStartZone:'Start zone (manual)', btnGps:'Measure current GPS', gpsWait:'Locating…',
@@ -507,7 +507,7 @@ en:{
   type_electrical:'Electrical', type_plumbing:'Plumbing', type_ac:'AC', type_boiler:'Boiler', type_other:'Other',
   status_done:'Done', status_progress:'In progress', status_issue:'Needs action',
   stopOngoing:'ongoing', minTxt:'min', startWord:'Start', endWord:'End',
-  foot:'Records are saved on this phone (localStorage) and merge into index.html.'
+  foot:'Records are saved on this phone and sent to Google Sheets (queued when offline) — shown in index.html.'
 },
 bn:{
   appTitle:'ভেহিকেল ট্রিপ চেক-ইন', appSub:'বিএনসিপি ক্যাম্প · বিসমায়াহ',
@@ -526,7 +526,7 @@ bn:{
   offEmpty:'পাঠানোর জন্য কিছু অপেক্ষমাণ নেই।', offPending:'অপেক্ষমাণ',
   offKind_trip_start:'ট্রিপ শুরু', offKind_stop:'কাজের রেকর্ড', offKind_trip_end:'ট্রিপ শেষ',
   offAdded:'অফলাইন কিউতে সেভ হয়েছে ({n} টি অপেক্ষমাণ)', offOnlineGo:'আবার অনলাইনে', offOfflineGo:'অফলাইন — ফোনে সেভ হচ্ছে',
-  offOnlineToast:'আবার অনলাইনে — {n} টি অপেক্ষমাণ পাঠানো হচ্ছে', offSyncedToast:'অফলাইন কিউ পাঠানো হয়েছে ({n} টি)', offNoNet:'এখনো অফলাইন — সংযোগ এলে পাঠানো হবে', offLastSync:'শেষ সিঙ্ক',
+  offOnlineToast:'আবার অনলাইনে — {n} টি অপেক্ষমাণ পাঠানো হচ্ছে', offSyncedToast:'অফলাইন কিউ পাঠানো হয়েছে ({n} টি)', offNoNet:'এখনো অফলাইন — সংযোগ এলে পাঠানো হবে', offLastSync:'শেষ সিঙ্ক', offSendFail:'পাঠানো যায়নি — অফলাইন কিউতে রাখা হয়েছে (আবার চেষ্টা হবে)',
   vtype_bus:'বাস', vtype_dredging:'ভ্যাকুয়াম / সাকশন ট্রাক', vtype_water_tanker:'ওয়াটার ট্যাঙ্কার', vtype_heavy_equipment:'ভারী যন্ত্রপাতি', vtype_other:'অন্যান্য',
   vsub_excavator:'এক্সকাভেটর', vsub_forklift:'ফর্কলিফট', vsub_skid_loader:'স্কিড লোডার (সুইপার)',
   lblStartZone:'শুরুর জোন (নিজে বাছুন)', btnGps:'বর্তমান জিপিএস নিন', gpsWait:'অবস্থান খোঁজা হচ্ছে…',
@@ -550,7 +550,7 @@ bn:{
   type_electrical:'বিদ্যুৎ', type_plumbing:'পানি/পাইপ', type_ac:'এসি', type_boiler:'বয়লার', type_other:'অন্যান্য',
   status_done:'সম্পন্ন', status_progress:'চলমান', status_issue:'ব্যবস্থা দরকার',
   stopOngoing:'চলমান', minTxt:'মিনিট', startWord:'শুরু', endWord:'শেষ',
-  foot:'রেকর্ড এই ফোনে (localStorage) সেভ হয় এবং index.html-এ যোগ হয়।'
+  foot:'রেকর্ড এই ফোনে সেভ হয় ও Google Sheets-এ পাঠানো হয় (অফলাইনে কিউতে থাকে) — index.html-এ দেখা যায়।'
 },
 kr:{
   appTitle:'차량 운행 기록', appSub:'BNCP 캠프 · 비스마야',
@@ -569,7 +569,7 @@ kr:{
   offEmpty:'전송 대기 중인 항목이 없습니다.', offPending:'대기',
   offKind_trip_start:'운행 시작', offKind_stop:'작업 기록', offKind_trip_end:'운행 종료',
   offAdded:'오프라인 대기함에 저장됨 ({n}건 대기)', offOnlineGo:'다시 온라인', offOfflineGo:'오프라인 — 이 폰에 임시 저장됩니다',
-  offOnlineToast:'다시 온라인 — 대기 중 {n}건 전송 시작', offSyncedToast:'오프라인 대기함 전송 완료 ({n}건)', offNoNet:'아직 오프라인 — 연결되면 전송됩니다', offLastSync:'마지막 전송',
+  offOnlineToast:'다시 온라인 — 대기 중 {n}건 전송 시작', offSyncedToast:'오프라인 대기함 전송 완료 ({n}건)', offNoNet:'아직 오프라인 — 연결되면 전송됩니다', offLastSync:'마지막 전송', offSendFail:'전송 실패 — 오프라인 대기함에 보관됨 (다시 시도합니다)',
   vtype_bus:'버스 차량', vtype_dredging:'준설 차량', vtype_water_tanker:'워터 탱크로리', vtype_heavy_equipment:'중장비', vtype_other:'기타',
   vsub_excavator:'굴착기', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더 (스위퍼)',
   lblStartZone:'출발 구역 (수동 선택)', btnGps:'현재 GPS 측정', gpsWait:'위치 확인 중…',
@@ -593,7 +593,7 @@ kr:{
   type_electrical:'전기', type_plumbing:'배관', type_ac:'에어컨', type_boiler:'보일러', type_other:'기타',
   status_done:'완료', status_progress:'진행 중', status_issue:'조치 필요',
   stopOngoing:'진행 중', minTxt:'분', startWord:'출발', endWord:'종료',
-  foot:'기록은 이 폰(localStorage)에 저장되어 index.html에 합산됩니다.'
+  foot:'기록은 이 폰에 저장되고 Google 시트로 전송됩니다(오프라인 시 대기함 보관) — index.html에 합산.'
 }
 };
 var lang='en';
@@ -658,7 +658,7 @@ function findTrip(id){
 
 /* ---------- 오프라인 대기함 (bncp.vehicleOfflineQueue.v1) ---------- */
 var OFFLINE_KEY='bncp.vehicleOfflineQueue.v1';
-var SYNC_ENDPOINT=''; /* 나중에 Code.gs 배포 URL을 넣으면 실전 전송 (지금은 시안 · 모의 성공) */
+var SYNC_ENDPOINT='https://script.google.com/macros/s/AKfycbyKGXVGCpd533Wp-ue2YDAyDgZ0vaITsiQNnFP0Okhg7jf-mrDl_1JcV7BZylE7-Ck_JQ/exec'; /* 라이브 Apps Script Web App — POST action=vehicleSync 실전 전송 */
 function isOnline(){ return (typeof navigator!=='undefined' && typeof navigator.onLine==='boolean') ? navigator.onLine : true; }
 function loadQueue(){ try{ var q=JSON.parse(localStorage.getItem(OFFLINE_KEY)||'null'); if(q && Array.isArray(q.items)) return q; }catch(e){} return {v:1, items:[], lastSyncAt:null}; }
 var offlineQ=loadQueue();
@@ -671,10 +671,17 @@ function enqueueOffline(kind, tripId, payload, label, sub){
   return item;
 }
 function sendQueueItem(item){
-  if(SYNC_ENDPOINT){
-    return fetch(SYNC_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'vehicleSync', item:item})}).then(function(r){ return !!(r && r.ok); }).catch(function(){ return false; });
-  }
-  return Promise.resolve(true);
+  if(!SYNC_ENDPOINT) return Promise.resolve(false);
+  /* Apps Script CORS 안전 방식: text/plain 본문(프리플라이트 없음) · 응답 JSON의 ok:true + saved/duplicate 확인 */
+  return fetch(SYNC_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'vehicleSync', item:item})})
+    .then(function(r){
+      if(!(r && r.ok)) return false;
+      return r.text().then(function(txt){
+        if(!txt) return false;
+        try{ var d=JSON.parse(txt); return !!(d && d.ok===true && (d.saved===true || d.duplicate===true)); }
+        catch(e){ return false; }
+      });
+    }).catch(function(){ return false; });
 }
 function markTripPending(tripId, pending){
   for(var d in store.days){ var trs=(store.days[d]&&store.days[d].trips)||[]; for(var i=0;i<trs.length;i++){ if(trs[i].id===tripId) trs[i].pendingSync=!!pending; } }
@@ -686,12 +693,12 @@ function flushQueue(showToast){
   if(!pendingCount()){ renderOffline(); return; }
   if(!isOnline()){ if(showToast) toast(T('offNoNet')); renderOffline(); return; }
   syncBusy=true; renderOffline();
-  var items=offlineQ.items.slice(); var sent=0;
+  var items=offlineQ.items.slice(); var sent=0, failed=0;
   var chain=Promise.resolve();
   items.forEach(function(it){
     chain=chain.then(function(){
       return sendQueueItem(it).then(function(ok){
-        if(!ok) return;
+        if(!ok){ failed++; return; } /* 실패한 항목은 대기함에 그대로 보존 → 다음 온라인/수동 전송 때 재시도 */
         offlineQ.items=offlineQ.items.filter(function(x){ return x.id!==it.id; });
         sent++;
       });
@@ -705,6 +712,8 @@ function flushQueue(showToast){
     saveStore();
     render();
     if(sent) toast(T('offSyncedToast',{n:sent}));
+    else if(failed) toast(T('offSendFail'));
+    if(sent && pendingCount() && isOnline()) flushQueue(false); /* 전송 중 새로 들어온 대기 항목 이어서 전송 */
   });
 }
 function renderOffline(){

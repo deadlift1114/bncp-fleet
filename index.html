@@ -55,6 +55,10 @@ select{font:inherit}
 .pmbanner .live i{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22)}
 .mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.2px;border-radius:999px;padding:4px 10px;white-space:nowrap;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;line-height:1.3}
 .mode-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.mode-badge.sheet{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mode-badge.sheet[data-state="on"]{background:rgba(134,239,172,.24);border-color:rgba(187,247,208,.65)}
+.mode-badge.sheet[data-state="on-zero"]{background:rgba(253,230,138,.20);border-color:rgba(253,230,138,.55)}
+.mode-badge.sheet[data-state="offline"],.mode-badge.sheet[data-state="error"]{background:rgba(255,255,255,.10);border-style:dashed}
 .lang{display:inline-flex;border-radius:999px;overflow:hidden;font-size:11px;font-weight:800;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14)}
 .lang button{background:transparent;border:0;color:rgba(255,255,255,.92);padding:4px 9px;font-size:11px;font-weight:800;line-height:1.25}
 .lang button.on{background:#fff;color:#a8450c}
@@ -281,7 +285,7 @@ select{font:inherit}
 
 /* ===== 반응형 ===== */
 @media (max-width:1080px){
-  .main-grid{grid-template-columns:1fr}
+  .main-grid{grid-template-columns:minmax(0,1fr)}
   .tl-card{max-height:none}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -348,7 +352,7 @@ select{font:inherit}
       </div>
       <div class="pm-side">
         <span class="live"><i></i>LIVE</span>
-        <span class="mode-badge" data-i18n="localBadge">로컬 저장 · 시안</span>
+        <span class="mode-badge sheet" id="sheetBadge" data-state="loading" role="status" aria-live="polite">☁️ 시트 확인 중…</span>
         <span class="lang" id="langSwitch" role="group" aria-label="Language">
           <button type="button" data-lang="ko" class="on">KR</button>
           <button type="button" data-lang="en">EN</button>
@@ -371,7 +375,7 @@ select{font:inherit}
 <main class="board">
   <div class="board-topline">
     <span class="privacy"><svg class="ic"><use href="#ic-lock"/></svg><span data-i18n="privacy">근무 시간 내 운행 시작~종료 시점에만 위치 기록 (퇴근 시 즉시 종료)</span></span>
-    <span class="board-note" style="flex:1 1 320px;min-width:0" data-i18n="boardNote">현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 여기에 실시간으로 합산됩니다 · 외부 CDN 없음 · 100% 오프라인</span>
+    <span class="board-note" style="flex:1 1 320px;min-width:0" data-i18n="boardNote">현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 구글 시트를 거쳐 여기에 실시간으로 합산됩니다 · 외부 CDN 없음</span>
     <a class="btn tcn-link" href="tcn-vehicle-checkin.html" target="_blank" rel="noopener" id="lnkTcn"><svg class="ic"><use href="#ic-phone"/></svg><span data-i18n="tcnLink">현장 입력 화면 (TCN)</span></a>
   </div>
 
@@ -455,8 +459,8 @@ select{font:inherit}
   </section>
 
   <footer class="foot">
-    <span class="vb" data-i18n="verBadge">v2026.12.26 시안</span>
-    <span data-i18n="footNote">BNCP 운행 현황 — 단일 HTML 시안 (localStorage 기반 · 구글 시트 연동 전)</span>
+    <span class="vb" data-i18n="verBadge">v2026.12.26 · 시트 연동</span>
+    <span data-i18n="footNote">BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 이 기기의 로컬 저장 표시)</span>
   </footer>
 </main>
 
@@ -474,6 +478,8 @@ select{font:inherit}
 var SVGNS='http://www.w3.org/2000/svg';
 var STORE_KEY='bncp.vehicleTracker.v1';
 var LANG_KEY='bncp.vehicleTracker.lang';
+var SHEET_ENDPOINT='https://script.google.com/macros/s/AKfycbyKGXVGCpd533Wp-ue2YDAyDgZ0vaITsiQNnFP0Okhg7jf-mrDl_1JcV7BZylE7-Ck_JQ/exec'; /* 라이브 Apps Script Web App — GET ?action=listTrips */
+var SHEET_TIMEOUT_MS=15000;
 var SCALE_KM=0.0008;                              /* 지도 1 unit ≈ 0.8 m → 1000 unit ≈ 0.8 km */
 var VXS=[16,312,568,797,984];                     /* 세로 도로 중심선 x */
 var TYPES=['electrical','plumbing','ac','boiler','other'];
@@ -548,10 +554,12 @@ function workerMeta(name){
 /* ---------- i18n ---------- */
 var I18N={
 ko:{
-  brandSub:'비스마야 캠프 통합 유지관리 포털', crumbHome:'홈', crumb:'운행 현황', localBadge:'로컬 저장 · 시안',
+  brandSub:'비스마야 캠프 통합 유지관리 포털', crumbHome:'홈', crumb:'운행 현황',
+  sheetLoading:'☁️ 시트 확인 중…', sheetConnected:'☁️ 시트 연결됨 ({n}건)', sheetConnectedZero:'☁️ 시트 연결됨 (0건) · 데모 표시',
+  sheetOffline:'📴 오프라인 · 이 기기의 로컬 저장 표시', sheetError:'⚠️ 시트 연결 실패 · 이 기기의 로컬 저장 표시', sheetLastSync:'마지막 동기화 {t}',
   title:'운행 현황', subtitle:'누가 · 언제 · 어디로 이동해서 · 무슨 작업을 했는지 한눈에',
   privacy:'근무 시간 내 운행 시작~종료 시점에만 위치 기록 (퇴근 시 즉시 종료)',
-  boardNote:'현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 여기에 실시간으로 합산됩니다 · 외부 CDN 없음 · 100% 오프라인',
+  boardNote:'현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 구글 시트를 거쳐 여기에 실시간으로 합산됩니다 · 외부 CDN 없음',
   kpi1:'운행 중 차량(명)', kpi2:'오늘 총 이동거리(km)', kpi3:'오늘 완료 작업(건)', kpi4:'정차/작업 합계 시간',
   fDate:'날짜', fWorker:'작업자 / 차량', fVType:'차량 종류', allVehicles:'전체 차량', fVSub:'세부 장비', allHeavy:'전체 중장비', fMgmt:'차량 관리번호', phMgmt:'관리번호 검색…', fZone:'구역', fType:'작업 유형', clear:'필터 초기화',
   vtype_bus:'버스 차량', vtype_dredging:'준설 차량', vtype_water_tanker:'워터 탱크로리', vtype_heavy_equipment:'중장비', vtype_other:'기타',
@@ -562,13 +570,13 @@ ko:{
   play:'동선 재생', pause:'일시정지', resume:'계속 재생', replay:'다시 재생',
   mapTitle:'캠프 구역 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 도로를 따라 이동',
   hudLabel:'재생 시각', tlTitle:'개인별 일일 동선 타임라인', tlHint:'항목을 누르면 지도에서 해당 위치를 보여 줍니다',
-  footNote:'BNCP 운행 현황 — 단일 HTML 시안 (localStorage 기반 · 구글 시트 연동 전)', verBadge:'v2026.12.26 시안',
+  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 이 기기의 로컬 저장 표시)', verBadge:'v2026.12.26 · 시트 연동',
   allDates:'', allWorkers:'전체 작업자', allZones:'전체 구역', allTypes:'전체 유형',
   running:'운행 중', ended:'운행 종료', onTrip:'운행 중', tripEnded:'운행 종료',
   tlStart:'출발', tlEnd:'운행 종료', tlLast:'운행 중 · 마지막 기록',
   wstats:'이동 {km} km · 작업 {n}건 · {time}',
   noData:'선택한 조건에 표시할 기록이 없습니다.',
-  pins:'핀 {n}개', routes:'경로 {n}개', fieldPill:'현장 입력 {n}건 합산',
+  pins:'핀 {n}개', routes:'경로 {n}개', fieldPill:'현장·시트 입력 {n}건 합산',
   refDate:'기준일', latest:'최근 기록', minutes:'분', ongoing:'진행 중', zoomIn:'확대', zoomOut:'축소', zoomReset:'보기 초기화',
   type_electrical:'전기', type_plumbing:'배관', type_ac:'에어컨', type_boiler:'보일러', type_other:'기타',
   status_done:'완료', status_progress:'진행 중', status_issue:'조치 필요',
@@ -576,15 +584,18 @@ ko:{
   dcWho:'작업자 / 차량', noPhoto:'사진 없음', close:'닫기', dwell:'체류',
   kRunSub:'{names}', kRunSubNone:'운행 중인 차량 없음', kDistSub:'{n}대 합계', kDoneSub:'전체 기록 {n}건', kTimeSub:'작업 {n}건 기준',
   toastRefreshed:'현장 입력을 다시 불러왔습니다 (추가 {n}건)', toastRefreshed0:'현장 입력을 다시 불러왔습니다 (변경 없음)',
+  toastRefreshOk:'새로고침 완료 — 시트 {n}건 · 현장 입력 추가 {k}건', toastRefreshFail:'시트에 연결하지 못했습니다 — 이 기기의 로컬 저장만 표시합니다',
   toastReset:'데모 데이터로 초기화했습니다 (이 브라우저의 현장 입력 {n}건 삭제)', toastCsv:'CSV를 내보냈습니다 ({n}건)',
   toastEmpty:'내보낼 기록이 없습니다', toastPlayEnd:'동선 재생 완료',
   csvDate:'날짜', csvWorker:'작업자', csvVehicle:'차량', csvSeq:'순번', csvTime:'시각', csvZone:'구역', csvBuilding:'건물', csvType:'작업유형', csvMemo:'작업내용', csvStatus:'상태', csvDur:'체류(분)', csvLat:'위도', csvLng:'경도', csvKm:'구간거리(km)', csvTrip:'운행ID'
 },
 en:{
-  brandSub:'Bismayah Camp Maintenance Portal', crumbHome:'Home', crumb:'Field Operations', localBadge:'Local storage · mockup',
+  brandSub:'Bismayah Camp Maintenance Portal', crumbHome:'Home', crumb:'Field Operations',
+  sheetLoading:'☁️ Checking sheet…', sheetConnected:'☁️ Sheet connected ({n})', sheetConnectedZero:'☁️ Sheet connected (0) · showing demo',
+  sheetOffline:'📴 Offline · showing data saved on this device', sheetError:'⚠️ Sheet unreachable · showing local data', sheetLastSync:'Last synced {t}',
   title:'Field Operations', subtitle:'Who moved where, when — and what work was done, at a glance',
   privacy:'Location is recorded only between Start Trip and End Trip within work hours (stops immediately at clock-out)',
-  boardNote:'Trips logged on workers\u2019 own phones (tcn-vehicle-checkin.html) merge here live · no external CDN · 100% offline',
+  boardNote:'Trips logged on workers\u2019 own phones (tcn-vehicle-checkin.html) merge live via Google Sheets · no external CDN',
   kpi1:'Vehicles on trip', kpi2:'Total distance today (km)', kpi3:'Work completed today', kpi4:'Total stop/work time',
   fDate:'Date', fWorker:'Worker / Vehicle', fVType:'Vehicle type', allVehicles:'All vehicles', fVSub:'Equipment subtype', allHeavy:'All heavy equipment', fMgmt:'Vehicle Mgmt No.', phMgmt:'Search mgmt no…', fZone:'Zone', fType:'Work type', clear:'Clear filters',
   vtype_bus:'Bus', vtype_dredging:'Vacuum / Dredging Truck', vtype_water_tanker:'Water Tanker', vtype_heavy_equipment:'Heavy Equipment', vtype_other:'Other',
@@ -595,13 +606,13 @@ en:{
   play:'Play route', pause:'Pause', resume:'Resume', replay:'Replay',
   mapTitle:'Camp Zone Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles follow the roads',
   hudLabel:'Playback time', tlTitle:'Daily route timeline by worker', tlHint:'Tap an item to focus it on the map',
-  footNote:'BNCP Field Operations — single-HTML mockup (localStorage only · not yet linked to Google Sheets)', verBadge:'v2026.12.26 mockup',
+  footNote:'BNCP Field Operations — live Google Sheets sync (shows local data when offline)', verBadge:'v2026.12.26 · sheet sync',
   allDates:'', allWorkers:'All workers', allZones:'All zones', allTypes:'All types',
   running:'On trip', ended:'Ended', onTrip:'On trip', tripEnded:'Trip ended',
   tlStart:'Start', tlEnd:'Trip end', tlLast:'On trip · last log',
   wstats:'{km} km · {n} stops · {time}',
   noData:'No records for the selected filters.',
-  pins:'{n} pins', routes:'{n} routes', fieldPill:'{n} field entries merged',
+  pins:'{n} pins', routes:'{n} routes', fieldPill:'{n} field/sheet entries merged',
   refDate:'Date', latest:'Latest', minutes:'min', ongoing:'ongoing', zoomIn:'Zoom in', zoomOut:'Zoom out', zoomReset:'Reset view',
   type_electrical:'Electrical', type_plumbing:'Plumbing', type_ac:'AC', type_boiler:'Boiler', type_other:'Other',
   status_done:'Done', status_progress:'In progress', status_issue:'Needs action',
@@ -609,6 +620,7 @@ en:{
   dcWho:'Worker / Vehicle', noPhoto:'No photo', close:'Close', dwell:'Duration',
   kRunSub:'{names}', kRunSubNone:'No vehicle on trip', kDistSub:'across {n} vehicles', kDoneSub:'of {n} logs', kTimeSub:'over {n} stops',
   toastRefreshed:'Reloaded field entries ({n} new)', toastRefreshed0:'Reloaded field entries (no change)',
+  toastRefreshOk:'Refreshed — {n} sheet trip(s) · {k} new field entr(ies)', toastRefreshFail:'Could not reach the sheet — showing local data only',
   toastReset:'Reset to demo data (deleted {n} field entries on this browser)', toastCsv:'CSV exported ({n} rows)',
   toastEmpty:'Nothing to export', toastPlayEnd:'Route playback finished',
   csvDate:'Date', csvWorker:'Worker', csvVehicle:'Vehicle', csvSeq:'No.', csvTime:'Time', csvZone:'Zone', csvBuilding:'Building', csvType:'Work type', csvMemo:'Work details', csvStatus:'Status', csvDur:'Duration(min)', csvLat:'Lat', csvLng:'Lng', csvKm:'Leg (km)', csvTrip:'Trip ID'
@@ -752,6 +764,84 @@ function demoData(){
 }
 var DEMO=demoData();
 
+/* ---------- 실시간 구글 시트 (GET ?action=listTrips · 읽기 전용) ---------- */
+var SHEET={ state:'loading', count:0, at:0, error:'', items:[], trips:[], seq:0, inflight:false };
+var SHEET_DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+/* Code.gs listTrips 항목 → 대시보드 trip 형식 (tripId → id, vehicleNo → vehicle 등) */
+function sheetToTrip(it){
+  if(!it || typeof it!=='object' || !it.tripId) return null;
+  var date=String(it.date||'').slice(0,10); if(!SHEET_DATE_RE.test(date)) return null;
+  var stops=Array.isArray(it.stops)? it.stops : [];
+  var startZone=ZONE_MAP[it.startZone]? it.startZone : 'HENC';
+  var endZone=ZONE_MAP[it.endZone]? it.endZone : 'HENC';
+  var stT=String(it.startTime || (stops[0] && stops[0].t) || '00:00');
+  return {
+    id:String(it.tripId), worker:String(it.worker || it.vehicleNo || 'Unknown'), vehicle:String(it.vehicleNo||''),
+    vehicleMgmtNo:String(it.vehicleMgmtNo||''), vehicleType:String(it.vehicleType||''), vehicleSubtype:String(it.vehicleSubtype||''), vehicleNote:String(it.vehicleNote||''),
+    date:date, demo:false, source:'sheet', consent:true,
+    start:{ t:stT, zone:startZone },
+    end: it.endTime ? { t:String(it.endTime), zone:endZone } : null,
+    stops:stops, track:[], updatedAt:String(it.updatedAt||'')
+  };
+}
+function sheetTripsFor(date){
+  var out=[]; for(var i=0;i<SHEET.trips.length;i++){ if(SHEET.trips[i].date===date) out.push(SHEET.trips[i]); }
+  return out;
+}
+function bTime(ts){ try{ return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Baghdad',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ts)); }catch(e){ return new Date(ts).toISOString().slice(11,16); } }
+function renderSheetBadge(){
+  var el=$('#sheetBadge'); if(!el) return;
+  var st=SHEET.state, n=SHEET.count, txt='';
+  if(st==='loading'){ el.setAttribute('data-state','loading'); txt=T('sheetLoading'); }
+  else if(st==='on'){ el.setAttribute('data-state', n>0? 'on':'on-zero'); txt = n>0 ? T('sheetConnected',{n:n}) : T('sheetConnectedZero'); }
+  else if(st==='offline'){ el.setAttribute('data-state','offline'); txt=T('sheetOffline'); }
+  else { el.setAttribute('data-state','error'); txt=T('sheetError'); }
+  el.textContent=txt;
+  var tip=''; if(SHEET.at) tip=T('sheetLastSync',{t:bTime(SHEET.at)}); if(SHEET.error) tip=(tip? tip+' · ':'')+SHEET.error;
+  el.title=tip;
+}
+/* 페이지 로드 · 새로고침 때 호출: 시트 items를 SHEET.trips에 저장하고 다시 그린다 */
+function fetchSheet(){
+  var seq=++SHEET.seq;
+  SHEET.error='';
+  if(typeof navigator!=='undefined' && navigator.onLine===false){ SHEET.inflight=false; SHEET.state='offline'; renderSheetBadge(); return Promise.resolve(false); }
+  SHEET.state='loading'; SHEET.inflight=true; renderSheetBadge();
+  var ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
+  var to=ctrl? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, SHEET_TIMEOUT_MS) : null;
+  var opts={ method:'GET', cache:'no-store' };
+  if(ctrl) opts.signal=ctrl.signal;
+  var url=SHEET_ENDPOINT+'?action=listTrips&_='+Date.now();
+  return fetch(url, opts).then(function(r){
+    if(!(r && r.ok)) throw new Error('HTTP '+(r && r.status));
+    return r.json();
+  }).then(function(d){
+    if(!d || d.ok!==true || !Array.isArray(d.items)) throw new Error('unexpected response');
+    return { ok:true, items:d.items };
+  }, function(err){ return { ok:false, err:err }; }).then(function(res){
+    if(seq!==SHEET.seq) return false; /* 더 최신 요청이 있으면 이전 응답 무시 */
+    if(to) clearTimeout(to);
+    SHEET.inflight=false;
+    if(res.ok){
+      var trips=[]; for(var i=0;i<res.items.length;i++){ var tr=sheetToTrip(res.items[i]); if(tr) trips.push(tr); }
+      SHEET.items=res.items.slice(); SHEET.trips=trips; SHEET.count=res.items.length; SHEET.at=Date.now(); SHEET.state='on'; SHEET.error='';
+      if(pb.running || pb.paused) resetPlayback();
+      render();
+      return true;
+    }
+    SHEET.state=(typeof navigator!=='undefined' && navigator.onLine===false)? 'offline' : 'error';
+    SHEET.error=String((res.err && res.err.message) || res.err || '');
+    render();
+    return false;
+  });
+}
+/* 현장(localStorage) + 시트에서 온 운행 수 (데모 제외 · tripId 중복 제거) */
+function fieldTripsCount(){
+  var ids={}, n=0;
+  for(var d in store.days){ var trs=(store.days[d]&&store.days[d].trips)||[]; for(var i=0;i<trs.length;i++){ var id=trs[i]&&trs[i].id; if(id && !ids[id]){ ids[id]=1; n++; } } }
+  for(var j=0;j<SHEET.trips.length;j++){ var sid=SHEET.trips[j].id; if(sid && !ids[sid]){ ids[sid]=1; n++; } }
+  return n;
+}
+
 /* ---------- 저장소 (localStorage) ---------- */
 var store={v:1,days:{}};
 function readStore(){
@@ -770,6 +860,7 @@ function userTripsFor(date){
 }
 function allDates(){
   var set={}; Object.keys(DEMO).forEach(function(d){ set[d]=1; }); Object.keys(store.days||{}).forEach(function(d){ var trs=userTripsFor(d); if(trs.length) set[d]=1; });
+  SHEET.trips.forEach(function(tr){ if(tr && tr.date) set[tr.date]=1; });
   return Object.keys(set).sort().reverse();
 }
 function normalizeTrip(tr, date){
@@ -789,11 +880,21 @@ function normalizeTrip(tr, date){
   });
   return t;
 }
+/* 데모 + localStorage + 구글 시트 합산 · 같은 tripId는 하나로 병합(뒤에 추가된 시트 데이터가 우선) */
 function tripsFor(date){
-  var out=[];
+  var byId={}, order=[];
+  function add(tr, isDemo){
+    if(!tr) return;
+    var n=normalizeTrip(tr, date); if(!n) return;
+    n.demo=!!isDemo;
+    if(!byId[n.id]) order.push(n.id);
+    byId[n.id]=n;
+  }
   var demo=(DEMO[date]&&DEMO[date].trips)||[];
-  demo.forEach(function(tr){ var n=normalizeTrip(tr,date); if(n) out.push(n); });
-  userTripsFor(date).forEach(function(tr){ var n=normalizeTrip(tr,date); if(n){ n.demo=false; out.push(n); } });
+  demo.forEach(function(tr){ add(tr, true); });
+  userTripsFor(date).forEach(function(tr){ add(tr, false); });
+  sheetTripsFor(date).forEach(function(tr){ add(tr, false); });
+  var out=order.map(function(id){ return byId[id]; });
   out.sort(function(a,b){ return tmin(a.start.t)-tmin(b.start.t); });
   return out;
 }
@@ -1033,7 +1134,7 @@ function updateHeader(model){
   var lbl=dateLabel(state.date);
   var latest=''; if(model.latest){ var hh=Math.floor(model.latest/60), mm=model.latest%60; latest=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm; }
   $('#hdrDate').textContent = lbl + (latest? ' · '+T('latest')+' '+latest : '');
-  var ut=userTripsFor(state.date).length; var allU=userTripsCount();
+  var ut=userTripsFor(state.date).length; var allU=fieldTripsCount();
   var pill=$('#fieldPill');
   if(allU>0){ pill.hidden=false; pill.textContent=T('fieldPill',{n:allU}); } else { pill.hidden=true; }
 }
@@ -1321,6 +1422,7 @@ function render(){
   var dateWorkers=[]; tripsFor(state.date).forEach(function(tr){ if(dateWorkers.indexOf(tr.worker)<0) dateWorkers.push(tr.worker); });
   if(state.worker && dateWorkers.indexOf(state.worker)<0) state.worker='';
   applyStatic();
+  renderSheetBadge();
   renderFilters(dateWorkers);
   var model=buildModel();
   renderKpis(model);
@@ -1348,7 +1450,7 @@ function bind(){
   $('#btnClear').addEventListener('click', function(){ resetPlayback(); state.worker=state.vtype=state.vsub=state.mgmt=state.zone=state.type=''; $('#fMgmt').value=''; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
 
   $('#btnPlay').addEventListener('click', function(){ if(!pb.running && !pb.paused){ resetPlayback(); } togglePlay(); });
-  $('#btnRefresh').addEventListener('click', function(){ reloadStore(true); });
+  $('#btnRefresh').addEventListener('click', function(){ refreshAll(true); });
   $('#btnResetDemo').addEventListener('click', function(){
     var n=userTripsCount();
     try{ localStorage.removeItem(STORE_KEY); }catch(e){}
@@ -1399,6 +1501,8 @@ function bind(){
   map.addEventListener('pointerleave', function(e){ if(drag && e.pointerType==='mouse') drag=null; });
 
   window.addEventListener('storage', function(e){ if(e.key===STORE_KEY){ reloadStore(false); } });
+  window.addEventListener('online', function(){ renderSheetBadge(); fetchSheet(); });
+  window.addEventListener('offline', function(){ if(SHEET.state==='on' || SHEET.state==='loading'){ SHEET.state='offline'; renderSheetBadge(); } });
 }
 function reloadStore(showToast){
   var before=userTripsCount();
@@ -1410,6 +1514,16 @@ function reloadStore(showToast){
     toast(added? T('toastRefreshed',{n:added}) : T('toastRefreshed0'));
   }
 }
+/* 새로고침: 이 기기의 현장 입력(localStorage)과 구글 시트(listTrips)를 함께 다시 읽는다 */
+function refreshAll(showToast){
+  var before=userTripsCount();
+  store=readStore();
+  var added=Math.max(0, userTripsCount()-before);
+  render();
+  fetchSheet().then(function(ok){
+    if(showToast) toast(ok ? T('toastRefreshOk',{n:SHEET.count, k:added}) : T('toastRefreshFail'));
+  });
+}
 
 /* ---------- 시작 ---------- */
 function init(){
@@ -1419,6 +1533,7 @@ function init(){
   render();
   applyView();
   updatePlayBtn();
+  fetchSheet(); /* 페이지 로드 시 시트 자동 조회 (GET listTrips · 읽기 전용) */
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
