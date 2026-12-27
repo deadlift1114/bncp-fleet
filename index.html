@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f37321">
 <title>운행 현황 — BNCP Camp Field Operations</title>
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
 <style>
 :root{
   --navy:#12315a; --navy-d:#0d2545; --ink:#1e2a3d; --muted:#7b7566; --line:#e5dac4;
@@ -24,11 +25,11 @@ body{
   overflow-x:hidden;
 }
 button{font:inherit;color:inherit;cursor:pointer}
-select{font:inherit}
+select,input{font:inherit}
 .ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:inline-block;vertical-align:-.14em}
 .ic.fill{fill:currentColor;stroke:none}
 
-/* ===== 한화 오렌지 공통 메인 배너 (bncp-pm 동일) ===== */
+/* ===== 한화 오렌지 공통 메인 배너 ===== */
 .pmbanner{
   position:relative;z-index:5;max-width:1320px;margin:14px auto 0;border-radius:16px;
   padding:15px 22px 17px;overflow:hidden;color:#fff;
@@ -146,17 +147,20 @@ select{font:inherit}
 .chip.field::before{content:"";width:6px;height:6px;border-radius:50%;background:#f26a1b;display:inline-block}
 .chip[hidden]{display:none}
 
-.map-wrap{position:relative;background:#e9e4d6}
-#map{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}
-#map:active{cursor:grabbing}
-#mapView{transition:none}
-.map-ctrls{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
-.mz{width:34px;height:34px;border-radius:10px;background:#fffdf7;border:1px solid #d9ccb2;font-size:17px;font-weight:800;color:var(--navy);box-shadow:0 2px 8px rgba(18,49,90,.16);display:grid;place-items:center;line-height:1;padding:0}
-.mz:hover{background:#fff3e3;border-color:#f2b27f}
+.map-wrap{position:relative;background:#dfe6ea}
+#map{display:block;width:100%;height:540px;background:#dfe6ea;z-index:1}
+.leaflet-container{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.leaflet-control-zoom a{color:var(--navy)!important;background:#fffdf7!important;border-color:#d9ccb2!important}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(255,253,247,.82)!important;color:#6b6558!important}
+.map-layer-ctrl{position:absolute;top:10px;right:10px;z-index:700;display:flex;gap:3px;padding:4px;border-radius:11px;background:rgba(255,253,247,.96);border:1px solid #d9ccb2;box-shadow:0 3px 12px rgba(18,49,90,.18)}
+.map-layer-ctrl button{border:0;background:transparent;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:900;color:#12315a;line-height:1.3;white-space:nowrap}
+.map-layer-ctrl button:hover{background:#fff1df}
+.map-layer-ctrl button.on{background:#12315a;color:#fff}
+.map-fallback-note{position:absolute;left:10px;bottom:10px;z-index:650;background:rgba(18,49,90,.9);color:#fff;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(9,25,50,.25);max-width:calc(100% - 180px)}
+.map-fallback-note[hidden]{display:none}
 .map-legend{flex:1 1 100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;font-weight:800;color:#4c5567;padding-top:1px}
 .leg-item{display:inline-flex;align-items:center;gap:5px;line-height:1.25;white-space:nowrap}
 .leg-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.10);flex:none}
-.leg-sep{height:1px;background:#eadfc8;margin:2px 0}
 .leg-tx{color:#8a8069;font-weight:700}
 .vtag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 7px;line-height:1.5;white-space:nowrap;border:1px solid transparent;font-family:inherit}
 .vtag.v-bus{background:#e8f0fc;color:#1e56a8;border-color:#c2d6f2}
@@ -173,38 +177,34 @@ select{font:inherit}
 .tl-mgmt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:5px;font-size:10.5px;font-weight:800;color:#7b7566}
 .tl-mgmt[hidden]{display:none}
 .mgchip{display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 7px;background:#f3efe3;border:1px solid #e0d4bb;color:#12315a;letter-spacing:.2px;white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
-.map-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;background:rgba(247,241,228,.84);z-index:2;font-size:13px;font-weight:800;color:#4c5567;pointer-events:none}
+.map-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;background:rgba(247,241,228,.88);z-index:640;font-size:13px;font-weight:800;color:#4c5567;pointer-events:none}
 .map-empty b{font-size:16px;font-weight:900;color:var(--navy)}
 .map-empty[hidden]{display:none}
-.play-hud{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(18,49,90,.93);color:#fff;border-radius:999px;padding:6px 14px 6px 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(9,25,50,.30);z-index:4;max-width:calc(100% - 180px)}
+.play-hud{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(18,49,90,.93);color:#fff;border-radius:999px;padding:6px 14px 6px 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(9,25,50,.30);z-index:660;max-width:calc(100% - 180px)}
 .play-hud.on{display:flex}
 .play-hud .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.25);flex:1;overflow:hidden;min-width:60px}
 .play-hud .bar i{display:block;height:100%;background:#ffb36b;width:0}
 .play-hud b{font-weight:800;color:#cfe0f5;font-size:11px}
 
-/* ===== 지도 SVG ===== */
-.zone-code{font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif}
-.casing{fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;opacity:.72;pointer-events:none}
-.wpath{fill:none;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.warrow{pointer-events:none}
-.wgroup.faded{opacity:.26}
-.wgroup{transition:opacity .2s}
-.pin{cursor:pointer}
-.pin .pin-bg{transition:transform .15s}
-.pin:hover .pin-bg{transform:scale(1.12)}
-.pin .pin-ring{display:none}
-.pin.sel .pin-ring,.pin.now .pin-ring{display:block}
-.pin.sel .pin-ring{stroke:var(--wc);stroke-width:2.6;stroke-dasharray:5 4}
-.pin.now .pin-ring{stroke:var(--wc);stroke-width:2.4;opacity:.85;animation:ringPulse 1.4s ease-out infinite;transform-origin:center;transform-box:fill-box}
-@keyframes ringPulse{0%{transform:scale(.85);opacity:.95}100%{transform:scale(1.35);opacity:0}}
-.pulse{animation:curPulse 1.9s ease-out infinite;transform-origin:center;transform-box:fill-box;pointer-events:none}
-@keyframes curPulse{0%{transform:scale(.3);opacity:.7}100%{transform:scale(1.75);opacity:0}}
-.cur-label{font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;font-weight:900;font-size:11.5px;paint-order:stroke;stroke:#fffdf7;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
-.veh{display:none;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(9,25,50,.35))}
-.pin-num{font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;font-weight:900;font-size:13px;fill:#fff;pointer-events:none}
-.pin-tri{pointer-events:none}
+/* ===== Leaflet markers ===== */
+.fleet-pin-wrap,.cur-pin-wrap,.pb-veh-wrap{background:transparent!important;border:none!important}
+.fleet-pin{position:relative;width:34px;height:42px;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(9,25,50,.35))}
+.fleet-pin .pin-body{position:absolute;left:3px;top:0;width:28px;height:28px;border-radius:50%;background:var(--wc);border:2.5px solid #fff;color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(0,0,0,.12);transition:transform .15s;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
+.fleet-pin:hover .pin-body{transform:scale(1.12)}
+.fleet-pin .pin-tri{position:absolute;left:11px;top:23px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:15px solid var(--wc)}
+.fleet-pin .pin-ring{display:none;position:absolute;left:-2px;top:-5px;width:38px;height:38px;border-radius:50%;border:2.6px dashed var(--wc);box-sizing:border-box}
+.fleet-pin.sel .pin-ring,.fleet-pin.now .pin-ring{display:block}
+.fleet-pin.now .pin-ring{border-style:solid;animation:ringPulse 1.4s ease-out infinite}
+.fleet-pin.dim{opacity:.3}
+@keyframes ringPulse{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.32);opacity:0}}
+.cur-inner{position:relative;width:22px;height:22px}
+.cur-inner .pulse{position:absolute;inset:-12px;border-radius:50%;background:var(--wc);opacity:.26;animation:curPulse 1.9s ease-out infinite}
+.cur-inner .dot{position:absolute;inset:2px;border-radius:50%;background:var(--wc);border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.cur-lbl{position:absolute;left:24px;top:-9px;white-space:nowrap;font-size:11px;font-weight:900;color:var(--wc);background:rgba(255,253,247,.92);padding:1px 6px;border-radius:6px;border:1px solid #e0d4bb}
+@keyframes curPulse{0%{transform:scale(.35);opacity:.65}100%{transform:scale(1.75);opacity:0}}
+.pb-veh{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--wc);display:grid;place-items:center;font-size:15px;line-height:1;box-shadow:0 3px 8px rgba(9,25,50,.35);box-sizing:border-box}
 
-/* ===== 상세 카드 (지도 아래 도킹 패널 — 지도를 가리지 않음) ===== */
+/* ===== 상세 카드 ===== */
 .detail-card{padding:9px 12px 11px;border-top:1px dashed #d9ccb2;background:linear-gradient(180deg,#fffaf0,#fffdf7)}
 .detail-card[hidden]{display:none}
 .dc-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
@@ -228,11 +228,10 @@ select{font:inherit}
 .dc-row>b{color:var(--navy);font-weight:800;text-align:right;overflow-wrap:anywhere}
 .dc-row>b em{font-style:normal;color:#a15a1f}
 .dc-row.memo p{margin:1px 0 0;font-size:12.5px;font-weight:700;color:#2b3646;line-height:1.45;overflow-wrap:anywhere}
-.tchip,.schip{display:inline-block;font-size:10.5px;font-weight:900;border-radius:999px;padding:1px 8px;line-height:1.5;white-space:nowrap}
-.tchip{background:#eef3fb;color:#1d4f97;border:1px solid #c9dbf3;margin-left:4px}
-.schip.s-done{background:#e9f7ef;color:#17784a;border:1px solid #b6e0c8}
-.schip.s-progress{background:#eef3fb;color:#1e56a8;border:1px solid #c2d6f2}
-.schip.s-issue{background:#fdecea;color:#b3261e;border:1px solid #f1b8b3}
+.gm-link{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:5px 10px;border-radius:9px;border:1px solid #d9ccb2;background:#fff;color:#0b5c9e;font-size:11.5px;font-weight:900;text-decoration:none;line-height:1.3}
+.gm-link:hover{background:#eef7ff;border-color:#9bc7ee}
+.gm-mini{display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:10px;font-weight:900;color:#0b5c9e;text-decoration:none;border:1px solid #c9ddf0;background:#f4f9ff;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.gm-mini:hover{background:#e4f1ff}
 
 /* ===== 타임라인 ===== */
 .tl-card{display:flex;flex-direction:column;max-height:642px}
@@ -268,10 +267,6 @@ select{font:inherit}
 .st-txt{flex:1;min-width:0;line-height:1.28;padding-top:1px}
 .st-txt b{display:block;font-size:12.5px;font-weight:900;color:#243149;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-txt small{display:block;font-size:11px;font-weight:700;color:#7a776b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-st{display:inline-block;font-style:normal;font-size:9.5px;font-weight:900;border-radius:6px;padding:0 5px;margin-left:3px;vertical-align:1px;white-space:nowrap}
-.st-st.s-done{background:#e9f7ef;color:#17784a}
-.st-st.s-progress{background:#e8f0fc;color:#1e56a8}
-.st-st.s-issue{background:#fdecea;color:#b3261e}
 .st-dur{flex:none;font-size:10.5px;font-weight:900;color:#8a4d05;background:#fff1dc;border:1px solid #f0d3a9;border-radius:999px;padding:1px 7px;margin-top:2px;white-space:nowrap}
 .st-dur.og{background:#eef3fb;border-color:#c2d6f2;color:#1e56a8}
 .st-dur.plain{background:#f1ede2;border-color:#e0d4bb;color:#6f6a5c}
@@ -308,6 +303,8 @@ select{font:inherit}
   .fld{flex:1 1 44%}
   .fld select,.fld input{width:100%}
   .btn{flex:1 1 auto;justify-content:center}
+  #map{height:390px}
+  .map-layer-ctrl button{padding:5px 7px;font-size:10.5px}
   .map-legend{font-size:10.5px;gap:3px 9px}
   .dc-main{flex-direction:column;gap:8px}
   .dc-ph{flex:none;width:100%}
@@ -335,6 +332,7 @@ select{font:inherit}
   <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="ic-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.8 18.6h2.4"/></symbol>
   <symbol id="ic-filter" viewBox="0 0 24 24"><path d="M3.5 5h17l-6.5 7.6V19l-4-2v-4.4L3.5 5Z"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24"><path d="M12 21s6.5-5.7 6.5-11a6.5 6.5 0 1 0-13 0c0 5.3 6.5 11 6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
 </svg>
 
 <header class="pmbanner" role="banner">
@@ -375,7 +373,7 @@ select{font:inherit}
 <main class="board">
   <div class="board-topline">
     <span class="privacy"><svg class="ic"><use href="#ic-lock"/></svg><span data-i18n="privacy">근무 시간 내 운행 시작~종료 시점에만 위치 기록 (퇴근 시 즉시 종료)</span></span>
-    <span class="board-note" style="flex:1 1 320px;min-width:0" data-i18n="boardNote">현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 구글 시트를 거쳐 여기에 실시간으로 합산됩니다 · 외부 CDN 없음</span>
+    <span class="board-note" style="flex:1 1 320px;min-width:0" data-i18n="boardNote">현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 구글 시트를 거쳐 Google 지도 위에 실시간으로 합산됩니다</span>
     <a class="btn tcn-link" href="tcn-vehicle-checkin.html" target="_blank" rel="noopener" id="lnkTcn"><svg class="ic"><use href="#ic-phone"/></svg><span data-i18n="tcnLink">현장 입력 화면 (TCN)</span></a>
   </div>
 
@@ -390,7 +388,7 @@ select{font:inherit}
     </div>
     <div class="kpi k3">
       <div class="ki"><svg class="ic"><use href="#ic-checkc"/></svg></div>
-      <div style="min-width:0"><span class="kl" data-i18n="kpi3">오늘 완료 작업(건)</span><div class="kn" id="kpiDone">–</div><span class="ks" id="kpiDoneSub"></span></div>
+      <div style="min-width:0"><span class="kl" data-i18n="kpi3">오늘 작업 기록(건)</span><div class="kn" id="kpiDone">–</div><span class="ks" id="kpiDoneSub"></span></div>
     </div>
     <div class="kpi k4">
       <div class="ki"><svg class="ic"><use href="#ic-clock"/></svg></div>
@@ -400,12 +398,11 @@ select{font:inherit}
 
   <section class="toolbar" aria-label="Filters">
     <label class="fld"><span data-i18n="fDate">날짜</span><select id="fDate"></select></label>
-    <label class="fld"><span data-i18n="fWorker">작업자 / 차량</span><select id="fWorker"></select></label>
+    <label class="fld"><span data-i18n="fWorker">작업자</span><select id="fWorker"></select></label>
     <label class="fld"><span data-i18n="fVType">차량 종류</span><select id="fVType"></select></label>
     <label class="fld" id="fldVSub" hidden><span data-i18n="fVSub">세부 장비</span><select id="fVSub"></select></label>
     <label class="fld"><span data-i18n="fMgmt">차량 관리번호</span><input type="text" id="fMgmt" autocomplete="off" data-i18n-ph="phMgmt" placeholder="관리번호 검색…"></label>
     <label class="fld"><span data-i18n="fZone">구역</span><select id="fZone"></select></label>
-    <label class="fld"><span data-i18n="fType">작업 유형</span><select id="fType"></select></label>
     <button type="button" class="btn link" id="btnClear"><svg class="ic"><use href="#ic-filter"/></svg><span data-i18n="clear">필터 초기화</span></button>
     <span class="tb-sp"></span>
     <button type="button" class="btn primary" id="btnPlay" data-state="idle"><svg class="ic fill" id="playIcon"><use href="#ic-play"/></svg><span id="playLbl">동선 재생</span></button>
@@ -417,29 +414,21 @@ select{font:inherit}
   <section class="main-grid">
     <div class="map-card">
       <div class="map-head">
-        <b data-i18n="mapTitle">캠프 구역 지도</b>
-        <span class="hint" data-i18n="mapHint">핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 도로를 따라 이동</span>
+        <b data-i18n="mapTitle">캠프 위성 지도</b>
+        <span class="hint" data-i18n="mapHint">핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동</span>
         <span class="chip" id="mapCount"></span>
         <span class="chip field" id="fieldPill" hidden></span>
         <div class="map-legend" id="mapLegend"></div>
       </div>
       <div class="map-wrap" id="mapWrap">
-        <svg id="map" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="application" aria-label="BNCP camp zone map">
-          <g id="mapView">
-            <g id="gBase"></g>
-            <g id="gCur"></g>
-            <g id="gPaths"></g>
-            <g id="gArrows"></g>
-            <g id="gVeh"></g>
-            <g id="gPins"></g>
-          </g>
-        </svg>
-        <div class="map-empty" id="mapEmpty" hidden></div>
-        <div class="map-ctrls">
-          <button type="button" class="mz" id="zIn" title="Zoom in" aria-label="Zoom in">+</button>
-          <button type="button" class="mz" id="zOut" title="Zoom out" aria-label="Zoom out">−</button>
-          <button type="button" class="mz" id="zReset" title="Reset view" aria-label="Reset view">⟲</button>
+        <div id="map" role="application" aria-label="BNCP camp satellite map"></div>
+        <div class="map-layer-ctrl" id="layerCtrl" role="group" aria-label="Map layers">
+          <button type="button" data-layer="hybrid" class="on" data-i18n="layerHybrid">위성</button>
+          <button type="button" data-layer="road" data-i18n="layerRoad">일반</button>
+          <button type="button" data-layer="camp" data-i18n="layerCamp">캠프 사진</button>
         </div>
+        <div class="map-fallback-note" id="fallbackNote" hidden data-i18n="layerFallbackNote">캠프 위성 사진 표시 중</div>
+        <div class="map-empty" id="mapEmpty" hidden></div>
         <div class="play-hud" id="playHud">
           <b data-i18n="hudLabel">재생 시각</b><span id="hudClock">–</span><span class="bar"><i id="hudBar"></i></span>
         </div>
@@ -459,75 +448,106 @@ select{font:inherit}
   </section>
 
   <footer class="foot">
-    <span class="vb" data-i18n="verBadge">v2026.12.26 · 시트 연동</span>
-    <span data-i18n="footNote">BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 이 기기의 로컬 저장 표시)</span>
+    <span class="vb" data-i18n="verBadge">v2026.12.27 · Google 지도 · 시트 연동</span>
+    <span data-i18n="footNote">BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)</span>
   </footer>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/leaflet/leaflet.js"></script>
 <script>
 (function(){
 'use strict';
 
 /* =========================================================
- *  BNCP 운행 현황 (관리자 대시보드) — 단일 HTML · 오프라인
- *  - 내장 데모 데이터(Sozib · Rahim · Hafijur / 2026-12-26 · 12건) + 2026-12-25(6건)
+ *  BNCP 운행 현황 (관리자 대시보드) — Leaflet + Google Maps 타일
+ *  - 실제 비스마야 BNCP 캠프 좌표 (33.1648~33.1794°N, 44.6429~44.6730°E)
+ *  - Google Maps 위성/일반 타일 + 첨부 캠프 위성 사진 폴백
  *  - tcn-vehicle-checkin.html 이 저장한 localStorage('bncp.vehicleTracker.v1') 와 실시간 합산
  * ========================================================= */
-var SVGNS='http://www.w3.org/2000/svg';
 var STORE_KEY='bncp.vehicleTracker.v1';
 var LANG_KEY='bncp.vehicleTracker.lang';
 var SHEET_ENDPOINT='https://script.google.com/macros/s/AKfycbyKGXVGCpd533Wp-ue2YDAyDgZ0vaITsiQNnFP0Okhg7jf-mrDl_1JcV7BZylE7-Ck_JQ/exec'; /* 라이브 Apps Script Web App — GET ?action=listTrips */
 var SHEET_TIMEOUT_MS=15000;
-var SCALE_KM=0.0008;                              /* 지도 1 unit ≈ 0.8 m → 1000 unit ≈ 0.8 km */
-var VXS=[16,312,568,797,984];                     /* 세로 도로 중심선 x */
-var TYPES=['electrical','plumbing','ac','boiler','other'];
-var STATUSES=['done','progress','issue'];
+var TYPES=['other'];
+var STATUSES=['done'];
 var VTYPES=['bus','dredging','water_tanker','heavy_equipment','other'];
 var VTYPE_META={ bus:{icon:'🚌'}, dredging:{icon:'🚛'}, water_tanker:{icon:'🚚'}, heavy_equipment:{icon:'🏗️'}, other:{icon:'🚐'} };
-var VSUBTYPES=['excavator','forklift','skid_loader'];
-var VEHICLE_VTYPE={'BNCP-01':'dredging','BNCP-02':'water_tanker','BNCP-03':'bus'};
+var VSUBTYPES=['excavator','crane','wheel_loader','forklift','skid_loader'];
+var DEFAULT_FILTER_WORKERS=['ABDUL KHALEK','SAHID KHAN','HASSAN ISMAIL MUGHER'];
+var CAMP_BOUNDS=[[33.16479,44.64294],[33.17945,44.67301]];
+var CAMP_CENTER={lat:33.17212,lng:44.65777};
+var VEHICLE_VTYPE={'BNCP-01':'dredging','BNCP-02':'water_tanker','BNCP-03':'bus','VG-DR-01':'dredging','WT-01':'water_tanker','BUS-01':'bus'};
 var VEHICLE_MGMT={'BNCP-01':'VG-DR-01','BNCP-02':'WT-01','BNCP-03':'BUS-01'};
 
 function $(s){ return document.querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pad2(n){ return ('0'+n).slice(-2); }
 
-/* ---------- 구역 정의 (실제 BNCP 캠프 구역 블록 + 도로망) ---------- */
+/* ---------- 구역 정의 (실제 BNCP 캠프 위성 좌표) ---------- */
 var ZONES=[
-  {id:'HENC',   code:'HENC',        kr:'HENC 존 · 숙소 12동', en:'HENC Zone · 12 bldgs',      x:26,  y:26,  w:274, h:160, ax:163, ay:198, cat:'res'},
-  {id:'HM',     code:'HM-Main',     kr:'HM-Main · 숙소 20동', en:'HM-Main · 20 bldgs',         x:324, y:26,  w:232, h:160, ax:440, ay:198, cat:'res'},
-  {id:'HV',     code:'HV-Main',     kr:'HV-Main · 숙소 10동', en:'HV-Main · 10 bldgs',         x:580, y:26,  w:206, h:160, ax:683, ay:198, cat:'res'},
-  {id:'HB',     code:'HB-Main',     kr:'HB-Main · 숙소 6동',  en:'HB-Main · 6 bldgs',          x:808, y:26,  w:166, h:160, ax:891, ay:198, cat:'res'},
-  {id:'JUNIOR', code:'Junior',      kr:'TF·TJ · 23동',       en:'TF·TJ · 23 bldgs',           x:26,  y:210, w:274, h:156, ax:120, ay:379, cat:'res'},
-  {id:'PC',     code:'PC',          kr:'PJ·PL · 7동',        en:'PJ·PL · 7 bldgs',            x:324, y:210, w:232, h:156, ax:400, ay:379, cat:'res'},
-  {id:'T1',     code:'T1',          kr:'16동',               en:'16 bldgs',                   x:580, y:210, w:206, h:156, ax:640, ay:379, cat:'res'},
-  {id:'T2',     code:'T2',          kr:'16동',               en:'16 bldgs',                   x:808, y:210, w:166, h:156, ax:860, ay:379, cat:'res'},
-  {id:'LAUNDRY',code:'Main Laundry',kr:'세탁실',              en:'Laundry',                    x:26,  y:392, w:274, h:160, ax:226, ay:379, cat:'svc'},
-  {id:'BURJ',   code:'Burj Hanwha', kr:'부르즈 한화 · 6동',   en:'Burj Hanwha · 6 bldgs',      x:324, y:392, w:232, h:160, ax:480, ay:379, cat:'vip'},
-  {id:'T3',     code:'T3',          kr:'16동',               en:'16 bldgs',                   x:580, y:392, w:206, h:160, ax:726, ay:379, cat:'res'},
-  {id:'T4',     code:'T4',          kr:'16동',               en:'16 bldgs',                   x:808, y:392, w:166, h:160, ax:936, ay:379, cat:'res'},
-  {id:'GATE',   code:'Main Gate',   kr:'정문',               en:'Gate',                       x:420, y:584, w:150, h:30,  ax:495, ay:566, cat:'svc', inline:true},
-  {id:'STORE',  code:'Camp Store',  kr:'자재창고',            en:'Store',                      x:610, y:584, w:170, h:30,  ax:695, ay:566, cat:'svc', inline:true}
+  {id:'HENC',    code:'HENC',        kr:'HENC 존',           en:'HENC Zone',        lat:33.17753, lng:44.64945},
+  {id:'HM',      code:'HM-Main',     kr:'HM-Main · 숙소',     en:'HM-Main',          lat:33.17733, lng:44.65210},
+  {id:'HV',      code:'HV-Main',     kr:'HV-Main · 숙소',     en:'HV-Main',          lat:33.17733, lng:44.65837},
+  {id:'HB',      code:'HB-Main',     kr:'HB-Main · 숙소',     en:'HB-Main',          lat:33.17733, lng:44.66247},
+  {id:'JUNIOR',  code:'Junior',      kr:'Junior · 캠프',      en:'Junior',           lat:33.17733, lng:44.65572},
+  {id:'PC',      code:'PC',          kr:'PC · 공장',          en:'PC',               lat:33.17097, lng:44.65379},
+  {id:'T1',      code:'T1',          kr:'T1',                 en:'T1',               lat:33.17490, lng:44.65692},
+  {id:'T2',      code:'T2',          kr:'T2',                 en:'T2',               lat:33.17490, lng:44.66006},
+  {id:'T3',      code:'T3',          kr:'T3',                 en:'T3',               lat:33.17490, lng:44.66199},
+  {id:'T4',      code:'T4',          kr:'T4',                 en:'T4',               lat:33.17490, lng:44.66355},
+  {id:'LAUNDRY', code:'Main Laundry',kr:'세탁실',             en:'Laundry',          lat:33.17137, lng:44.64740},
+  {id:'BURJ',    code:'Burj Hanwha', kr:'부르즈 한화',        en:'Burj Hanwha',      lat:33.17309, lng:44.65391},
+  {id:'STORE',   code:'Camp Store',  kr:'자재창고',           en:'Store',            lat:33.16996, lng:44.65548},
+  {id:'GATE',    code:'Main Gate',   kr:'정문',               en:'Main Gate',        lat:33.17622, lng:44.64757}
 ];
-var ZONE_MAP={};
-ZONES.forEach(function(z){ ZONE_MAP[z.id]=z; });
+var ZONE_MAP={}; ZONES.forEach(function(z){ ZONE_MAP[z.id]=z; });
+function zoneAnchor(id){ var z=ZONE_MAP[id]; return z? {lat:z.lat,lng:z.lng} : {lat:CAMP_CENTER.lat,lng:CAMP_CENTER.lng}; }
+function zoneName(id){ var z=ZONE_MAP[id]; return z? z.code : String(id||'—'); }
+function normZone(v){
+  var s=String(v||'').trim(); if(!s) return 'HENC';
+  if(ZONE_MAP[s]) return s;
+  var n=s.toLowerCase().replace(/[\s_-]/g,'');
+  for(var i=0;i<ZONES.length;i++){
+    var z=ZONES[i]; var cand=[z.id,z.code];
+    for(var j=0;j<cand.length;j++) if(String(cand[j]).toLowerCase().replace(/[\s_-]/g,'')===n) return z.id;
+  }
+  return s;
+}
 
 var WORKERS={
-  'Sozib':   {color:'#e8590c', vehicle:'BNCP-01', vtype:'dredging'},
-  'Rahim':   {color:'#1e56a8', vehicle:'BNCP-02', vtype:'water_tanker'},
-  'Hafijur': {color:'#17784a', vehicle:'BNCP-03', vtype:'bus'}
+  'ABDUL KHALEK':        {color:'#e8590c', vehicle:'SW-001',  vtype:'dredging'},
+  'SAHID KHAN':          {color:'#1e56a8', vehicle:'WT-014',  vtype:'water_tanker'},
+  'HASSAN ISMAIL MUGHER':{color:'#17784a', vehicle:'BUS-001', vtype:'bus'},
+  'Sozib':               {color:'#e8590c', vehicle:'BNCP-01', vtype:'dredging'},
+  'Rahim':               {color:'#1e56a8', vehicle:'BNCP-02', vtype:'water_tanker'},
+  'Hafijur':             {color:'#17784a', vehicle:'BNCP-03', vtype:'bus'}
 };
 var EXTRA_COLORS=['#8e3bb3','#b3261e','#0f7c8c','#8a5a00'];
 function inferVType(vehicle, worker){
   var v=String(vehicle||'').trim().toUpperCase();
-  if(v && VEHICLE_VTYPE[v]) return VEHICLE_VTYPE[v];
+  if(VEHICLE_VTYPE[v]) return VEHICLE_VTYPE[v];
+  if(/^BUS-/.test(v)) return 'bus';
+  if(/^WT-|^VG-DR-/.test(v)) return 'water_tanker';
+  if(/^SW-/.test(v)) return 'dredging';
+  if(/^(EX|CN|WL|FK)-/.test(v)) return 'heavy_equipment';
   for(var nm in WORKERS){ if(v && WORKERS[nm].vehicle && WORKERS[nm].vehicle.toUpperCase()===v) return WORKERS[nm].vtype; }
-  var s=v || String(worker||'');
-  if(!s) return 'bus';
-  var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
-  return VTYPES[h%VTYPES.length];
+  if(v || worker){
+    var h=0, s=v||String(worker||''); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+    return VTYPES[h%VTYPES.length];
+  }
+  return 'bus';
+}
+function inferSubtype(mgmt, vtype){
+  if(vtype!=='heavy_equipment') return '';
+  var m=String(mgmt||'').trim().toUpperCase();
+  if(/^EX-/.test(m)) return 'excavator';
+  if(/^CN-/.test(m)) return 'crane';
+  if(/^WL-/.test(m)) return 'wheel_loader';
+  if(/^FK-/.test(m)) return 'forklift';
+  return '';
 }
 function normalizeVType(vt, vehicle, worker){ return VTYPES.indexOf(vt)>=0 ? vt : inferVType(vehicle, worker); }
 function vtypeIcon(vt){ return (VTYPE_META[vt]||{}).icon||'🚗'; }
@@ -550,6 +570,11 @@ function workerMeta(name){
   var h=0, s=String(name||''); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
   return {color:EXTRA_COLORS[h%EXTRA_COLORS.length], vehicle:'', vtype:inferVType('', name)};
 }
+function vehicleLabel(v, mgmt){
+  var a=String(v||'').trim(), b=String(mgmt||'').trim();
+  if(a && b && a!==b) return a+' · '+b;
+  return b||a||'';
+}
 
 /* ---------- i18n ---------- */
 var I18N={
@@ -559,28 +584,27 @@ ko:{
   sheetOffline:'📴 오프라인 · 이 기기의 로컬 저장 표시', sheetError:'⚠️ 시트 연결 실패 · 이 기기의 로컬 저장 표시', sheetLastSync:'마지막 동기화 {t}',
   title:'운행 현황', subtitle:'누가 · 언제 · 어디로 이동해서 · 무슨 작업을 했는지 한눈에',
   privacy:'근무 시간 내 운행 시작~종료 시점에만 위치 기록 (퇴근 시 즉시 종료)',
-  boardNote:'현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 구글 시트를 거쳐 여기에 실시간으로 합산됩니다 · 외부 CDN 없음',
-  kpi1:'운행 중 차량(명)', kpi2:'오늘 총 이동거리(km)', kpi3:'오늘 완료 작업(건)', kpi4:'정차/작업 합계 시간',
-  fDate:'날짜', fWorker:'작업자 / 차량', fVType:'차량 종류', allVehicles:'전체 차량', fVSub:'세부 장비', allHeavy:'전체 중장비', fMgmt:'차량 관리번호', phMgmt:'관리번호 검색…', fZone:'구역', fType:'작업 유형', clear:'필터 초기화',
+  boardNote:'현장 개인 폰(tcn-vehicle-checkin.html)에서 기록한 운행이 구글 시트를 거쳐 Google 지도 위에 실시간으로 합산됩니다',
+  kpi1:'운행 중 차량(명)', kpi2:'오늘 총 이동거리(km)', kpi3:'오늘 작업 기록(건)', kpi4:'정차/작업 합계 시간',
+  fDate:'날짜', fWorker:'작업자', fVType:'차량 종류', allVehicles:'전체 차량', fVSub:'세부 장비', allHeavy:'전체 중장비', fMgmt:'차량 관리번호', phMgmt:'관리번호 검색…', fZone:'구역', clear:'필터 초기화',
   vtype_bus:'버스 차량', vtype_dredging:'준설 차량', vtype_water_tanker:'워터 탱크로리', vtype_heavy_equipment:'중장비', vtype_other:'기타',
-  vsub_excavator:'굴착기', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더 (스위퍼)',
-  dcVType:'차량 종류', dcMgmt:'차량 관리번호', vtCount:'{n}대',
-  mapEmptyTitle:'운행 기록이 없습니다', mapEmptyDesc:'선택한 조건(차량 종류 · 관리번호)에 해당하는 운행 기록이 없습니다. 다른 조건을 선택해 보세요.',
+  vsub_excavator:'굴착기', vsub_crane:'크레인', vsub_wheel_loader:'휠로더', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더 (스위퍼)',
+  dcVType:'차량 종류', dcMgmt:'차량 관리번호', vtCount:'{n}대', openGoogle:'Google 지도로 열기',
+  mapEmptyTitle:'운행 기록이 없습니다', mapEmptyDesc:'선택한 조건에 해당하는 운행 기록이 없습니다. 다른 조건을 선택해 보세요.',
   refresh:'새로고침', resetDemo:'데모 데이터 초기화', csv:'CSV 내보내기', tcnLink:'현장 입력 화면 (TCN)',
   play:'동선 재생', pause:'일시정지', resume:'계속 재생', replay:'다시 재생',
-  mapTitle:'캠프 구역 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 도로를 따라 이동',
+  mapTitle:'캠프 위성 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동',
+  layerHybrid:'위성', layerRoad:'일반', layerCamp:'캠프 사진', layerFallbackNote:'캠프 위성 사진 표시 중 (타일 연결 대기)',
   hudLabel:'재생 시각', tlTitle:'개인별 일일 동선 타임라인', tlHint:'항목을 누르면 지도에서 해당 위치를 보여 줍니다',
-  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 이 기기의 로컬 저장 표시)', verBadge:'v2026.12.26 · 시트 연동',
-  allDates:'', allWorkers:'전체 작업자', allZones:'전체 구역', allTypes:'전체 유형',
+  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.27 · Google 지도 · 시트 연동',
+  allWorkers:'전체 작업자', allZones:'전체 구역',
   running:'운행 중', ended:'운행 종료', onTrip:'운행 중', tripEnded:'운행 종료',
   tlStart:'출발', tlEnd:'운행 종료', tlLast:'운행 중 · 마지막 기록',
   wstats:'이동 {km} km · 작업 {n}건 · {time}',
   noData:'선택한 조건에 표시할 기록이 없습니다.',
   pins:'핀 {n}개', routes:'경로 {n}개', fieldPill:'현장·시트 입력 {n}건 합산',
-  refDate:'기준일', latest:'최근 기록', minutes:'분', ongoing:'진행 중', zoomIn:'확대', zoomOut:'축소', zoomReset:'보기 초기화',
-  type_electrical:'전기', type_plumbing:'배관', type_ac:'에어컨', type_boiler:'보일러', type_other:'기타',
-  status_done:'완료', status_progress:'진행 중', status_issue:'조치 필요',
-  dcTime:'시각', dcZone:'구역 / 건물', dcType:'작업 유형', dcStatus:'상태', dcMemo:'작업 내용', dcPhoto:'사진', dcGps:'GPS 좌표',
+  latest:'최근 기록', ongoing:'진행 중', zoomIn:'확대', zoomOut:'축소', zoomReset:'보기 초기화',
+  dcTime:'시각', dcZone:'구역 / 건물', dcMemo:'작업 내용', dcPhoto:'사진', dcGps:'GPS 좌표',
   dcWho:'작업자 / 차량', noPhoto:'사진 없음', close:'닫기', dwell:'체류',
   kRunSub:'{names}', kRunSubNone:'운행 중인 차량 없음', kDistSub:'{n}대 합계', kDoneSub:'전체 기록 {n}건', kTimeSub:'작업 {n}건 기준',
   toastRefreshed:'현장 입력을 다시 불러왔습니다 (추가 {n}건)', toastRefreshed0:'현장 입력을 다시 불러왔습니다 (변경 없음)',
@@ -595,28 +619,27 @@ en:{
   sheetOffline:'📴 Offline · showing data saved on this device', sheetError:'⚠️ Sheet unreachable · showing local data', sheetLastSync:'Last synced {t}',
   title:'Field Operations', subtitle:'Who moved where, when — and what work was done, at a glance',
   privacy:'Location is recorded only between Start Trip and End Trip within work hours (stops immediately at clock-out)',
-  boardNote:'Trips logged on workers\u2019 own phones (tcn-vehicle-checkin.html) merge live via Google Sheets · no external CDN',
-  kpi1:'Vehicles on trip', kpi2:'Total distance today (km)', kpi3:'Work completed today', kpi4:'Total stop/work time',
-  fDate:'Date', fWorker:'Worker / Vehicle', fVType:'Vehicle type', allVehicles:'All vehicles', fVSub:'Equipment subtype', allHeavy:'All heavy equipment', fMgmt:'Vehicle Mgmt No.', phMgmt:'Search mgmt no…', fZone:'Zone', fType:'Work type', clear:'Clear filters',
+  boardNote:'Trips logged on workers\u2019 own phones (tcn-vehicle-checkin.html) merge live via Google Sheets on Google Maps.',
+  kpi1:'Vehicles on trip', kpi2:'Total distance today (km)', kpi3:'Stops logged today', kpi4:'Total stop/work time',
+  fDate:'Date', fWorker:'Worker', fVType:'Vehicle type', allVehicles:'All vehicles', fVSub:'Equipment subtype', allHeavy:'All heavy equipment', fMgmt:'Vehicle Mgmt No.', phMgmt:'Search mgmt no…', fZone:'Zone', clear:'Clear filters',
   vtype_bus:'Bus', vtype_dredging:'Vacuum / Dredging Truck', vtype_water_tanker:'Water Tanker', vtype_heavy_equipment:'Heavy Equipment', vtype_other:'Other',
-  vsub_excavator:'Excavator', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader (Sweeper)',
-  dcVType:'Vehicle type', dcMgmt:'Vehicle Mgmt No.', vtCount:'{n}',
-  mapEmptyTitle:'No trip records', mapEmptyDesc:'No trips match the selected filters (vehicle type / mgmt no). Try another filter.',
+  vsub_excavator:'Excavator', vsub_crane:'Crane', vsub_wheel_loader:'Wheel Loader', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader (Sweeper)',
+  dcVType:'Vehicle type', dcMgmt:'Vehicle Mgmt No.', vtCount:'{n}', openGoogle:'Open in Google Maps',
+  mapEmptyTitle:'No trip records', mapEmptyDesc:'No trips match the selected filters. Try another filter.',
   refresh:'Refresh', resetDemo:'Reset demo data', csv:'Export CSV', tcnLink:'Field check-in (TCN)',
   play:'Play route', pause:'Pause', resume:'Resume', replay:'Replay',
-  mapTitle:'Camp Zone Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles follow the roads',
+  mapTitle:'Camp Satellite Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles move',
+  layerHybrid:'Satellite', layerRoad:'Map', layerCamp:'Camp photo', layerFallbackNote:'Showing camp satellite photo (waiting for tiles)',
   hudLabel:'Playback time', tlTitle:'Daily route timeline by worker', tlHint:'Tap an item to focus it on the map',
-  footNote:'BNCP Field Operations — live Google Sheets sync (shows local data when offline)', verBadge:'v2026.12.26 · sheet sync',
-  allDates:'', allWorkers:'All workers', allZones:'All zones', allTypes:'All types',
+  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.27 · Google Maps · sheet sync',
+  allWorkers:'All workers', allZones:'All zones',
   running:'On trip', ended:'Ended', onTrip:'On trip', tripEnded:'Trip ended',
   tlStart:'Start', tlEnd:'Trip end', tlLast:'On trip · last log',
   wstats:'{km} km · {n} stops · {time}',
   noData:'No records for the selected filters.',
   pins:'{n} pins', routes:'{n} routes', fieldPill:'{n} field/sheet entries merged',
-  refDate:'Date', latest:'Latest', minutes:'min', ongoing:'ongoing', zoomIn:'Zoom in', zoomOut:'Zoom out', zoomReset:'Reset view',
-  type_electrical:'Electrical', type_plumbing:'Plumbing', type_ac:'AC', type_boiler:'Boiler', type_other:'Other',
-  status_done:'Done', status_progress:'In progress', status_issue:'Needs action',
-  dcTime:'Time', dcZone:'Zone / Building', dcType:'Work type', dcStatus:'Status', dcMemo:'Work details', dcPhoto:'Photo', dcGps:'GPS coordinates',
+  latest:'Latest', ongoing:'ongoing', zoomIn:'Zoom in', zoomOut:'Zoom out', zoomReset:'Reset view',
+  dcTime:'Time', dcZone:'Zone / Building', dcMemo:'Work details', dcPhoto:'Photo', dcGps:'GPS coordinates',
   dcWho:'Worker / Vehicle', noPhoto:'No photo', close:'Close', dwell:'Duration',
   kRunSub:'{names}', kRunSubNone:'No vehicle on trip', kDistSub:'across {n} vehicles', kDoneSub:'of {n} logs', kTimeSub:'over {n} stops',
   toastRefreshed:'Reloaded field entries ({n} new)', toastRefreshed0:'Reloaded field entries (no change)',
@@ -626,14 +649,14 @@ en:{
   csvDate:'Date', csvWorker:'Worker', csvVehicle:'Vehicle', csvSeq:'No.', csvTime:'Time', csvZone:'Zone', csvBuilding:'Building', csvType:'Work type', csvMemo:'Work details', csvStatus:'Status', csvDur:'Duration(min)', csvLat:'Lat', csvLng:'Lng', csvKm:'Leg (km)', csvTrip:'Trip ID'
 }
 };
-var state={ lang:'ko', date:null, worker:'', vtype:'', vsub:'', mgmt:'', zone:'', type:'', selectedStopId:null, view:{z:1,tx:0,ty:0} };
+var state={ lang:'ko', date:null, worker:'', vtype:'', vsub:'', mgmt:'', zone:'', selectedStopId:null, baseLayer:'hybrid', requestedBase:'hybrid', fallbackAuto:false };
 function T(k, vars){
   var s=(I18N[state.lang]&&I18N[state.lang][k]) || I18N.ko[k]; if(s==null) s=k;
   if(vars) for(var key in vars) s=s.split('{'+key+'}').join(vars[key]);
   return s;
 }
 function tmin(hhmm){ if(!hhmm) return 0; var p=String(hhmm).split(':'); return (+p[0])*60+(+p[1]); }
-function fmtHM(min){ min=Math.max(0,Math.round(min)); var h=Math.floor(min/60), m=min%60; return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; }
+function fmtHM(min){ min=Math.max(0,Math.round(min)); var h=Math.floor(min/60), m=min%60; return pad2(h)+':'+pad2(m); }
 function fmtDur(min){
   min=Math.max(0,Math.round(min)); var h=Math.floor(min/60), m=min%60;
   if(state.lang==='ko') return h? (h+'시간 '+(m?m+'분':'')) : (m+'분');
@@ -652,41 +675,37 @@ function dateLabel(d){
 }
 function bDate(ts){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baghdad',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts||Date.now())); }catch(e){ return new Date(ts||Date.now()).toISOString().slice(0,10); } }
 
-/* ---------- 지도 좌표 ↔ 가상 GPS ---------- */
-function gpsOf(x,y){
-  return { lat: +(33.06500 - (y-310)*0.0000072).toFixed(5), lng: +(44.58500 + (x-500)*0.0000086).toFixed(5) };
+/* ---------- 실제 위경도 거리 · 경로 ---------- */
+function haversineKm(a,b){
+  var R=6371, toRad=Math.PI/180;
+  var dLat=(b.lat-a.lat)*toRad, dLng=(b.lng-a.lng)*toRad;
+  var s=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*toRad)*Math.cos(b.lat*toRad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
 }
-function anchorOf(zone){ var z=ZONE_MAP[zone]||ZONE_MAP.HENC; return {x:z.ax, y:z.ay}; }
-function zoneName(id){ var z=ZONE_MAP[id]; return z? z.code : (id||'—'); }
-
-/* 도로망을 따라가는 직각 경로 (같은 가로줄이면 직진, 아니면 세로 도로 하나를 골라 경유) */
-function route(a,b){
-  if(Math.abs(a.y-b.y)<0.01) return [{x:a.x,y:a.y},{x:b.x,y:b.y}];
-  var best=null, bd=1e9;
-  for(var i=0;i<VXS.length;i++){ var vx=VXS[i]; var d=Math.abs(a.x-vx)+Math.abs(b.x-vx); if(d<bd){ bd=d; best=vx; } }
-  return [{x:a.x,y:a.y},{x:best,y:a.y},{x:best,y:b.y},{x:b.x,y:b.y}];
-}
+function stopPoint(st){ var a=zoneAnchor(st.zone); return { lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng) }; }
+function tripStartPoint(tr){ var a=zoneAnchor(tr.start.zone); return {lat:(tr.start.lat!=null?+tr.start.lat:a.lat),lng:(tr.start.lng!=null?+tr.start.lng:a.lng)}; }
+function tripEndPoint(tr){ var a=zoneAnchor(tr.end.zone); return {lat:(tr.end.lat!=null?+tr.end.lat:a.lat),lng:(tr.end.lng!=null?+tr.end.lng:a.lng)}; }
 function tripGeo(trip){
-  var pts=[], nodeIdx=[]; var sA=anchorOf(trip.start.zone); var prev={x:sA.x,y:sA.y};
-  pts.push({x:sA.x,y:sA.y}); nodeIdx.push(0);
+  var pts=[], nodeIdx=[]; var p0=tripStartPoint(trip);
+  pts.push(p0); nodeIdx.push(0);
   (trip.stops||[]).forEach(function(st){
-    var a=anchorOf(st.zone); var r=route(prev,a);
-    for(var i=1;i<r.length;i++) pts.push(r[i]);
-    nodeIdx.push(pts.length-1); prev=a;
+    var p=stopPoint(st);
+    if(pts.length===1 || Math.abs(pts[pts.length-1].lat-p.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-p.lng)>1e-8) pts.push(p);
+    nodeIdx.push(pts.length-1);
   });
-  if(trip.end){ var eA=anchorOf(trip.end.zone); var r2=route(prev,eA); for(var j=1;j<r2.length;j++) pts.push(r2[j]); nodeIdx.push(pts.length-1); }
-  var cum=[0]; for(var k=1;k<pts.length;k++) cum.push(cum[k-1]+Math.hypot(pts[k].x-pts[k-1].x, pts[k].y-pts[k-1].y));
+  if(trip.end){ var pe=tripEndPoint(trip); if(Math.abs(pts[pts.length-1].lat-pe.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-pe.lng)>1e-8) pts.push(pe); nodeIdx.push(pts.length-1); }
+  var cum=[0]; for(var k=1;k<pts.length;k++) cum.push(cum[k-1]+haversineKm(pts[k-1],pts[k]));
   var total=cum[cum.length-1];
-  return { pts:pts, cum:cum, total:total, nodeCum:nodeIdx.map(function(i){return cum[i];}), km: total*SCALE_KM };
+  return { pts:pts, cum:cum, total:total, nodeCum:nodeIdx.map(function(i){return cum[i];}), km:total };
 }
 function pointAtCum(geo, target){
-  var pts=geo.pts, cum=geo.cum; if(!pts.length) return {x:0,y:0};
-  if(target<=0) return {x:pts[0].x,y:pts[0].y};
-  if(target>=geo.total) return {x:pts[pts.length-1].x,y:pts[pts.length-1].y};
+  var pts=geo.pts, cum=geo.cum; if(!pts.length) return {lat:CAMP_CENTER.lat,lng:CAMP_CENTER.lng};
+  if(target<=0) return pts[0];
+  if(target>=geo.total) return pts[pts.length-1];
   for(var i=1;i<pts.length;i++){
-    if(target<=cum[i]){ var seg=cum[i]-cum[i-1]||1; var f=(target-cum[i-1])/seg; return {x:pts[i-1].x+(pts[i].x-pts[i-1].x)*f, y:pts[i-1].y+(pts[i].y-pts[i-1].y)*f}; }
+    if(target<=cum[i]){ var seg=cum[i]-cum[i-1]||0.000001; var f=(target-cum[i-1])/seg; return {lat:pts[i-1].lat+(pts[i].lat-pts[i-1].lat)*f, lng:pts[i-1].lng+(pts[i].lng-pts[i-1].lng)*f}; }
   }
-  return {x:pts[pts.length-1].x,y:pts[pts.length-1].y};
+  return pts[pts.length-1];
 }
 
 /* ---------- 데모 사진 (오프라인 인라인 SVG) ---------- */
@@ -714,50 +733,50 @@ function demoPhotoSvg(type, seed){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 
-/* ---------- 데모 데이터 (비스마야 캠프 하루치) ---------- */
+/* ---------- 데모 데이터 (실제 캠프 구역) ---------- */
 function demoData(){
   var D1='2026-12-26', D2='2026-12-25';
   var days={};
   days[D1]={ trips:[
-    { id:'demo-s-1', worker:'Sozib', vehicle:'BNCP-01', vehicleMgmtNo:'VG-DR-01', vehicleType:'dredging', date:D1, demo:true, consent:true,
+    { id:'demo-s-1', worker:'ABDUL KHALEK', vehicle:'SW-001', vehicleMgmtNo:'SW-001', vehicleType:'dredging', date:D1, demo:true, consent:true,
       start:{t:'08:05', zone:'HENC'}, end:null,
       stops:[
-        {id:'d-s-1', t:'08:22', zone:'HM',       building:'HM-12',       type:'plumbing',   status:'done',     durMin:35, memo:'HM-12 오수관 막힘 — 준설 호스 투입, 슬러지 흡입', photo:demoPhotoSvg('plumbing',1)},
-        {id:'d-s-2', t:'09:05', zone:'STORE',    building:'Camp Store',  type:'other',      status:'done',     durMin:15, memo:'자재창고 — 준설 호스·이음관 부속 수령', photo:null},
-        {id:'d-s-3', t:'09:20', zone:'T2',       building:'T2-03',       type:'plumbing',   status:'done',     durMin:25, memo:'T2-03 정화조 준설 — 퇴적 슬러지 흡입', photo:demoPhotoSvg('plumbing',2)},
-        {id:'d-s-4', t:'10:15', zone:'HV',       building:'HV-04',       type:'plumbing',   status:'done',     durMin:40, memo:'HV-04 오수 맨홀 준설 — 고압 세척 및 흡입', photo:demoPhotoSvg('plumbing',3)},
-        {id:'d-s-5', t:'11:20', zone:'JUNIOR',   building:'TF03',        type:'other',      status:'issue',    durMin:null, memo:'Junior 우수 배수로 준설 — 호스 연장 필요, 추가 장비 대기', photo:null}
+        {id:'d-s-1', t:'08:22', zone:'HM',       building:'HM-12',       memo:'HM-12 오수관 막힘 — 준설 호스 투입, 슬러지 흡입', photo:demoPhotoSvg('plumbing',1)},
+        {id:'d-s-2', t:'09:05', zone:'STORE',    building:'Camp Store',  memo:'자재창고 — 준설 호스·이음관 부속 수령', photo:null},
+        {id:'d-s-3', t:'09:20', zone:'T2',       building:'T2-03',       memo:'T2-03 정화조 준설 — 퇴적 슬러지 흡입', photo:demoPhotoSvg('plumbing',2)},
+        {id:'d-s-4', t:'10:15', zone:'HV',       building:'HV-04',       memo:'HV-04 오수 맨홀 준설 — 고압 세척 및 흡입', photo:demoPhotoSvg('plumbing',3)},
+        {id:'d-s-5', t:'11:20', zone:'JUNIOR',   building:'TF03',        memo:'Junior 우수 배수로 준설 — 호스 연장 필요, 추가 장비 대기', photo:null}
       ], track:[] },
-    { id:'demo-r-1', worker:'Rahim', vehicle:'BNCP-02', vehicleMgmtNo:'WT-01', vehicleType:'water_tanker', date:D1, demo:true, consent:true,
+    { id:'demo-r-1', worker:'SAHID KHAN', vehicle:'WT-014', vehicleMgmtNo:'WT-014', vehicleType:'water_tanker', date:D1, demo:true, consent:true,
       start:{t:'08:10', zone:'JUNIOR'}, end:null,
       stops:[
-        {id:'d-r-1', t:'08:25', zone:'T1',      building:'T1-05',       type:'plumbing',   status:'done',     durMin:30, memo:'T1-05 저수조 물 보충 — 워터 탱크로리 급수', photo:demoPhotoSvg('plumbing',5)},
-        {id:'d-r-2', t:'09:10', zone:'PC',      building:'PL-02',       type:'plumbing',   status:'done',     durMin:40, memo:'PL-02 생활용수 공급 — 워터 탱크로리 분배 급수', photo:demoPhotoSvg('plumbing',6)},
-        {id:'d-r-3', t:'10:05', zone:'LAUNDRY', building:'Main Laundry',type:'plumbing',   status:'done',     durMin:45, memo:'Main Laundry 세탁 용수 공급 — 탱크로리 급수', photo:demoPhotoSvg('plumbing',7)},
-        {id:'d-r-4', t:'11:10', zone:'HB',      building:'HB-02',       type:'other',      status:'progress', durMin:null, memo:'HB-02 소방저수조 보충 급수 — 염소 농도 확인 중', photo:null}
+        {id:'d-r-1', t:'08:25', zone:'T1',      building:'T1-05',       memo:'T1-05 저수조 물 보충 — 워터 탱크로리 급수', photo:demoPhotoSvg('plumbing',5)},
+        {id:'d-r-2', t:'09:10', zone:'PC',      building:'PL-02',       memo:'PL-02 생활용수 공급 — 워터 탱크로리 분배 급수', photo:demoPhotoSvg('plumbing',6)},
+        {id:'d-r-3', t:'10:05', zone:'LAUNDRY', building:'Main Laundry',memo:'Main Laundry 세탁 용수 공급 — 탱크로리 급수', photo:demoPhotoSvg('plumbing',7)},
+        {id:'d-r-4', t:'11:10', zone:'HB',      building:'HB-02',       memo:'HB-02 소방저수조 보충 급수 — 염소 농도 확인 중', photo:null}
       ], track:[] },
-    { id:'demo-h-1', worker:'Hafijur', vehicle:'BNCP-03', vehicleMgmtNo:'BUS-01', vehicleType:'bus', date:D1, demo:true, consent:true,
+    { id:'demo-h-1', worker:'HASSAN ISMAIL MUGHER', vehicle:'BUS-001', vehicleMgmtNo:'BUS-001', vehicleType:'bus', date:D1, demo:true, consent:true,
       start:{t:'07:58', zone:'GATE'}, end:{t:'11:40', zone:'GATE'},
       stops:[
-        {id:'d-h-1', t:'08:15', zone:'BURJ', building:'BH-02', type:'other', status:'done', durMin:50, memo:'아침 교대 인력 수송 — 부르즈 한화 → 현장 정류장', photo:null},
-        {id:'d-h-2', t:'09:30', zone:'T4',   building:'T4-09', type:'other', status:'done', durMin:45, memo:'T4 구역 근로자 순환 셔틀 운행', photo:null},
-        {id:'d-h-3', t:'10:40', zone:'T3',   building:'T3-12', type:'other', status:'done', durMin:30, memo:'T3-12 정류장 교대 인력 픽업', photo:null}
+        {id:'d-h-1', t:'08:15', zone:'BURJ', building:'BH-02', memo:'아침 교대 인력 수송 — 부르즈 한화 → 현장 정류장', photo:null},
+        {id:'d-h-2', t:'09:30', zone:'T4',   building:'T4-09', memo:'T4 구역 근로자 순환 셔틀 운행', photo:null},
+        {id:'d-h-3', t:'10:40', zone:'T3',   building:'T3-12', memo:'T3-12 정류장 교대 인력 픽업', photo:null}
       ], track:[] }
   ]};
   days[D2]={ trips:[
-    { id:'demo-s-2', worker:'Sozib', vehicle:'BNCP-01', vehicleMgmtNo:'VG-DR-01', vehicleType:'dredging', date:D2, demo:true, consent:true,
+    { id:'demo-s-2', worker:'ABDUL KHALEK', vehicle:'SW-001', vehicleMgmtNo:'SW-001', vehicleType:'dredging', date:D2, demo:true, consent:true,
       start:{t:'08:15', zone:'HENC'}, end:{t:'11:05', zone:'HENC'},
       stops:[
-        {id:'e-s-1', t:'08:30', zone:'HV',    building:'HV-08',      type:'plumbing', status:'done', durMin:25, memo:'HV-08 배수관 준설 — 퇴적물 흡입', photo:demoPhotoSvg('plumbing',12)},
-        {id:'e-s-2', t:'09:10', zone:'T1',    building:'T1-11',      type:'plumbing', status:'done', durMin:30, memo:'T1-11 정화조 준설 — 슬러지 흡입', photo:demoPhotoSvg('plumbing',13)},
-        {id:'e-s-3', t:'10:05', zone:'STORE', building:'Camp Store', type:'other',    status:'done', durMin:10, memo:'자재창고 — 준설 장비 부속 수령', photo:null}
+        {id:'e-s-1', t:'08:30', zone:'HV',    building:'HV-08',      memo:'HV-08 배수관 준설 — 퇴적물 흡입', photo:demoPhotoSvg('plumbing',12)},
+        {id:'e-s-2', t:'09:10', zone:'T1',    building:'T1-11',      memo:'T1-11 정화조 준설 — 슬러지 흡입', photo:demoPhotoSvg('plumbing',13)},
+        {id:'e-s-3', t:'10:05', zone:'STORE', building:'Camp Store', memo:'자재창고 — 준설 장비 부속 수령', photo:null}
       ], track:[] },
-    { id:'demo-r-2', worker:'Rahim', vehicle:'BNCP-02', vehicleMgmtNo:'WT-01', vehicleType:'water_tanker', date:D2, demo:true, consent:true,
+    { id:'demo-r-2', worker:'SAHID KHAN', vehicle:'WT-014', vehicleMgmtNo:'WT-014', vehicleType:'water_tanker', date:D2, demo:true, consent:true,
       start:{t:'08:20', zone:'HM'}, end:{t:'10:50', zone:'HM'},
       stops:[
-        {id:'e-r-1', t:'08:40', zone:'JUNIOR', building:'TF06', type:'plumbing', status:'done', durMin:35, memo:'TF06 생활용수 보충 — 탱크로리 급수', photo:demoPhotoSvg('plumbing',14)},
-        {id:'e-r-2', t:'09:30', zone:'PC',     building:'PL-04', type:'plumbing', status:'done', durMin:30, memo:'PL-04 저수조 보충 — 워터 탱크로리 급수', photo:demoPhotoSvg('plumbing',15)},
-        {id:'e-r-3', t:'10:00', zone:'T2',     building:'T2-08', type:'other',    status:'done', durMin:20, memo:'T2-08 비상 급수 — 탱크로리 연결', photo:null}
+        {id:'e-r-1', t:'08:40', zone:'JUNIOR', building:'TF06', memo:'TF06 생활용수 보충 — 탱크로리 급수', photo:demoPhotoSvg('plumbing',14)},
+        {id:'e-r-2', t:'09:30', zone:'PC',     building:'PL-04', memo:'PL-04 저수조 보충 — 워터 탱크로리 급수', photo:demoPhotoSvg('plumbing',15)},
+        {id:'e-r-3', t:'10:00', zone:'T2',     building:'T2-08', memo:'T2-08 비상 급수 — 탱크로리 연결', photo:null}
       ], track:[] }
   ]};
   return days;
@@ -767,13 +786,12 @@ var DEMO=demoData();
 /* ---------- 실시간 구글 시트 (GET ?action=listTrips · 읽기 전용) ---------- */
 var SHEET={ state:'loading', count:0, at:0, error:'', items:[], trips:[], seq:0, inflight:false };
 var SHEET_DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
-/* Code.gs listTrips 항목 → 대시보드 trip 형식 (tripId → id, vehicleNo → vehicle 등) */
 function sheetToTrip(it){
   if(!it || typeof it!=='object' || !it.tripId) return null;
   var date=String(it.date||'').slice(0,10); if(!SHEET_DATE_RE.test(date)) return null;
   var stops=Array.isArray(it.stops)? it.stops : [];
-  var startZone=ZONE_MAP[it.startZone]? it.startZone : 'HENC';
-  var endZone=ZONE_MAP[it.endZone]? it.endZone : 'HENC';
+  var startZone=normZone(it.startZone);
+  var endZone=normZone(it.endZone);
   var stT=String(it.startTime || (stops[0] && stops[0].t) || '00:00');
   return {
     id:String(it.tripId), worker:String(it.worker || it.vehicleNo || 'Unknown'), vehicle:String(it.vehicleNo||''),
@@ -800,7 +818,6 @@ function renderSheetBadge(){
   var tip=''; if(SHEET.at) tip=T('sheetLastSync',{t:bTime(SHEET.at)}); if(SHEET.error) tip=(tip? tip+' · ':'')+SHEET.error;
   el.title=tip;
 }
-/* 페이지 로드 · 새로고침 때 호출: 시트 items를 SHEET.trips에 저장하고 다시 그린다 */
 function fetchSheet(){
   var seq=++SHEET.seq;
   SHEET.error='';
@@ -818,7 +835,7 @@ function fetchSheet(){
     if(!d || d.ok!==true || !Array.isArray(d.items)) throw new Error('unexpected response');
     return { ok:true, items:d.items };
   }, function(err){ return { ok:false, err:err }; }).then(function(res){
-    if(seq!==SHEET.seq) return false; /* 더 최신 요청이 있으면 이전 응답 무시 */
+    if(seq!==SHEET.seq) return false;
     if(to) clearTimeout(to);
     SHEET.inflight=false;
     if(res.ok){
@@ -834,7 +851,6 @@ function fetchSheet(){
     return false;
   });
 }
-/* 현장(localStorage) + 시트에서 온 운행 수 (데모 제외 · tripId 중복 제거) */
 function fieldTripsCount(){
   var ids={}, n=0;
   for(var d in store.days){ var trs=(store.days[d]&&store.days[d].trips)||[]; for(var i=0;i<trs.length;i++){ var id=trs[i]&&trs[i].id; if(id && !ids[id]){ ids[id]=1; n++; } } }
@@ -855,9 +871,7 @@ function readStore(){
 function userTripsCount(){
   var n=0; for(var d in store.days){ var trs=(store.days[d]&&store.days[d].trips)||[]; if(Array.isArray(trs)) n+=trs.length; } return n;
 }
-function userTripsFor(date){
-  var d=store.days[date]; var trs=(d&&Array.isArray(d.trips))?d.trips:[]; return trs;
-}
+function userTripsFor(date){ var d=store.days[date]; var trs=(d&&Array.isArray(d.trips))?d.trips:[]; return trs; }
 function allDates(){
   var set={}; Object.keys(DEMO).forEach(function(d){ set[d]=1; }); Object.keys(store.days||{}).forEach(function(d){ var trs=userTripsFor(d); if(trs.length) set[d]=1; });
   SHEET.trips.forEach(function(tr){ if(tr && tr.date) set[tr.date]=1; });
@@ -867,20 +881,25 @@ function normalizeTrip(tr, date){
   if(!tr||!tr.worker||!tr.start) return null;
   var veh=tr.vehicle||workerMeta(tr.worker).vehicle||'';
   var vtype=normalizeVType(tr.vehicleType, veh, tr.worker);
-  var vsub=(vtype==='heavy_equipment' && VSUBTYPES.indexOf(tr.vehicleSubtype)>=0) ? tr.vehicleSubtype : '';
-  var vnote=(vtype==='other' && tr.vehicleNote) ? String(tr.vehicleNote).slice(0,60) : '';
   var mgmt=String(tr.vehicleMgmtNo||'').trim() || VEHICLE_MGMT[String(veh).toUpperCase()] || veh;
-  var t={ id:tr.id||('u_'+Math.random().toString(36).slice(2)), worker:tr.worker, vehicle:veh, vehicleMgmtNo:mgmt, vehicleType:vtype, vehicleSubtype:vsub, vehicleNote:vnote, date:date||tr.date||'', demo:!!tr.demo, start:tr.start, end:tr.end||null, stops:[], track:Array.isArray(tr.track)?tr.track:[] };
+  var vsub='';
+  if(vtype==='heavy_equipment'){
+    vsub=(tr.vehicleSubtype && VSUBTYPES.indexOf(tr.vehicleSubtype)>=0) ? tr.vehicleSubtype : '';
+    if(!vsub) vsub=inferSubtype(mgmt, vtype);
+    if(!vsub) vsub=inferSubtype(veh, vtype);
+  }
+  var vnote=(vtype==='other' && tr.vehicleNote) ? String(tr.vehicleNote).slice(0,60) : '';
+  var startZone=normZone(tr.start.zone);
+  var endZone=tr.end? normZone(tr.end.zone) : '';
+  var t={ id:tr.id||('u_'+Math.random().toString(36).slice(2)), worker:tr.worker, vehicle:veh, vehicleMgmtNo:mgmt, vehicleType:vtype, vehicleSubtype:vsub, vehicleNote:vnote, date:date||tr.date||'', demo:!!tr.demo, start:{t:tr.start.t||'--:--',zone:startZone,lat:tr.start.lat,lng:tr.start.lng}, end:tr.end?{t:tr.end.t||'--:--',zone:endZone,lat:tr.end.lat,lng:tr.end.lng}:null, stops:[], track:Array.isArray(tr.track)?tr.track:[] };
   var stops=Array.isArray(tr.stops)?tr.stops:[];
   stops.forEach(function(st){
     if(!st) return;
-    var z=ZONE_MAP[st.zone]?st.zone:'HENC'; var a=anchorOf(z); var g=gpsOf(a.x,a.y);
-    var dur=(st.durMin==null||st.durMin==='')?null:Math.max(0,+st.durMin);
-    t.stops.push({ id:st.id||('s_'+Math.random().toString(36).slice(2)), t:st.t||'--:--', ts:st.ts||0, zone:z, building:st.building||'', type:TYPES.indexOf(st.type)>=0?st.type:'other', status:STATUSES.indexOf(st.status)>=0?st.status:'done', durMin:isNaN(dur)?null:dur, memo:st.memo||'', photo:st.photo||null, lat:(st.lat!=null?+st.lat:g.lat), lng:(st.lng!=null?+st.lng:g.lng) });
+    var z=normZone(st.zone); var a=zoneAnchor(z); var dur=(st.durMin==null||st.durMin==='')?null:Math.max(0,+st.durMin);
+    t.stops.push({ id:st.id||('s_'+Math.random().toString(36).slice(2)), t:st.t||'--:--', ts:st.ts||0, zone:z, building:st.building||'', memo:st.memo||'', photo:st.photo||null, lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng), durMin:isNaN(dur)?null:dur });
   });
   return t;
 }
-/* 데모 + localStorage + 구글 시트 합산 · 같은 tripId는 하나로 병합(뒤에 추가된 시트 데이터가 우선) */
 function tripsFor(date){
   var byId={}, order=[];
   function add(tr, isDemo){
@@ -890,8 +909,7 @@ function tripsFor(date){
     if(!byId[n.id]) order.push(n.id);
     byId[n.id]=n;
   }
-  var demo=(DEMO[date]&&DEMO[date].trips)||[];
-  demo.forEach(function(tr){ add(tr, true); });
+  (DEMO[date]&&DEMO[date].trips||[]).forEach(function(tr){ add(tr, true); });
   userTripsFor(date).forEach(function(tr){ add(tr, false); });
   sheetTripsFor(date).forEach(function(tr){ add(tr, false); });
   var out=order.map(function(id){ return byId[id]; });
@@ -906,13 +924,12 @@ function buildModel(){
   var wmap={}, workers=[];
   trips.forEach(function(tr){
     var nm=tr.worker; var meta=workerMeta(nm);
-    if(!wmap[nm]){ wmap[nm]={ name:nm, color:meta.color, vehicle:tr.vehicle||meta.vehicle||'', mgmt:tr.vehicleMgmtNo||'', vtype:tr.vehicleType||'bus', vsub:tr.vehicleSubtype||'', vnote:tr.vehicleNote||'', trips:[], stops:[], geoByTrip:{}, running:false, km:0, workMin:0, doneCount:0 }; }
+    if(!wmap[nm]){ wmap[nm]={ name:nm, color:meta.color, vehicle:tr.vehicle||meta.vehicle||'', mgmt:tr.vehicleMgmtNo||'', vtype:tr.vehicleType||'bus', vsub:tr.vehicleSubtype||'', vnote:tr.vehicleNote||'', trips:[], stops:[], geoByTrip:{}, running:false, km:0, workMin:0 }; }
     var w=wmap[nm]; if(!w.vehicle && tr.vehicle) w.vehicle=tr.vehicle;
     var geo=tripGeo(tr); w.geoByTrip[tr.id]=geo; w.trips.push(tr);
   });
   Object.keys(wmap).forEach(function(k){ workers.push(wmap[k]); });
   workers.sort(function(a,b){ return tmin(a.trips[0].start.t)-tmin(b.trips[0].start.t); });
-  /* 필터(작업자 · 차량 종류 · 중장비 세부 · 차량 관리번호) */
   var shown=[];
   var mq=String(state.mgmt||'').trim().toLowerCase();
   workers.forEach(function(w){
@@ -929,194 +946,172 @@ function buildModel(){
     w.trips.forEach(function(tr){
       var geo=w.geoByTrip[tr.id]; w.km+=geo.km; if(!tr.end) w.running=true;
       tr.stops.forEach(function(st){
-        var a=anchorOf(st.zone);
-        var item={ stop:st, trip:tr, worker:w, geo:geo, x:a.x, y:a.y, px:a.x, py:a.y, t:tmin(st.t), dur:st.durMin };
+        var a=zoneAnchor(st.zone); var p=stopPoint(st);
+        var item={ stop:st, trip:tr, worker:w, geo:geo, baseLat:p.lat, baseLng:p.lng, lat:p.lat, lng:p.lng, t:tmin(st.t), dur:st.durMin };
         w.stops.push(item);
       });
     });
     shown.push(w);
   });
-  /* 핀 번호(작업자별 시간순) + 구역/유형 필터 */
   var visible=[];
   shown.forEach(function(w){
     w.stops.forEach(function(s,i){
       s.num=i+1;
       if(state.zone && s.stop.zone!==state.zone) return;
-      if(state.type && s.stop.type!==state.type) return;
       visible.push(s);
     });
   });
-  /* 같은 지점 핀 충돌 시 좌우로 펼침 */
+  /* 같은 구역 핀 충돌 시 좌우로 펼침 (실제 위경도 오프셋) */
   var groups={};
-  visible.forEach(function(s){ var k=s.x+','+s.y; (groups[k]=groups[k]||[]).push(s); });
+  visible.forEach(function(s){ var k=s.stop.zone; (groups[k]=groups[k]||[]).push(s); });
   Object.keys(groups).forEach(function(k){
     var arr=groups[k]; var n=arr.length;
-    arr.forEach(function(s,i){ s.px = n>1 ? s.x + (i-(n-1)/2)*30 : s.x; s.py = s.y; });
+    arr.forEach(function(s,i){
+      if(n>1){ s.lat=s.baseLat; s.lng=s.baseLng+(i-(n-1)/2)*0.00026; }
+    });
   });
   var runningWorkers=shown.filter(function(w){ return w.running; });
   var totalKm=shown.reduce(function(a,w){ return a+w.km; },0);
-  var doneCount=visible.filter(function(s){ return s.stop.status==='done'; }).length;
+  var doneCount=visible.length;
   var workMin=visible.reduce(function(a,s){ return a+(s.dur==null?0:s.dur); },0);
   var latest=0;
   shown.forEach(function(w){ w.trips.forEach(function(tr){ var lastStop=tr.stops[tr.stops.length-1]; var cand=tr.end?tmin(tr.end.t):(lastStop?tmin(lastStop.t):tmin(tr.start.t)); if(cand>latest) latest=cand; }); });
-  var allWorkers=workers;
-  return { date:date, workers:shown, allWorkers:allWorkers, visible:visible, runningWorkers:runningWorkers, totalKm:totalKm, doneCount:doneCount, workMin:workMin, latest:latest };
+  return { date:date, workers:shown, allWorkers:workers, visible:visible, runningWorkers:runningWorkers, totalKm:totalKm, doneCount:doneCount, workMin:workMin, latest:latest };
 }
 
-/* ---------- SVG helpers ---------- */
-function sv(tag, attrs, text){
-  var e=document.createElementNS(SVGNS, tag);
-  if(attrs) for(var k in attrs){ if(attrs[k]==null) continue; e.setAttribute(k, attrs[k]); }
-  if(text!=null) e.textContent=text;
-  return e;
+/* ---------- Leaflet 지도 ---------- */
+var map=null, fallbackOverlay=null, tileLayer=null;
+var groupPaths=null, groupCur=null, groupVeh=null, groupPins=null;
+function initMap(){
+  if(map || typeof L==='undefined') return;
+  map=L.map('map',{ center:[CAMP_CENTER.lat,CAMP_CENTER.lng], zoom:16, minZoom:15, maxZoom:19, zoomControl:true, attributionControl:true });
+  map.fitBounds(CAMP_BOUNDS,{padding:[8,8]});
+  map.createPane('fallbackPane');
+  var fp=map.getPane('fallbackPane'); fp.style.zIndex=150;
+  fallbackOverlay=L.imageOverlay('assets/camp-satellite.jpg', CAMP_BOUNDS, {pane:'fallbackPane', interactive:false, opacity:1});
+  fallbackOverlay.addTo(map);
+  groupPaths=L.layerGroup().addTo(map);
+  groupCur=L.layerGroup().addTo(map);
+  groupVeh=L.layerGroup().addTo(map);
+  groupPins=L.layerGroup().addTo(map);
+  var online=(typeof navigator==='undefined')? true : navigator.onLine!==false;
+  var startKind=online ? 'hybrid' : 'camp';
+  state.requestedBase='hybrid';
+  setBaseLayer(startKind, !online);
 }
-function clearNode(n){ while(n && n.firstChild) n.removeChild(n.firstChild); }
-
-/* ---------- 지도 기본 레이어 ---------- */
-function buildBase(){
-  var g=$('#gBase'); clearNode(g);
-  g.appendChild(sv('rect',{x:0,y:0,width:1000,height:620,fill:'#e9e4d6'}));
-  var roads=[[8,8,984,16],[8,8,16,600],[976,8,16,600],[8,186,984,24],[8,366,984,26],[8,552,984,28],[300,16,24,552],[556,16,24,552],[786,16,22,552]];
-  roads.forEach(function(r){ g.appendChild(sv('rect',{x:r[0],y:r[1],width:r[2],height:r[3],fill:'#fcfaf5',stroke:'#d8ceb8','stroke-width':1})); });
-  var dash={stroke:'#d9c9a4','stroke-width':1.6,'stroke-dasharray':'10 9','stroke-linecap':'round'};
-  [[16,16,984,16],[16,16,16,568],[984,16,984,568],[16,198,984,198],[16,379,984,379],[16,566,984,566],[312,16,312,568],[568,16,568,568],[797,16,797,568]].forEach(function(l){
-    g.appendChild(sv('line',{x1:l[0],y1:l[1],x2:l[2],y2:l[3],stroke:dash.stroke,'stroke-width':dash['stroke-width'],'stroke-dasharray':dash['stroke-dasharray'],'stroke-linecap':'round'}));
-  });
-  ZONES.forEach(function(z){
-    var fill=z.cat==='vip'?'#fff2dc':(z.cat==='svc'?'#eef4fb':'#fffdf7');
-    var stroke=z.cat==='vip'?'#e6b06b':(z.cat==='svc'?'#bccfe6':'#d6cab0');
-    g.appendChild(sv('rect',{x:z.x,y:z.y,width:z.w,height:z.h,rx:10,fill:fill,stroke:stroke,'stroke-width':1.4}));
-    var sub=z[state.lang]||z.kr;
-    if(z.inline){
-      var tx=sv('text',{x:z.x+10,y:z.y+20,fill:'#12315a','font-size':12.5,'font-weight':800});
-      tx.appendChild(sv('tspan',{},z.code));
-      tx.appendChild(sv('tspan',{dx:6,'font-size':10,fill:'#7b7566','font-weight':700},sub));
-      g.appendChild(tx); return;
+function makeTileLayer(kind){
+  var lyrs= kind==='hybrid' ? 'y' : (kind==='road' ? 'm' : 's');
+  var url='https://mt1.google.com/vt/lyrs='+lyrs+'&x={x}&y={y}&z={z}';
+  var layer=L.tileLayer(url,{ maxZoom:20, minZoom:15, attribution:'© Google Maps', crossOrigin:false });
+  var ok=0, err=0;
+  layer.on('tileload', function(){ ok++; });
+  layer.on('tileerror', function(){
+    err++;
+    if(ok===0 && err>=2 && state.baseLayer!=='camp' && state.requestedBase!=='camp'){
+      setBaseLayer('camp', true);
     }
-    var pad=12, top=52, bw=28, bh=16, gx=7, gy=7;
-    var cols=Math.max(1,Math.floor((z.w-pad*2+gx)/(bw+gx)));
-    var rows=Math.max(1,Math.floor((z.h-top-pad+gy)/(bh+gy)));
-    for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
-      g.appendChild(sv('rect',{x:z.x+pad+c*(bw+gx),y:z.y+top+r*(bh+gy),width:bw,height:bh,rx:3,fill:'#efe7d5',stroke:'#e1d5bb','stroke-width':.8}));
-    }
-    g.appendChild(sv('text',{x:z.x+12,y:z.y+28,fill:'#12315a','font-size':z.code.length>9?16:20,'font-weight':900,'class':'zone-code',style:'paint-order:stroke;stroke:#fffdf7;stroke-width:5px;stroke-linejoin:round'},z.code));
-    g.appendChild(sv('text',{x:z.x+12,y:z.y+44,fill:'#7b7566','font-size':11,'font-weight':700,'class':'zone-code',style:'paint-order:stroke;stroke:#fffdf7;stroke-width:4px;stroke-linejoin:round'},sub));
   });
-  /* 범례(축척·방위) + 주차장 */
-  g.appendChild(sv('rect',{x:26,y:584,width:200,height:30,rx:8,fill:'#fcfaf5',stroke:'#d8ceb8','stroke-width':1}));
-  g.appendChild(sv('text',{x:38,y:604,fill:'#12315a','font-size':12,'font-weight':900},'N ↑'));
-  g.appendChild(sv('line',{x1:86,y1:600,x2:211,y2:600,stroke:'#12315a','stroke-width':2.4}));
-  g.appendChild(sv('line',{x1:86,y1:596,x2:86,y2:604,stroke:'#12315a','stroke-width':2}));
-  g.appendChild(sv('line',{x1:211,y1:596,x2:211,y2:604,stroke:'#12315a','stroke-width':2}));
-  g.appendChild(sv('text',{x:148,y:594,'text-anchor':'middle',fill:'#4c5567','font-size':9.5,'font-weight':800},'≈ 100 m'));
-  g.appendChild(sv('rect',{x:824,y:584,width:136,height:30,rx:8,fill:'#f1ede2',stroke:'#d8ceb8','stroke-width':1}));
-  g.appendChild(sv('text',{x:892,y:603,'text-anchor':'middle',fill:'#6f6a5c','font-size':11,'font-weight':800},'P · Parking'));
+  return layer;
 }
+function setBaseLayer(kind, autoFallback){
+  if(!map) return;
+  if(kind!=='hybrid' && kind!=='road' && kind!=='camp') kind='hybrid';
+  if(!autoFallback){ state.requestedBase=kind; state.fallbackAuto=false; }
+  else { state.fallbackAuto=true; }
+  state.baseLayer=kind;
+  if(tileLayer){ try{ map.removeLayer(tileLayer); }catch(e){} tileLayer=null; }
+  if(kind==='camp'){
+    if(fallbackOverlay && !map.hasLayer(fallbackOverlay)) fallbackOverlay.addTo(map);
+  } else {
+    tileLayer=makeTileLayer(kind);
+    tileLayer.addTo(map);
+  }
+  $$('#layerCtrl button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-layer')===kind); });
+  var fn=$('#fallbackNote');
+  if(fn){
+    if(kind==='camp'){ fn.hidden=false; fn.textContent=T(autoFallback?'layerFallbackNote':'layerCamp'); }
+    else fn.hidden=true;
+  }
+}
+function pinIcon(color, num, selected, stopId){
+  return L.divIcon({
+    className:'fleet-pin-wrap',
+    html:'<div class="fleet-pin'+(selected?' sel':'')+'" data-stop-id="'+esc(stopId)+'" style="--wc:'+color+'"><span class="pin-ring"></span><span class="pin-body">'+esc(String(num))+'</span><span class="pin-tri"></span></div>',
+    iconSize:[34,42], iconAnchor:[17,38]
+  });
+}
+function curIcon(color, label){
+  return L.divIcon({
+    className:'cur-pin-wrap',
+    html:'<div class="cur-inner" style="--wc:'+color+'"><span class="pulse"></span><span class="dot"></span></div>'+(label?'<span class="cur-lbl" style="--wc:'+color+'">'+esc(label)+'</span>':''),
+    iconSize:[22,22], iconAnchor:[11,11]
+  });
+}
+function vehIcon(color, icon){
+  return L.divIcon({ className:'pb-veh-wrap', html:'<div class="pb-veh" style="--wc:'+color+'">'+esc(icon||'🚗')+'</div>', iconSize:[30,30], iconAnchor:[15,15] });
+}
+function clearLayer(g){ if(g) g.clearLayers(); }
 
-/* ---------- 지도 동적 레이어 ---------- */
 function renderMap(model){
-  buildBase();
-  var gCur=$('#gCur'), gPaths=$('#gPaths'), gArrows=$('#gArrows'), gVeh=$('#gVeh'), gPins=$('#gPins');
-  [gCur,gPaths,gArrows,gVeh,gPins].forEach(clearNode);
-
-  var hasStopFilter=!!(state.zone||state.type);
+  initMap();
+  if(!map) return;
+  clearLayer(groupPaths); clearLayer(groupCur); clearLayer(groupVeh); clearLayer(groupPins);
+  pb.markers={};
+  var hasStopFilter=!!state.zone;
   var drawnWorkers=model.workers.filter(function(w){
     if(!hasStopFilter) return true;
     return model.visible.some(function(s){ return s.trip.worker===w.name; });
   });
-
   drawnWorkers.forEach(function(w){
-    var wg=document.createElementNS(SVGNS,'g'); wg.setAttribute('class','wgroup'); wg.setAttribute('data-worker',w.name);
-    /* 경로(폴리라인) */
     w.trips.forEach(function(tr){
       var geo=w.geoByTrip[tr.id]; if(!geo||geo.pts.length<2) return;
-      var ptsStr=geo.pts.map(function(p){ return p.x.toFixed(1)+','+p.y.toFixed(1); }).join(' ');
-      var casing=sv('polyline',{points:ptsStr,'class':'casing'}); wg.appendChild(casing);
-      var line=sv('polyline',{points:ptsStr,'class':'wpath'}); line.style.stroke=w.color; wg.appendChild(line);
+      var latlngs=geo.pts.map(function(p){ return [p.lat,p.lng]; });
+      L.polyline(latlngs,{color:'#ffffff',weight:7,opacity:.72,interactive:false}).addTo(groupPaths);
+      L.polyline(latlngs,{color:w.color,weight:4,opacity:.95,interactive:false}).addTo(groupPaths);
     });
-    gPaths.appendChild(wg);
-
-    /* 방향 화살표 */
-    w.trips.forEach(function(tr){
-      var geo=w.geoByTrip[tr.id]; if(!geo) return;
-      for(var i=1;i<geo.pts.length;i++){
-        var a=geo.pts[i-1], b=geo.pts[i]; var dx=b.x-a.x, dy=b.y-a.y; var len=Math.hypot(dx,dy);
-        if(len<58) continue;
-        var n=Math.max(1,Math.floor(len/150));
-        for(var k=0;k<n;k++){
-          var f=(k+0.5)/n; var x=a.x+dx*f, y=a.y+dy*f; var ang=Math.atan2(dy,dx)*180/Math.PI;
-          var ar=sv('polygon',{points:'-4.6,-4.2 5.4,0 -4.6,4.2',transform:'translate('+x.toFixed(1)+','+y.toFixed(1)+') rotate('+ang.toFixed(1)+')',fill:w.color,stroke:'#fff','stroke-width':1,'class':'warrow','data-worker':w.name});
-          gArrows.appendChild(ar);
-        }
-      }
-    });
-
-    /* 현재 위치 펄스 (운행 중 차량) */
     if(w.running){
       var runTrips=w.trips.filter(function(tr){ return !tr.end; });
       var lastTrip=runTrips[runTrips.length-1];
       var lastStop=lastTrip.stops[lastTrip.stops.length-1];
-      var pos=lastStop? anchorOf(lastStop.zone) : anchorOf(lastTrip.start.zone);
-      var cg=sv('g',{transform:'translate('+pos.x+','+pos.y+')','data-worker':w.name,'class':'cur-pin'});
-      var pc=sv('circle',{r:19,fill:w.color,'class':'pulse'}); pc.style.fill=w.color; pc.style.opacity='.45';
-      cg.appendChild(pc);
-      cg.appendChild(sv('circle',{r:7,fill:w.color,stroke:'#fff','stroke-width':2.5}));
-      var tx=sv('text',{x:17,y:-15,'class':'cur-label',fill:w.color}, w.name + ' · ' + (lastStop? lastStop.t : lastTrip.start.t));
-      cg.appendChild(tx);
-      gCur.appendChild(cg);
+      var pos=lastStop? stopPoint(lastStop) : tripStartPoint(lastTrip);
+      var label=w.name+' · '+(lastStop? lastStop.t : lastTrip.start.t);
+      L.marker([pos.lat,pos.lng],{icon:curIcon(w.color,label),interactive:false,zIndexOffset:450}).addTo(groupCur);
     }
-
-    /* 재생용 차량 마커 */
-    var vg=sv('g',{'class':'veh','data-worker':w.name});
-    vg.appendChild(sv('circle',{r:17,fill:'#fff',stroke:w.color,'stroke-width':3}));
-    vg.appendChild(sv('rect',{x:-10,y:-5,width:20,height:10,rx:3,fill:w.color}));
-    vg.appendChild(sv('rect',{x:-5,y:-9,width:11,height:6,rx:2,fill:w.color}));
-    vg.appendChild(sv('rect',{x:-3,y:-8,width:7,height:4,rx:1,fill:'#fff',opacity:.85}));
-    vg.appendChild(sv('circle',{cx:-6,cy:5.5,r:2.7,fill:'#1e2a3d'}));
-    vg.appendChild(sv('circle',{cx:6,cy:5.5,r:2.7,fill:'#1e2a3d'}));
-    gVeh.appendChild(vg);
+    var anchor=zoneAnchor(w.trips[0].start.zone);
+    var vm=L.marker([anchor.lat,anchor.lng],{icon:vehIcon(w.color, vtypeIcon(w.vtype)),opacity:0,interactive:false,zIndexOffset:700});
+    vm.addTo(groupVeh);
+    pb.markers[w.name]=vm;
   });
-
-  /* 핀 (정차/작업 번호) */
   model.visible.forEach(function(s){
-    var w=s.worker; var pg=sv('g',{'class':'pin'+(state.selectedStopId===s.stop.id?' sel':''),transform:'translate('+s.px.toFixed(1)+','+s.py.toFixed(1)+')','data-stop-id':s.stop.id,'data-worker':w.name,'data-vtype':(s.trip.vehicleType||''),tabindex:'0',role:'button'});
-    pg.style.setProperty('--wc', w.color);
-    pg.appendChild(sv('title',{}, '#'+s.num+' '+w.name+' · '+s.stop.t+' · '+(s.stop.building||zoneName(s.stop.zone))+' · '+vtypeText(s.trip.vehicleType||'bus', s.trip.vehicleSubtype||'', s.trip.vehicleNote||'')+' · '+String(s.trip.vehicleMgmtNo||'')));
-    pg.appendChild(sv('circle',{r:21,cy:-9,fill:'none','class':'pin-ring'}));
-    pg.appendChild(sv('polygon',{points:'-6,1 6,1 0,14',fill:w.color,stroke:'#fff','stroke-width':1.6,'class':'pin-tri'}));
-    pg.appendChild(sv('circle',{r:13.5,cy:-9,fill:w.color,stroke:'#fff','stroke-width':2.5,'class':'pin-bg'}));
-    var tx=sv('text',{x:0,y:-4.4,'text-anchor':'middle','class':'pin-num'}, String(s.num));
-    pg.appendChild(tx);
-    gPins.appendChild(pg);
+    var m=L.marker([s.lat,s.lng],{icon:pinIcon(s.worker.color,s.num,state.selectedStopId===s.stop.id,s.stop.id),zIndexOffset:(state.selectedStopId===s.stop.id?900:500)});
+    m.on('click', function(){ selectStop(s.stop.id,{focus:false}); });
+    m.addTo(groupPins);
   });
-
-  /* 선택된 핀이 있으면 다른 작업자 경로는 흐리게 */
-  applyFade();
-
-  /* 범례 */
-  var lg=$('#mapLegend'); var lh='';
+  applyFade(model);
+  var lg=$('#mapLegend'), lh='';
   model.workers.forEach(function(w){
     var shown=model.visible.filter(function(s){ return s.trip.worker===w.name; }).length;
     if(hasStopFilter && !shown) return;
-    lh+='<span class="leg-item"><span class="leg-dot" style="background:'+w.color+'"></span><span>'+esc(w.name)+' <span class="leg-tx">'+esc(w.vehicle||workerMeta(w.name).vehicle||'')+(w.mgmt?' · <span class="mgchip">'+esc(w.mgmt)+'</span>':'')+'</span></span>'+vtypeBadge(w.vtype, w.vsub, w.vnote)+'</span>';
+    lh+='<span class="leg-item"><span class="leg-dot" style="background:'+w.color+'"></span><span>'+esc(w.name)+' <span class="leg-tx">'+esc(vehicleLabel(w.vehicle&&w.vehicle!==w.mgmt?w.vehicle:'', w.mgmt))+'</span></span>'+vtypeBadge(w.vtype, w.vsub, w.vnote)+'</span>';
   });
   lh+='<span class="leg-item"><span class="leg-dot" style="background:#f26a1b;box-shadow:0 0 0 2px #ffd7b3"></span><span class="leg-tx">'+(state.lang==='ko'?'펄스 = 현재 위치(운행 중)':'pulse = live position')+'</span></span>';
   lh+='<span class="leg-item"><span class="leg-dot" style="background:#fffdf7;border:2px solid #12315a"></span><span class="leg-tx">'+(state.lang==='ko'?'번호 = 정차/작업 순서':'number = stop order')+'</span></span>';
   lg.innerHTML=lh;
-
-  /* 지도 헤더 카운트 · 빈 상태 안내 */
   $('#mapCount').textContent=T('pins',{n:model.visible.length})+' · '+T('routes',{n:drawnWorkers.filter(function(w){return w.trips.length;}).length});
   var me=$('#mapEmpty');
   if(!model.workers.length){ me.innerHTML='<b>'+esc(T('mapEmptyTitle'))+'</b><span>'+esc(T('mapEmptyDesc'))+'</span>'; me.hidden=false; }
   else { me.hidden=true; me.innerHTML=''; }
+  if(pb.running || pb.paused){ /* keep markers in sync */ }
 }
-
-function applyFade(){
-  var sel=state.selectedStopId? document.querySelector('.pin.sel') : null;
-  var wName=sel? sel.getAttribute('data-worker') : null;
-  $$('.wgroup').forEach(function(g){ g.classList.toggle('faded', !!wName && g.getAttribute('data-worker')!==wName); });
-  $$('.pin').forEach(function(p){ p.style.opacity = (!wName || p.getAttribute('data-worker')===wName || p.classList.contains('sel')) ? '' : '.3'; });
-  $$('.veh').forEach(function(v){ v.style.opacity = (!wName || v.getAttribute('data-worker')===wName) ? '' : '.25'; });
+function applyFade(model){
+  var m=model||buildModel();
+  var byId={}; m.visible.forEach(function(x){ byId[x.stop.id]=x; });
+  var selItem=state.selectedStopId? byId[state.selectedStopId] : null;
+  var wName=selItem? selItem.trip.worker : null;
+  $$('.fleet-pin').forEach(function(p){
+    var item=byId[p.getAttribute('data-stop-id')];
+    p.classList.toggle('dim', !!(wName && item && item.trip.worker!==wName && !p.classList.contains('sel')));
+  });
 }
 
 /* ---------- KPI ---------- */
@@ -1125,16 +1120,16 @@ function renderKpis(model){
   $('#kpiRunSub').textContent = model.runningWorkers.length ? T('kRunSub',{names:model.runningWorkers.map(function(w){ return w.name; }).join(' · ')}) : T('kRunSubNone');
   $('#kpiDist').innerHTML = model.totalKm.toFixed(2) + '<small>km</small>';
   $('#kpiDistSub').textContent = T('kDistSub',{n:model.workers.length});
-  $('#kpiDone').innerHTML = model.doneCount + '<small>' + (state.lang==='ko'?'건':'jobs') + '</small>';
+  $('#kpiDone').innerHTML = model.doneCount + '<small>' + (state.lang==='ko'?'건':'stops') + '</small>';
   $('#kpiDoneSub').textContent = T('kDoneSub',{n:model.visible.length});
   $('#kpiTime').innerHTML = '<b style="font-size:'+(fmtDur(model.workMin).length>8?'19px':'25px')+'">'+esc(fmtDur(model.workMin))+'</b>';
   $('#kpiTimeSub').textContent = T('kTimeSub',{n:model.visible.length});
 }
 function updateHeader(model){
   var lbl=dateLabel(state.date);
-  var latest=''; if(model.latest){ var hh=Math.floor(model.latest/60), mm=model.latest%60; latest=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm; }
+  var latest=''; if(model.latest){ latest=fmtHM(model.latest); }
   $('#hdrDate').textContent = lbl + (latest? ' · '+T('latest')+' '+latest : '');
-  var ut=userTripsFor(state.date).length; var allU=fieldTripsCount();
+  var allU=fieldTripsCount();
   var pill=$('#fieldPill');
   if(allU>0){ pill.hidden=false; pill.textContent=T('fieldPill',{n:allU}); } else { pill.hidden=true; }
 }
@@ -1144,25 +1139,39 @@ function renderFilters(dateWorkers){
   var dates=allDates();
   var dSel=$('#fDate');
   dSel.innerHTML=dates.map(function(d){ return '<option value="'+esc(d)+'"'+(d===state.date?' selected':'')+'>'+esc(dateLabel(d))+'</option>'; }).join('');
+  var names=DEFAULT_FILTER_WORKERS.slice();
+  dateWorkers.forEach(function(n){ if(n && names.indexOf(n)<0) names.push(n); });
   var wSel=$('#fWorker');
-  wSel.innerHTML='<option value="">'+esc(T('allWorkers'))+'</option>'+dateWorkers.map(function(n){ var v=workerMeta(n).vehicle||''; return '<option value="'+esc(n)+'"'+(n===state.worker?' selected':'')+'>'+esc(n)+(v?' · '+esc(v):'')+'</option>'; }).join('');
-  var zSel=$('#fZone');
+  wSel.innerHTML='<option value="">'+esc(T('allWorkers'))+'</option>'+names.map(function(n){ return '<option value="'+esc(n)+'"'+(n===state.worker?' selected':'')+'>'+esc(n)+'</option>'; }).join('');
+  /* 구역 필터: 기본 구역 + 당일 데이터에 있는 별칭/직접 입력 구역 */
   var zoneIds=ZONES.map(function(z){ return z.id; });
+  tripsFor(state.date).forEach(function(tr){
+    [tr.start&&tr.start.zone,tr.end&&tr.end.zone].forEach(function(z){ if(z && zoneIds.indexOf(z)<0) zoneIds.push(z); });
+    (tr.stops||[]).forEach(function(st){ if(st.zone && zoneIds.indexOf(st.zone)<0) zoneIds.push(st.zone); });
+  });
   if(state.zone && zoneIds.indexOf(state.zone)<0) state.zone='';
-  zSel.innerHTML='<option value="">'+esc(T('allZones'))+'</option>'+zoneIds.map(function(id){ var z=ZONE_MAP[id]; return '<option value="'+esc(id)+'"'+(id===state.zone?' selected':'')+'>'+esc(z.code)+'</option>'; }).join('');
-  var tSel=$('#fType');
-  tSel.innerHTML='<option value="">'+esc(T('allTypes'))+'</option>'+TYPES.map(function(tp){ return '<option value="'+tp+'"'+(tp===state.type?' selected':'')+'>'+esc(T('type_'+tp))+'</option>'; }).join('');
+  var zSel=$('#fZone');
+  zSel.innerHTML='<option value="">'+esc(T('allZones'))+'</option>'+zoneIds.map(function(id){ return '<option value="'+esc(id)+'"'+(id===state.zone?' selected':'')+'>'+esc(zoneName(id))+'</option>'; }).join('');
   var vSel=$('#fVType');
   vSel.innerHTML='<option value="">'+esc(T('allVehicles'))+'</option>'+VTYPES.map(function(vt){ return '<option value="'+vt+'"'+(vt===state.vtype?' selected':'')+'>'+vtypeIcon(vt)+' '+esc(T('vtype_'+vt))+'</option>'; }).join('');
   var showSub=(state.vtype==='heavy_equipment');
   var fldSub=$('#fldVSub'); fldSub.hidden=!showSub;
-  if(showSub){ var sSel=$('#fVSub'); sSel.innerHTML='<option value="">'+esc(T('allHeavy'))+'</option>'+VSUBTYPES.map(function(vs){ return '<option value="'+vs+'"'+(vs===state.vsub?' selected':'')+'>'+esc(T('vsub_'+vs))+'</option>'; }).join(''); }
+  if(showSub){
+    var sSel=$('#fVSub');
+    sSel.innerHTML='<option value="">'+esc(T('allHeavy'))+'</option>'+VSUBTYPES.map(function(vs){ return '<option value="'+vs+'"'+(vs===state.vsub?' selected':'')+'>'+esc(T('vsub_'+vs))+'</option>'; }).join('');
+  }
+}
+
+/* ---------- Google 지도 링크 ---------- */
+function gmUrl(lat,lng){ return 'https://www.google.com/maps?q='+(+lat).toFixed(6)+','+(+lng).toFixed(6); }
+function gmLinkHtml(lat,lng,cls){
+  return '<a class="'+(cls||'gm-link')+'" href="'+esc(gmUrl(lat,lng))+'" target="_blank" rel="noopener"><svg class="ic" style="font-size:13px"><use href="#ic-map"/></svg>'+esc(T('openGoogle'))+'</a>';
 }
 
 /* ---------- 타임라인 ---------- */
 function renderTimeline(model){
   var el=$('#timeline'); var html=''; var shown=0;
-  var hasStopFilter=!!(state.zone||state.type);
+  var hasStopFilter=!!state.zone;
   model.workers.forEach(function(w){
     if(!w.trips.length) return;
     var wStops=model.visible.filter(function(s){ return s.trip.worker===w.name; });
@@ -1170,27 +1179,30 @@ function renderTimeline(model){
     var wWork=wStops.reduce(function(a,s){ return a+(s.dur||0); },0);
     var chain='';
     w.trips.forEach(function(tr){
-      chain += '<li class="step step-meta"><span class="st-dot"></span><span class="st-time">'+esc(tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlStart'))+'</b><small>'+esc(zoneName(tr.start.zone))+'</small></span></li>';
+      var sp=tripStartPoint(tr);
+      chain += '<li class="step step-meta"><span class="st-dot"></span><span class="st-time">'+esc(tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlStart'))+'</b><small>'+esc(zoneName(tr.start.zone))+'</small>'+gmLinkHtml(sp.lat,sp.lng,'gm-mini')+'</span></li>';
       tr.stops.forEach(function(st){
         var item=wStops.filter(function(s){ return s.stop===st; })[0];
         if(!item) return;
-        var memo=st.memo||''; var sub = T('type_'+st.type) + (memo? ' · '+esc(memo):'');
+        var memo=st.memo||''; var sub = memo? esc(memo) : esc(zoneName(st.zone));
         var durTxt = item.dur==null ? T('ongoing') : fmtDurChip(item.dur);
+        var pt=stopPoint(st);
         chain += '<li class="step step-stop'+(state.selectedStopId===st.id?' sel':'')+'" data-stop-id="'+esc(st.id)+'" role="button" tabindex="0" title="'+esc(memo)+'">'
           + '<span class="st-num">'+item.num+'</span>'
           + '<span class="st-time">'+esc(st.t)+'</span>'
-          + '<span class="st-txt"><b>'+esc(st.building||zoneName(st.zone))+'<i class="st-st s-'+st.status+'">'+esc(T('status_'+st.status))+'</i></b><small>'+sub+'</small></span>'
+          + '<span class="st-txt"><b>'+esc(st.building||zoneName(st.zone))+'</b><small>'+sub+'</small>'+gmLinkHtml(pt.lat,pt.lng,'gm-mini')+'</span>'
           + '<span class="st-dur'+(item.dur==null?' og':'')+'">'+esc(durTxt)+'</span></li>';
       });
       if(tr.end){
-        chain += '<li class="step step-meta"><span class="st-dot sq"></span><span class="st-time">'+esc(tr.end.t)+'</span><span class="st-txt"><b>'+esc(T('tlEnd'))+'</b><small>'+esc(zoneName(tr.end.zone))+'</small></span></li>';
+        var ep=tripEndPoint(tr);
+        chain += '<li class="step step-meta"><span class="st-dot sq"></span><span class="st-time">'+esc(tr.end.t)+'</span><span class="st-txt"><b>'+esc(T('tlEnd'))+'</b><small>'+esc(zoneName(tr.end.zone))+'</small>'+gmLinkHtml(ep.lat,ep.lng,'gm-mini')+'</span></li>';
       } else {
         var ls=tr.stops[tr.stops.length-1];
         chain += '<li class="step step-meta"><span class="st-dot sq" style="animation:blink 1.4s infinite"></span><span class="st-time">'+esc(ls?ls.t:tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlLast'))+'</b><small>'+esc(ls? (ls.building||zoneName(ls.zone)) : zoneName(tr.start.zone))+'</small></span></li>';
       }
     });
     html += '<div class="wcard" data-worker="'+esc(w.name)+'" style="--wc:'+w.color+'">'
-      + '<div class="wcard-head"><span class="wdot"></span><div class="wname"><b>'+esc(w.name)+'</b><small>'+esc(w.vehicle||workerMeta(w.name).vehicle||'')+(w.mgmt?' · '+esc(w.mgmt):'')+'</small></div>'
+      + '<div class="wcard-head"><span class="wdot"></span><div class="wname"><b>'+esc(w.name)+'</b><small>'+esc(vehicleLabel(w.vehicle&&w.vehicle!==w.mgmt?w.vehicle:'', w.mgmt))+'</small></div>'
       + vtypeBadge(w.vtype, w.vsub, w.vnote)
       + '<span class="wstate'+(w.running?' on':'')+'"><i></i>'+esc(w.running?T('onTrip'):T('tripEnded'))+'</span></div>'
       + '<div class="wstats">'+esc(T('wstats',{km:w.km.toFixed(2), n:wStops.length, time:fmtDur(wWork)}))+'</div>'
@@ -1202,10 +1214,9 @@ function renderTimeline(model){
   /* 타임라인 헤더 · 차량 종류 배지 */
   var vveh={};
   model.workers.forEach(function(w){ var vt=w.vtype||'bus'; vveh[vt]=vveh[vt]||{}; vveh[vt][w.name+'|'+(w.vehicle||'')]=1; });
-  var tlh=VTYPES.filter(function(vt){ return vveh[vt]; }).map(function(vt){ var n=Object.keys(vveh[vt]).length; return '<button type="button" class="vtag v-'+vt+(state.vtype===vt?' on':'')+'" data-vtype="'+vt+'" title="'+esc(T('vtype_'+vt))+'"'+'>'+vtypeIcon(vt)+' '+esc(T('vtype_'+vt))+' <b>'+esc(T('vtCount',{n:n}))+'</b></button>'; }).join('');
+  var tlh=VTYPES.filter(function(vt){ return vveh[vt]; }).map(function(vt){ var n=Object.keys(vveh[vt]).length; return '<button type="button" class="vtag v-'+vt+(state.vtype===vt?' on':'')+'" data-vtype="'+vt+'" title="'+esc(T('vtype_'+vt))+'">'+vtypeIcon(vt)+' '+esc(T('vtype_'+vt))+' <b>'+esc(T('vtCount',{n:n}))+'</b></button>'; }).join('');
   var tlEl=$('#tlVTypes'); tlEl.innerHTML=tlh; tlEl.hidden=!tlh;
-  /* 타임라인 헤더 · 차량 관리번호 */
-  var tlM='<span>'+esc(T('dcMgmt'))+'</span>'+model.workers.map(function(w){ return '<span class="mgchip" title="'+esc(w.name+' · '+(w.vehicle||''))+'">'+esc(w.mgmt||'—')+'</span>'; }).join('');
+  var tlM='<span>'+esc(T('dcMgmt'))+'</span>'+model.workers.map(function(w){ return '<span class="mgchip" title="'+esc(w.name+' · '+(vehicleLabel(w.vehicle,w.mgmt)))+'">'+esc(w.mgmt||'—')+'</span>'; }).join('');
   var tmEl=$('#tlMgmt'); tmEl.innerHTML=model.workers.length? tlM : ''; tmEl.hidden=!model.workers.length;
 }
 
@@ -1213,17 +1224,18 @@ function renderTimeline(model){
 function renderDetail(s, model){
   var st=s.stop, tr=s.trip, w=s.worker;
   var color=w? w.color : workerMeta(tr.worker).color;
-  var g=gpsOf(s.px, s.py);
-  var lat=(st.lat!=null? st.lat : g.lat), lng=(st.lng!=null? st.lng : g.lng);
+  var pt=stopPoint(st);
+  var lat=pt.lat, lng=pt.lng;
   var dc=$('#detailCard'); dc.style.setProperty('--dc', color);
   var durTxt = s.dur==null ? T('ongoing') : fmtDurChip(s.dur);
   var vt=s.trip.vehicleType||'bus', vs=s.trip.vehicleSubtype||'', vn=s.trip.vehicleNote||'', mg=String(s.trip.vehicleMgmtNo||'');
+  var vlabel=vehicleLabel((s.trip.vehicle && s.trip.vehicle!==mg)? s.trip.vehicle:'', mg);
   var photo = st.photo ? '<span>'+esc(T('dcPhoto'))+'</span><img src="'+esc(st.photo)+'" alt="">' : '<span>'+esc(T('dcPhoto'))+'</span><div class="dc-nophoto">'+esc(T('noPhoto'))+'</div>';
   dc.innerHTML =
     '<div class="dc-head">'
     + '<span class="dc-pin">'+s.num+'</span>'
-    + '<div class="dc-who"><b>'+esc(tr.worker)+' · '+esc(st.t)+' · '+esc(st.building||zoneName(st.zone))+'</b><small>'+esc(tr.vehicle||workerMeta(tr.worker).vehicle||'')+(mg?' · '+esc(mg):'')+' · '+esc(vtypeText(vt, vs, vn))+' · '+esc(zoneName(st.zone))+(st.building?' · '+esc(st.building):'')+'</small></div>'
-    + '<span class="dc-tags">'+vtypeBadge(vt, vs, vn)+'<span class="tchip">'+esc(T('type_'+st.type))+'</span><span class="schip s-'+st.status+'">'+esc(T('status_'+st.status))+'</span></span>'
+    + '<div class="dc-who"><b>'+esc(tr.worker)+' · '+esc(st.t)+' · '+esc(st.building||zoneName(st.zone))+'</b><small>'+esc(vlabel)+' · '+esc(vtypeText(vt, vs, vn))+' · '+esc(zoneName(st.zone))+(st.building?' · '+esc(st.building):'')+'</small></div>'
+    + '<span class="dc-tags">'+vtypeBadge(vt, vs, vn)+'</span>'
     + '<button type="button" class="dc-close" aria-label="'+esc(T('close'))+'"><svg class="ic"><use href="#ic-close"/></svg></button>'
     + '</div>'
     + '<div class="dc-main">'
@@ -1231,18 +1243,17 @@ function renderDetail(s, model){
     + '<div class="dc-info"><div class="dc-grid">'
     + '<div class="dc-row"><span>'+esc(T('dcTime'))+'</span><b>'+esc(st.t)+' <em>('+esc(T('dwell'))+' '+esc(durTxt)+')</em></b></div>'
     + '<div class="dc-row"><span>'+esc(T('dcZone'))+'</span><b>'+esc(zoneName(st.zone))+(st.building?' · '+esc(st.building):'')+'</b></div>'
-    + '<div class="dc-row"><span>'+esc(T('dcType'))+'</span><b>'+esc(T('type_'+st.type))+'</b></div>'
-    + '<div class="dc-row"><span>'+esc(T('dcStatus'))+'</span><b>'+esc(T('status_'+st.status))+'</b></div>'
     + '<div class="dc-row span2"><span>'+esc(T('dcVType'))+'</span><b>'+esc(vtypeText(vt, vs, vn))+'</b></div>'
     + '<div class="dc-row span2"><span>'+esc(T('dcMgmt'))+'</span><b>'+esc(mg||'—')+'</b></div>'
     + '<div class="dc-row span2 memo"><span>'+esc(T('dcMemo'))+'</span><p>'+esc(st.memo||'—')+'</p></div>'
     + '<div class="dc-row span2"><span>'+esc(T('dcGps'))+'</span><b>'+(+lat).toFixed(5)+', '+(+lng).toFixed(5)+'</b></div>'
+    + '<div class="dc-row span2" style="display:block">'+gmLinkHtml(lat,lng,'gm-link')+'</div>'
     + '</div></div></div>';
   dc.hidden=false;
 }
 function closeDetail(){
   state.selectedStopId=null; $('#detailCard').hidden=true;
-  $$('.pin.sel').forEach(function(p){ p.classList.remove('sel'); });
+  $$('.fleet-pin.sel').forEach(function(p){ p.classList.remove('sel'); });
   $$('.step.sel').forEach(function(p){ p.classList.remove('sel'); });
   applyFade();
 }
@@ -1251,37 +1262,21 @@ function selectStop(id, opts){
   var s=model.visible.filter(function(x){ return x.stop.id===id; })[0];
   if(!s) return;
   state.selectedStopId=id;
-  $$('.pin.sel').forEach(function(p){ p.classList.remove('sel'); });
-  var pin=document.querySelector('.pin[data-stop-id="'+cssEsc(id)+'"]'); if(pin) pin.classList.add('sel');
+  /* re-render map pins for selection ring and fade */
+  renderMap(model);
   $$('.step.sel').forEach(function(p){ p.classList.remove('sel'); });
   var li=document.querySelector('.step[data-stop-id="'+cssEsc(id)+'"]'); if(li) li.classList.add('sel');
   renderDetail(s, model);
-  applyFade();
-  if(opts && opts.focus){ focusPoint(s.px, s.py); }
+  applyFade(model);
+  if(opts && opts.focus && map){ map.setView([s.baseLat,s.baseLng], Math.max(map.getZoom(), 17), {animate:true}); }
 }
 function cssEsc(s){ return (window.CSS && CSS.escape) ? CSS.escape(String(s)) : String(s).replace(/["\\]/g,'\\$&'); }
 
-/* ---------- 지도 뷰(줌/팬) ---------- */
-function applyView(){ $('#mapView').setAttribute('transform','translate('+state.view.tx.toFixed(2)+','+state.view.ty.toFixed(2)+') scale('+state.view.z.toFixed(3)+')'); }
-function clampView(){
-  var v=state.view; if(v.z<=1.001){ v.tx=0; v.ty=0; return; }
-  v.tx=Math.min(0,Math.max(1000-1000*v.z, v.tx)); v.ty=Math.min(0,Math.max(620-620*v.z, v.ty));
-}
-function zoomBy(f){
-  var v=state.view; var nz=Math.max(1,Math.min(4, v.z*f));
-  var cx=500, cy=310; var wx=(cx-v.tx)/v.z, wy=(cy-v.ty)/v.z;
-  v.z=nz; v.tx=cx-wx*nz; v.ty=cy-wy*nz; clampView(); applyView();
-}
-function resetView(){ state.view.z=1; state.view.tx=0; state.view.ty=0; applyView(); }
-function focusPoint(x,y){
-  var v=state.view; var nz=Math.max(v.z,1.8); v.z=nz; v.tx=500-x*nz; v.ty=310-y*nz; clampView(); applyView();
-}
-
 /* ---------- 동선 재생 ---------- */
-var pb={ running:false, paused:false, from:0, to:0, T:0, t0:0, durMs:22000, raf:0, workers:[] };
+var pb={ running:false, paused:false, from:0, to:0, T:0, t0:0, durMs:22000, raf:0, workers:[], markers:{} };
 function buildPbWorkers(model){
   pb.workers = model.workers.map(function(w){
-    var legs=[]; var id=0;
+    var legs=[];
     w.trips.forEach(function(tr){
       var geo=w.geoByTrip[tr.id]; var nStops=tr.stops.length;
       var prevT=tmin(tr.start.t);
@@ -1297,7 +1292,7 @@ function buildPbWorkers(model){
         legs.push({depart:depE, arrive:Math.max(arrE,depE+0.02), geo:geo, c0:fromCumE, c1:toCumE, stopId:null, p0:pointAtCum(geo,fromCumE), p1:pointAtCum(geo,toCumE)});
       }
     });
-    return { name:w.name, color:w.color, trips:w.trips, legs:legs, now:null, firstStart: tmin(w.trips[0].start.t) };
+    return { name:w.name, color:w.color, icon:vtypeIcon(w.vtype), trips:w.trips, legs:legs, now:null, firstStart: tmin(w.trips[0].start.t) };
   }).filter(function(pw){ return pw.legs.length; });
 }
 function workerPosAt(pw, T){
@@ -1319,15 +1314,15 @@ function workerPosAt(pw, T){
 function applyPlayback(T){
   pb.workers.forEach(function(pw){
     var r=workerPosAt(pw, T);
-    var el=document.querySelector('.veh[data-worker="'+cssEsc(pw.name)+'"]');
-    if(el){ if(!r){ el.style.display='none'; } else { el.style.display=''; el.setAttribute('transform','translate('+r.pos.x.toFixed(1)+','+r.pos.y.toFixed(1)+')'); } }
+    var m=pb.markers[pw.name];
+    if(m){ if(!r){ m.setOpacity(0); } else { m.setOpacity(1); m.setLatLng([r.pos.lat,r.pos.lng]); } }
     pw.now = r? r.dwell : null;
   });
-  $$('.pin.now').forEach(function(p){ p.classList.remove('now'); });
+  $$('.fleet-pin.now').forEach(function(p){ p.classList.remove('now'); });
   $$('.step.active').forEach(function(p){ p.classList.remove('active'); });
   pb.workers.forEach(function(pw){
     if(pw.now){
-      var p=document.querySelector('.pin[data-stop-id="'+cssEsc(pw.now)+'"]'); if(p) p.classList.add('now');
+      var p=document.querySelector('.fleet-pin[data-stop-id="'+cssEsc(pw.now)+'"]'); if(p) p.classList.add('now');
       var li=document.querySelector('.step[data-stop-id="'+cssEsc(pw.now)+'"]'); if(li) li.classList.add('active');
     }
   });
@@ -1369,9 +1364,9 @@ function togglePlay(){
 function resetPlayback(){
   cancelAnimationFrame(pb.raf); pb.running=false; pb.paused=false; pb.done=false; pb.T=0; pb.from=0; pb.to=0;
   $('#playHud').classList.remove('on');
-  $$('.pin.now').forEach(function(p){ p.classList.remove('now'); });
+  $$('.fleet-pin.now').forEach(function(p){ p.classList.remove('now'); });
   $$('.step.active').forEach(function(p){ p.classList.remove('active'); });
-  $$('.veh').forEach(function(v){ v.style.display='none'; });
+  Object.keys(pb.markers).forEach(function(k){ try{ pb.markers[k].setOpacity(0); }catch(e){} });
   updatePlayBtn();
 }
 
@@ -1380,12 +1375,12 @@ function csvCell(v){ v=(v==null?'':String(v)); return /[",\r\n]/.test(v) ? '"'+v
 function exportCsv(){
   var model=buildModel();
   if(!model.visible.length){ toast(T('toastEmpty')); return; }
-  var head=[T('csvDate'),T('csvWorker'),T('csvVehicle'),'vehicleMgmtNo','vehicleType','vehicleSubtype','vehicleNote',T('csvSeq'),T('csvTime'),T('csvZone'),T('csvBuilding'),T('csvType'),T('csvMemo'),T('csvStatus'),T('csvDur'),T('csvLat'),T('csvLng'),T('csvKm'),T('csvTrip')];
+  var head=[T('csvDate'),T('csvWorker'),T('csvVehicle'),'vehicleMgmtNo','vehicleType','vehicleSubtype','vehicleNote',T('csvSeq'),T('csvTime'),T('csvZone'),T('csvBuilding'),T('csvMemo'),T('csvDur'),T('csvLat'),T('csvLng'),T('csvKm'),T('csvTrip')];
   var rows=[head];
   model.visible.forEach(function(s){
-    var st=s.stop, tr=s.trip; var g=gpsOf(s.px,s.py);
+    var st=s.stop, tr=s.trip; var pt=stopPoint(st);
     var vt=tr.vehicleType||'bus', vs=tr.vehicleSubtype||'';
-    rows.push([ state.date, tr.worker, tr.vehicle||workerMeta(tr.worker).vehicle||'', tr.vehicleMgmtNo||'', T('vtype_'+vt), (vt==='heavy_equipment'&&vs&&VSUBTYPES.indexOf(vs)>=0)?T('vsub_'+vs):'', (vt==='other'?(tr.vehicleNote||''):''), s.num, st.t, zoneName(st.zone), st.building||'', T('type_'+st.type), st.memo||'', T('status_'+st.status), (s.dur==null?'':s.dur), (st.lat!=null?st.lat:g.lat), (st.lng!=null?st.lng:g.lng), (s.geo.km||0).toFixed(3), tr.id ]);
+    rows.push([ state.date, tr.worker, tr.vehicle||workerMeta(tr.worker).vehicle||'', tr.vehicleMgmtNo||'', T('vtype_'+vt), (vt==='heavy_equipment'&&vs&&VSUBTYPES.indexOf(vs)>=0)?T('vsub_'+vs):'', (vt==='other'?(tr.vehicleNote||''):''), s.num, st.t, zoneName(st.zone), st.building||'', st.memo||'', (s.dur==null?'':s.dur), pt.lat, pt.lng, (s.geo.km||0).toFixed(3), tr.id ]);
   });
   var csv='\ufeff'+rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
   try{
@@ -1401,7 +1396,7 @@ function exportCsv(){
 var toastTimer=null;
 function toast(msg){
   var el=$('#toast'); el.textContent=msg; el.classList.add('on');
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); }, 2600);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); }, 2800);
 }
 
 /* ---------- 정적 i18n ---------- */
@@ -1410,7 +1405,7 @@ function applyStatic(){
   $$('[data-i18n]').forEach(function(el){ var k=el.getAttribute('data-i18n'); var s=T(k); if(s!=='') el.textContent=s; });
   $$('[data-i18n-ph]').forEach(function(el){ var k=el.getAttribute('data-i18n-ph'); var s=T(k); if(s) el.setAttribute('placeholder', s); });
   $$('#langSwitch button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-lang')===state.lang); });
-  $('#zIn').title=T('zoomIn')||'Zoom in'; $('#zOut').title=T('zoomOut')||'Zoom out'; $('#zReset').title=T('zoomReset')||'Reset view';
+  var fn=$('#fallbackNote'); if(fn && !fn.hidden) fn.textContent=T(state.fallbackAuto?'layerFallbackNote':'layerCamp');
 }
 
 /* ---------- 메인 렌더 ---------- */
@@ -1420,7 +1415,7 @@ function render(){
   if(state.vtype && VTYPES.indexOf(state.vtype)<0) state.vtype='';
   if(state.vtype!=='heavy_equipment' || (state.vsub && VSUBTYPES.indexOf(state.vsub)<0)) state.vsub='';
   var dateWorkers=[]; tripsFor(state.date).forEach(function(tr){ if(dateWorkers.indexOf(tr.worker)<0) dateWorkers.push(tr.worker); });
-  if(state.worker && dateWorkers.indexOf(state.worker)<0) state.worker='';
+  if(state.worker && dateWorkers.indexOf(state.worker)<0 && DEFAULT_FILTER_WORKERS.indexOf(state.worker)<0) state.worker='';
   applyStatic();
   renderSheetBadge();
   renderFilters(dateWorkers);
@@ -1438,16 +1433,14 @@ function render(){
 
 /* ---------- 이벤트 ---------- */
 function bind(){
-  var map=$('#map');
-  $('#fDate').addEventListener('change', function(e){ resetPlayback(); state.date=e.target.value; state.worker=''; state.vtype=''; state.vsub=''; state.mgmt=''; $('#fMgmt').value=''; state.zone=''; state.type=''; state.selectedStopId=null; $('#detailCard').hidden=true; resetView(); render(); });
+  $('#fDate').addEventListener('change', function(e){ resetPlayback(); state.date=e.target.value; state.worker=''; state.vtype=''; state.vsub=''; state.mgmt=''; $('#fMgmt').value=''; state.zone=''; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
   $('#fWorker').addEventListener('change', function(e){ resetPlayback(); state.worker=e.target.value; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
   $('#fVType').addEventListener('change', function(e){ resetPlayback(); state.vtype=e.target.value; state.vsub=''; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
   $('#fVSub').addEventListener('change', function(e){ resetPlayback(); state.vsub=e.target.value; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
   $('#tlVTypes').addEventListener('click', function(e){ var b=e.target.closest ? e.target.closest('[data-vtype]') : null; if(!b) return; resetPlayback(); state.vtype = state.vtype===b.getAttribute('data-vtype') ? '' : b.getAttribute('data-vtype'); state.vsub=''; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
   $('#fZone').addEventListener('change', function(e){ resetPlayback(); state.zone=e.target.value; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
-  $('#fType').addEventListener('change', function(e){ resetPlayback(); state.type=e.target.value; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
   $('#fMgmt').addEventListener('input', function(e){ resetPlayback(); state.mgmt=e.target.value; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
-  $('#btnClear').addEventListener('click', function(){ resetPlayback(); state.worker=state.vtype=state.vsub=state.mgmt=state.zone=state.type=''; $('#fMgmt').value=''; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
+  $('#btnClear').addEventListener('click', function(){ resetPlayback(); state.worker=state.vtype=state.vsub=state.mgmt=state.zone=''; $('#fMgmt').value=''; state.selectedStopId=null; $('#detailCard').hidden=true; render(); });
 
   $('#btnPlay').addEventListener('click', function(){ if(!pb.running && !pb.paused){ resetPlayback(); } togglePlay(); });
   $('#btnRefresh').addEventListener('click', function(){ refreshAll(true); });
@@ -1459,21 +1452,16 @@ function bind(){
   });
   $('#btnCsv').addEventListener('click', exportCsv);
 
-  $('#zIn').addEventListener('click', function(){ zoomBy(1.3); });
-  $('#zOut').addEventListener('click', function(){ zoomBy(1/1.3); });
-  $('#zReset').addEventListener('click', resetView);
+  $('#layerCtrl').addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('button[data-layer]') : null; if(!b) return;
+    setBaseLayer(b.getAttribute('data-layer'), false);
+  });
 
   $$('#langSwitch button').forEach(function(b){ b.addEventListener('click', function(){ state.lang=b.getAttribute('data-lang'); try{ localStorage.setItem(LANG_KEY, state.lang); }catch(e){} resetPlayback(); render(); }); });
 
-  map.addEventListener('click', function(e){
-    var pin=e.target.closest ? e.target.closest('.pin') : null;
-    if(pin && pin.getAttribute('data-stop-id')){ selectStop(pin.getAttribute('data-stop-id'), {focus:false}); }
-  });
-  map.addEventListener('keydown', function(e){
-    if(e.key==='Enter' || e.key===' '){ var pin=e.target.closest ? e.target.closest('.pin') : null; if(pin){ e.preventDefault(); selectStop(pin.getAttribute('data-stop-id'), {focus:false}); } }
-  });
   $('#detailCard').addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.dc-close')) closeDetail(); });
   $('#timeline').addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('a')) return;
     var li=e.target.closest ? e.target.closest('[data-stop-id]') : null;
     if(li) selectStop(li.getAttribute('data-stop-id'), {focus:true});
   });
@@ -1481,28 +1469,15 @@ function bind(){
     if(e.key==='Enter' || e.key===' '){ var li=e.target.closest ? e.target.closest('[data-stop-id]') : null; if(li){ e.preventDefault(); selectStop(li.getAttribute('data-stop-id'), {focus:true}); } }
   });
 
-  /* 팬(드래그) */
-  var drag=null;
-  map.addEventListener('pointerdown', function(e){
-    if(e.target.closest && e.target.closest('.pin')) return;
-    if(e.button!==undefined && e.button!==0 && e.pointerType==='mouse') return;
-    drag={x:e.clientX, y:e.clientY, tx:state.view.tx, ty:state.view.ty, id:e.pointerId};
-    try{ map.setPointerCapture(e.pointerId); }catch(err){}
-  });
-  map.addEventListener('pointermove', function(e){
-    if(!drag) return;
-    var rect=map.getBoundingClientRect(); var k=1000/Math.max(1,rect.width);
-    state.view.tx=drag.tx+(e.clientX-drag.x)*k; state.view.ty=drag.ty+(e.clientY-drag.y)*k;
-    clampView(); applyView();
-  });
-  function endDrag(e){ if(drag){ drag=null; } }
-  map.addEventListener('pointerup', endDrag);
-  map.addEventListener('pointercancel', endDrag);
-  map.addEventListener('pointerleave', function(e){ if(drag && e.pointerType==='mouse') drag=null; });
-
   window.addEventListener('storage', function(e){ if(e.key===STORE_KEY){ reloadStore(false); } });
-  window.addEventListener('online', function(){ renderSheetBadge(); fetchSheet(); });
-  window.addEventListener('offline', function(){ if(SHEET.state==='on' || SHEET.state==='loading'){ SHEET.state='offline'; renderSheetBadge(); } });
+  window.addEventListener('online', function(){
+    renderSheetBadge(); fetchSheet();
+    if(state.fallbackAuto && state.requestedBase!=='camp') setBaseLayer(state.requestedBase, false);
+  });
+  window.addEventListener('offline', function(){
+    if(SHEET.state==='on' || SHEET.state==='loading'){ SHEET.state='offline'; renderSheetBadge(); }
+    if(state.baseLayer!=='camp') setBaseLayer('camp', true);
+  });
 }
 function reloadStore(showToast){
   var before=userTripsCount();
@@ -1514,7 +1489,6 @@ function reloadStore(showToast){
     toast(added? T('toastRefreshed',{n:added}) : T('toastRefreshed0'));
   }
 }
-/* 새로고침: 이 기기의 현장 입력(localStorage)과 구글 시트(listTrips)를 함께 다시 읽는다 */
 function refreshAll(showToast){
   var before=userTripsCount();
   store=readStore();
@@ -1529,11 +1503,12 @@ function refreshAll(showToast){
 function init(){
   try{ var l=localStorage.getItem(LANG_KEY); if(l==='ko'||l==='en') state.lang=l; }catch(e){}
   store=readStore();
+  initMap();
   bind();
   render();
-  applyView();
   updatePlayBtn();
-  fetchSheet(); /* 페이지 로드 시 시트 자동 조회 (GET listTrips · 읽기 전용) */
+  fetchSheet();
+  setTimeout(function(){ if(map) map.invalidateSize(); }, 250);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
