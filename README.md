@@ -15,10 +15,18 @@
 - 차량별 작업 내용 예문 칩(한국어·영어·방글라어)
 - 지도: 실제 비스마야 BNCP 캠프 좌표 기반 Leaflet + Google Maps 위성/일반 타일, 타일 실패·오프라인 시 `assets/camp-satellite.jpg` 캠프 위성 사진으로 자동 폴백, 핀 상세·타임라인마다 `Google 지도로 열기` 링크
 
+## 2026-12-27 수정 — 데모 제거 · 운행 삭제
+
+- 데모(예시) 운행 데이터를 완전히 제거했습니다. 화면에는 **실제 구글 시트 기록 + 이 브라우저의 현장 입력(localStorage)** 만 표시됩니다.
+- 날짜 드롭다운에는 기록이 있는 날짜 + 오늘(이라크 바그다드 기준)이 항상 들어가며, 기록이 없으면 오늘만 표시됩니다. 0건 날짜에는 위성 지도는 그대로 보이고 타임라인에 `이 날짜에 등록된 운행 기록이 없습니다` 안내가 나옵니다.
+- 타임라인 각 운행 카드에 `🗑️ 삭제` 버튼 추가 — 확인 창에서 작업자·차량번호·날짜·경유지 수를 보여 준 뒤 삭제합니다. 시트에서 온 기록은 `POST { action:'deleteTrip', tripId }` 로 시트 행을 지우고, 이 브라우저의 임시 기록은 바로 지웁니다.
+- 상단 `로컬 임시 기록 지우기` 버튼은 이 브라우저의 현장 입력만 비웁니다(시트는 그대로).
+- **시트 기록 삭제를 쓰려면 아래 `Code.gs`(deleteTrip 포함)를 Apps Script에 붙여넣고 새 버전으로 배포해야 합니다.** 구버전 배포가 응답하면 기록은 지우지 않고 안내 토스트만 표시합니다.
+
 ## 상태
 
-- ✅ **실시간 시트 연동 유지 (Code.gs 재배포 불필요)** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 그대로 연결되어 있습니다.
-- `index.html`은 페이지 로드·새로고침 때 시트의 `items`를 읽어 이 기기(localStorage)·데모와 `tripId` 기준으로 합산합니다(시트 데이터 우선). 상단 배지: `☁️ 시트 연결됨 (N건)` / 시트 0건이면 `☁️ 시트 연결됨 (0건) · 데모 표시` / 오프라인 시 `📴 오프라인 · 이 기기의 로컬 저장 표시`.
+- ✅ **실시간 시트 연동** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips` · `POST action=deleteTrip`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 연결되어 있습니다. 기존 `ping`·`listTrips`·`vehicleSync`는 그대로이며 `deleteTrip`만 새로 추가됐습니다.
+- `index.html`은 페이지 로드·새로고침 때 시트의 `items`를 읽어 이 기기(localStorage)와 `tripId` 기준으로 합산합니다(시트 데이터 우선). 상단 배지: `☁️ 시트 연결됨 (N건)` / 시트 0건이면 `☁️ 시트 연결됨 (0건)` / 오프라인 시 `📴 오프라인 · 이 기기의 로컬 저장 표시`.
 - `tcn-vehicle-checkin.html`은 온라인일 때 기록(운행 시작·경유지 기록·운행 종료)을 곧바로 `POST action=vehicleSync`로 전송하고, 실패하거나 오프라인이면 오프라인 대기함(`bncp.vehicleOfflineQueue.v1`)에 보관했다가 일괄 전송·온라인 복귀 시 같은 URL로 다시 보냅니다.
 - 크레인(`crane`)·휠로더(`wheel_loader`) 세부 장비는 기존 `Code.gs`가 허용하지 않으므로 시트 전송 시 `vehicleSubtype`을 비우고, 대시보드에서 관리번호 접두어(`CN-`, `WL-`)로 자동 판별합니다.
 
@@ -51,6 +59,6 @@ assets/leaflet/images/layers-2x.png
 |---|---|
 | `index.html` | 운행 현황 대시보드 (Leaflet Google 지도 · 차량 5종 · 중장비 세부 5종 · 관리번호 검색 · 타임라인/재생 · 시트 실시간 합산) |
 | `tcn-vehicle-checkin.html` | 작업자 체크인 (운행 시작 → 도착·사진·내용 기록 → 다시 출발 반복 → 운행 종료 · 오프라인 대기함 · 시트 전송) |
-| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` (VehicleTrips 시트). 이번 개편에서 수정 없음 |
+| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` (VehicleTrips 시트) |
 | `assets/camp-satellite.jpg` | 첨부 캠프 위성 지도 — 타일 차단/오프라인 폴백 |
 | `assets/leaflet/` | Leaflet 1.9.4 로컬 사본 (JS·CSS·이미지) |

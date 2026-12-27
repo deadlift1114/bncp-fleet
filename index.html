@@ -177,8 +177,8 @@ select,input{font:inherit}
 .tl-mgmt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin-top:5px;font-size:10.5px;font-weight:800;color:#7b7566}
 .tl-mgmt[hidden]{display:none}
 .mgchip{display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 7px;background:#f3efe3;border:1px solid #e0d4bb;color:#12315a;letter-spacing:.2px;white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
-.map-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;background:rgba(247,241,228,.88);z-index:640;font-size:13px;font-weight:800;color:#4c5567;pointer-events:none}
-.map-empty b{font-size:16px;font-weight:900;color:var(--navy)}
+.map-empty{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:9px 16px;max-width:calc(100% - 28px);background:rgba(255,253,247,.94);border:1px solid #d9ccb2;border-radius:14px;box-shadow:0 6px 18px rgba(9,25,50,.18);z-index:640;font-size:12px;font-weight:800;color:#4c5567;pointer-events:none}
+.map-empty b{font-size:14px;font-weight:900;color:var(--navy)}
 .map-empty[hidden]{display:none}
 .play-hud{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(18,49,90,.93);color:#fff;border-radius:999px;padding:6px 14px 6px 12px;font-size:12px;font-weight:800;display:none;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(9,25,50,.30);z-index:660;max-width:calc(100% - 180px)}
 .play-hud.on{display:flex}
@@ -239,11 +239,19 @@ select,input{font:inherit}
 .tl-head b{display:block;font-size:14px;font-weight:900;color:var(--navy)}
 .tl-head small{display:block;font-size:11px;font-weight:700;color:#8a8069;margin-top:2px}
 #timeline{overflow-y:auto;padding:10px 11px 14px;display:flex;flex-direction:column;gap:11px;min-height:120px}
-.tl-empty{padding:26px 10px;text-align:center;font-size:12.5px;font-weight:700;color:#8a8069}
+.tl-empty{padding:26px 10px;text-align:center;font-size:12.5px;font-weight:700;color:#8a8069;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tl-empty b{font-size:13.5px;font-weight:900;color:var(--navy)}
+.tl-empty.date-empty span{font-size:11.5px;font-weight:700;color:#8a8069}
 .wcard{border:1px solid #e6dcc7;border-radius:14px;background:#fffefb;overflow:clip;border-left:4px solid var(--wc)}
 .wcard-head{display:flex;align-items:center;gap:8px;padding:8px 10px}
 .wdot{width:12px;height:12px;border-radius:50%;background:var(--wc);flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.05)}
-.wname{min-width:0;line-height:1.15}
+.wname{min-width:0;flex:1 1 auto;line-height:1.15}
+.trip-del{margin-left:2px;flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid #f0c9b4;background:#fff6f0;color:#a33a1c;border-radius:8px;padding:3px 7px;font-size:10.5px;font-weight:900;line-height:1.3;cursor:pointer;font-family:inherit;white-space:nowrap}
+.trip-del:hover{background:#ffe9df;border-color:#e59b7a}
+.trip-del:disabled{opacity:.55;cursor:wait}
+.trip-sub{display:flex;align-items:center;gap:6px;padding:4px 8px;margin:5px 6px 0;border-radius:8px;background:#f7f2e6;border:1px solid #ece2cc;font-size:10.5px;font-weight:900;color:#5d5a50}
+.trip-sub>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trip-sub .trip-del{margin-left:0}
 .wname b{display:block;font-size:14px;font-weight:900;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wname small{display:block;font-size:10.5px;font-weight:800;color:#8a8069;letter-spacing:.3px}
 .wstate{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 9px;background:#eef1f5;color:#66758c;border:1px solid #dde3ec;white-space:nowrap;flex:none}
@@ -271,6 +279,9 @@ select,input{font:inherit}
 .st-dur.og{background:#eef3fb;border-color:#c2d6f2;color:#1e56a8}
 .st-dur.plain{background:#f1ede2;border-color:#e0d4bb;color:#6f6a5c}
 
+@media (max-width:600px){
+  .wcard-head{flex-wrap:wrap;row-gap:5px}
+}
 /* ===== 푸터 · 토스트 ===== */
 .foot{margin-top:13px;display:flex;align-items:center;justify-content:center;gap:6px 12px;flex-wrap:wrap;font-size:11px;font-weight:700;color:#8b96a8;text-align:center}
 .foot .vb{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;border:1px solid rgba(243,115,33,.38);background:rgba(243,115,33,.09);color:#b94f0c;font-weight:800}
@@ -407,7 +418,7 @@ select,input{font:inherit}
     <span class="tb-sp"></span>
     <button type="button" class="btn primary" id="btnPlay" data-state="idle"><svg class="ic fill" id="playIcon"><use href="#ic-play"/></svg><span id="playLbl">동선 재생</span></button>
     <button type="button" class="btn" id="btnRefresh"><svg class="ic"><use href="#ic-refresh"/></svg><span data-i18n="refresh">새로고침</span></button>
-    <button type="button" class="btn danger-soft" id="btnResetDemo"><svg class="ic"><use href="#ic-reset"/></svg><span data-i18n="resetDemo">데모 데이터 초기화</span></button>
+    <button type="button" class="btn danger-soft" id="btnResetDemo"><svg class="ic"><use href="#ic-reset"/></svg><span data-i18n="resetDemo">로컬 임시 기록 지우기</span></button>
     <button type="button" class="btn" id="btnCsv"><svg class="ic"><use href="#ic-csv"/></svg><span data-i18n="csv">CSV 내보내기</span></button>
   </section>
 
@@ -580,7 +591,7 @@ function vehicleLabel(v, mgmt){
 var I18N={
 ko:{
   brandSub:'비스마야 캠프 통합 유지관리 포털', crumbHome:'홈', crumb:'운행 현황',
-  sheetLoading:'☁️ 시트 확인 중…', sheetConnected:'☁️ 시트 연결됨 ({n}건)', sheetConnectedZero:'☁️ 시트 연결됨 (0건) · 데모 표시',
+  sheetLoading:'☁️ 시트 확인 중…', sheetConnected:'☁️ 시트 연결됨 ({n}건)', sheetConnectedZero:'☁️ 시트 연결됨 (0건)',
   sheetOffline:'📴 오프라인 · 이 기기의 로컬 저장 표시', sheetError:'⚠️ 시트 연결 실패 · 이 기기의 로컬 저장 표시', sheetLastSync:'마지막 동기화 {t}',
   title:'운행 현황', subtitle:'누가 · 언제 · 어디로 이동해서 · 무슨 작업을 했는지 한눈에',
   privacy:'근무 시간 내 운행 시작~종료 시점에만 위치 기록 (퇴근 시 즉시 종료)',
@@ -590,8 +601,15 @@ ko:{
   vtype_bus:'버스 차량', vtype_dredging:'준설 차량', vtype_water_tanker:'워터 탱크로리', vtype_heavy_equipment:'중장비', vtype_other:'기타',
   vsub_excavator:'굴착기', vsub_crane:'크레인', vsub_wheel_loader:'휠로더', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더 (스위퍼)',
   dcVType:'차량 종류', dcMgmt:'차량 관리번호', vtCount:'{n}대', openGoogle:'Google 지도로 열기',
-  mapEmptyTitle:'운행 기록이 없습니다', mapEmptyDesc:'선택한 조건에 해당하는 운행 기록이 없습니다. 다른 조건을 선택해 보세요.',
-  refresh:'새로고침', resetDemo:'데모 데이터 초기화', csv:'CSV 내보내기', tcnLink:'현장 입력 화면 (TCN)',
+  mapEmptyTitle:'운행 기록이 없습니다', mapEmptyDesc:'선택한 조건의 운행 기록이 없습니다.',
+  refresh:'새로고침', resetDemo:'로컬 임시 기록 지우기', csv:'CSV 내보내기', tcnLink:'현장 입력 화면 (TCN)',
+  del:'삭제', delAria:'이 운행 기록 삭제', tripNo:'운행 {n}',
+  delConfirm:'{worker} · {vehicle}\n{date} · 경유지 {n}곳\n\n이 운행 기록을 삭제할까요?\n시트에 저장된 기록이면 시트에서도 삭제되며 되돌릴 수 없습니다.',
+  delOk:'운행 기록을 삭제했습니다', delLocalOk:'이 브라우저의 임시 기록을 삭제했습니다',
+  delLegacy:'새 Code.gs를 Apps Script에 다시 배포해야 시트 기록을 삭제할 수 있습니다',
+  delNotFound:'시트에서 해당 운행 기록을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요',
+  delFail:'삭제하지 못했습니다 — {msg}', delOffline:'오프라인 상태에서는 시트 기록을 삭제할 수 없습니다',
+  delBusy:'삭제 중…', noTripsDate:'이 날짜에 등록된 운행 기록이 없습니다', noTripsDateSub:'현장 입력 화면(TCN)에서 운행을 시작하면 여기에 표시됩니다',
   play:'동선 재생', pause:'일시정지', resume:'계속 재생', replay:'다시 재생',
   mapTitle:'캠프 위성 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동',
   layerHybrid:'위성', layerRoad:'일반', layerCamp:'캠프 사진', layerFallbackNote:'캠프 위성 사진 표시 중 (타일 연결 대기)',
@@ -609,13 +627,13 @@ ko:{
   kRunSub:'{names}', kRunSubNone:'운행 중인 차량 없음', kDistSub:'{n}대 합계', kDoneSub:'전체 기록 {n}건', kTimeSub:'작업 {n}건 기준',
   toastRefreshed:'현장 입력을 다시 불러왔습니다 (추가 {n}건)', toastRefreshed0:'현장 입력을 다시 불러왔습니다 (변경 없음)',
   toastRefreshOk:'새로고침 완료 — 시트 {n}건 · 현장 입력 추가 {k}건', toastRefreshFail:'시트에 연결하지 못했습니다 — 이 기기의 로컬 저장만 표시합니다',
-  toastReset:'데모 데이터로 초기화했습니다 (이 브라우저의 현장 입력 {n}건 삭제)', toastCsv:'CSV를 내보냈습니다 ({n}건)',
+  toastReset:'이 브라우저의 현장 입력 {n}건을 지웠습니다', toastCsv:'CSV를 내보냈습니다 ({n}건)',
   toastEmpty:'내보낼 기록이 없습니다', toastPlayEnd:'동선 재생 완료',
   csvDate:'날짜', csvWorker:'작업자', csvVehicle:'차량', csvSeq:'순번', csvTime:'시각', csvZone:'구역', csvBuilding:'건물', csvType:'작업유형', csvMemo:'작업내용', csvStatus:'상태', csvDur:'체류(분)', csvLat:'위도', csvLng:'경도', csvKm:'구간거리(km)', csvTrip:'운행ID'
 },
 en:{
   brandSub:'Bismayah Camp Maintenance Portal', crumbHome:'Home', crumb:'Field Operations',
-  sheetLoading:'☁️ Checking sheet…', sheetConnected:'☁️ Sheet connected ({n})', sheetConnectedZero:'☁️ Sheet connected (0) · showing demo',
+  sheetLoading:'☁️ Checking sheet…', sheetConnected:'☁️ Sheet connected ({n})', sheetConnectedZero:'☁️ Sheet connected (0)',
   sheetOffline:'📴 Offline · showing data saved on this device', sheetError:'⚠️ Sheet unreachable · showing local data', sheetLastSync:'Last synced {t}',
   title:'Field Operations', subtitle:'Who moved where, when — and what work was done, at a glance',
   privacy:'Location is recorded only between Start Trip and End Trip within work hours (stops immediately at clock-out)',
@@ -626,7 +644,14 @@ en:{
   vsub_excavator:'Excavator', vsub_crane:'Crane', vsub_wheel_loader:'Wheel Loader', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader (Sweeper)',
   dcVType:'Vehicle type', dcMgmt:'Vehicle Mgmt No.', vtCount:'{n}', openGoogle:'Open in Google Maps',
   mapEmptyTitle:'No trip records', mapEmptyDesc:'No trips match the selected filters. Try another filter.',
-  refresh:'Refresh', resetDemo:'Reset demo data', csv:'Export CSV', tcnLink:'Field check-in (TCN)',
+  refresh:'Refresh', resetDemo:'Clear local records', csv:'Export CSV', tcnLink:'Field check-in (TCN)',
+  del:'Delete', delAria:'Delete this trip', tripNo:'Trip {n}',
+  delConfirm:'{worker} · {vehicle}\n{date} · {n} stop(s)\n\nDelete this trip?\nIf it is stored in the sheet it will also be removed from the sheet and cannot be undone.',
+  delOk:'Trip deleted', delLocalOk:'Local entry deleted from this browser',
+  delLegacy:'Deploy the new Code.gs in Apps Script again to delete sheet records',
+  delNotFound:'Trip not found in the sheet. Refresh and try again',
+  delFail:'Could not delete — {msg}', delOffline:'Cannot delete sheet records while offline',
+  delBusy:'Deleting…', noTripsDate:'No trips recorded on this date', noTripsDateSub:'Start a trip on the field check-in (TCN) page to see it here',
   play:'Play route', pause:'Pause', resume:'Resume', replay:'Replay',
   mapTitle:'Camp Satellite Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles move',
   layerHybrid:'Satellite', layerRoad:'Map', layerCamp:'Camp photo', layerFallbackNote:'Showing camp satellite photo (waiting for tiles)',
@@ -644,7 +669,7 @@ en:{
   kRunSub:'{names}', kRunSubNone:'No vehicle on trip', kDistSub:'across {n} vehicles', kDoneSub:'of {n} logs', kTimeSub:'over {n} stops',
   toastRefreshed:'Reloaded field entries ({n} new)', toastRefreshed0:'Reloaded field entries (no change)',
   toastRefreshOk:'Refreshed — {n} sheet trip(s) · {k} new field entr(ies)', toastRefreshFail:'Could not reach the sheet — showing local data only',
-  toastReset:'Reset to demo data (deleted {n} field entries on this browser)', toastCsv:'CSV exported ({n} rows)',
+  toastReset:'Cleared local entries on this browser ({n})', toastCsv:'CSV exported ({n} rows)',
   toastEmpty:'Nothing to export', toastPlayEnd:'Route playback finished',
   csvDate:'Date', csvWorker:'Worker', csvVehicle:'Vehicle', csvSeq:'No.', csvTime:'Time', csvZone:'Zone', csvBuilding:'Building', csvType:'Work type', csvMemo:'Work details', csvStatus:'Status', csvDur:'Duration(min)', csvLat:'Lat', csvLng:'Lng', csvKm:'Leg (km)', csvTrip:'Trip ID'
 }
@@ -708,80 +733,7 @@ function pointAtCum(geo, target){
   return pts[pts.length-1];
 }
 
-/* ---------- 데모 사진 (오프라인 인라인 SVG) ---------- */
-function demoPhotoSvg(type, seed){
-  var conf={
-    plumbing:{c1:'#2f6fb0',c2:'#d6e8fa',l:'PIPE LEAK'},
-    ac:{c1:'#0c8686',c2:'#cdf1f0',l:'AC UNIT'},
-    electrical:{c1:'#b97f14',c2:'#fcefd0',l:'PANEL'},
-    boiler:{c1:'#b8430f',c2:'#ffdfcb',l:'BOILER'},
-    other:{c1:'#5a6a82',c2:'#e2e8f0',l:'SITE'}
-  };
-  var cf=conf[type]||conf.other, gid='pg'+seed, art='';
-  if(type==='plumbing') art='<path d="M40 130 H150 V70 H230" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 130 H150 V70 H230" stroke="'+cf.c1+'" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="130" r="10" fill="#fff"/><path d="M166 150 q-9 22 0 36 q9 -14 0 -36z" fill="#8fd0ff"/>';
-  else if(type==='ac') art='<rect x="70" y="52" width="180" height="86" rx="10" fill="#fff"/><circle cx="130" cy="95" r="30" fill="none" stroke="'+cf.c1+'" stroke-width="6"/><path d="M130 75 v40 M110 95 h40" stroke="'+cf.c1+'" stroke-width="5"/><rect x="180" y="72" width="56" height="8" rx="4" fill="#cbd5e1"/><rect x="180" y="88" width="56" height="8" rx="4" fill="#cbd5e1"/><rect x="180" y="104" width="40" height="8" rx="4" fill="#cbd5e1"/>';
-  else if(type==='electrical') art='<rect x="80" y="46" width="160" height="104" rx="8" fill="#fff"/><g fill="'+cf.c1+'">'+[0,1,2,3].map(function(i){return '<rect x="'+(96+i*34)+'" y="62" width="22" height="34" rx="3"/>';}).join('')+[0,1,2,3].map(function(i){return '<rect x="'+(96+i*34)+'" y="104" width="22" height="30" rx="3" opacity=".5"/>';}).join('')+'</g>';
-  else if(type==='boiler') art='<rect x="96" y="40" width="128" height="118" rx="14" fill="#fff"/><circle cx="160" cy="92" r="30" fill="none" stroke="'+cf.c1+'" stroke-width="7"/><path d="M160 74 v18 l14 10" stroke="'+cf.c1+'" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="120" y="140" width="80" height="8" rx="4" fill="#e2b48f"/>';
-  else art='<rect x="70" y="60" width="180" height="70" rx="8" fill="#fff"/><path d="M90 110 L150 76 L210 110" stroke="'+cf.c1+'" stroke-width="7" fill="none"/><rect x="120" y="96" width="60" height="26" fill="'+cf.c1+'" opacity=".5"/>';
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">'
-    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+cf.c2+'"/><stop offset="1" stop-color="'+cf.c1+'" stop-opacity=".55"/></linearGradient></defs>'
-    +'<rect width="320" height="200" fill="url(#'+gid+')"/>'+art
-    +'<rect x="10" y="10" width="98" height="22" rx="11" fill="rgba(15,25,40,.62)"/>'
-    +'<text x="59" y="25" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#fff">'+cf.l+'</text>'
-    +'<text x="310" y="190" text-anchor="end" font-family="Arial, sans-serif" font-size="10" fill="rgba(255,255,255,.9)">DEMO PHOTO</text>'
-    +'</svg>';
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
-
-/* ---------- 데모 데이터 (실제 캠프 구역) ---------- */
-function demoData(){
-  var D1='2026-12-26', D2='2026-12-25';
-  var days={};
-  days[D1]={ trips:[
-    { id:'demo-s-1', worker:'ABDUL KHALEK', vehicle:'SW-001', vehicleMgmtNo:'SW-001', vehicleType:'dredging', date:D1, demo:true, consent:true,
-      start:{t:'08:05', zone:'HENC'}, end:null,
-      stops:[
-        {id:'d-s-1', t:'08:22', zone:'HM',       building:'HM-12',       memo:'HM-12 오수관 막힘 — 준설 호스 투입, 슬러지 흡입', photo:demoPhotoSvg('plumbing',1)},
-        {id:'d-s-2', t:'09:05', zone:'STORE',    building:'Camp Store',  memo:'자재창고 — 준설 호스·이음관 부속 수령', photo:null},
-        {id:'d-s-3', t:'09:20', zone:'T2',       building:'T2-03',       memo:'T2-03 정화조 준설 — 퇴적 슬러지 흡입', photo:demoPhotoSvg('plumbing',2)},
-        {id:'d-s-4', t:'10:15', zone:'HV',       building:'HV-04',       memo:'HV-04 오수 맨홀 준설 — 고압 세척 및 흡입', photo:demoPhotoSvg('plumbing',3)},
-        {id:'d-s-5', t:'11:20', zone:'JUNIOR',   building:'TF03',        memo:'Junior 우수 배수로 준설 — 호스 연장 필요, 추가 장비 대기', photo:null}
-      ], track:[] },
-    { id:'demo-r-1', worker:'SAHID KHAN', vehicle:'WT-014', vehicleMgmtNo:'WT-014', vehicleType:'water_tanker', date:D1, demo:true, consent:true,
-      start:{t:'08:10', zone:'JUNIOR'}, end:null,
-      stops:[
-        {id:'d-r-1', t:'08:25', zone:'T1',      building:'T1-05',       memo:'T1-05 저수조 물 보충 — 워터 탱크로리 급수', photo:demoPhotoSvg('plumbing',5)},
-        {id:'d-r-2', t:'09:10', zone:'PC',      building:'PL-02',       memo:'PL-02 생활용수 공급 — 워터 탱크로리 분배 급수', photo:demoPhotoSvg('plumbing',6)},
-        {id:'d-r-3', t:'10:05', zone:'LAUNDRY', building:'Main Laundry',memo:'Main Laundry 세탁 용수 공급 — 탱크로리 급수', photo:demoPhotoSvg('plumbing',7)},
-        {id:'d-r-4', t:'11:10', zone:'HB',      building:'HB-02',       memo:'HB-02 소방저수조 보충 급수 — 염소 농도 확인 중', photo:null}
-      ], track:[] },
-    { id:'demo-h-1', worker:'HASSAN ISMAIL MUGHER', vehicle:'BUS-001', vehicleMgmtNo:'BUS-001', vehicleType:'bus', date:D1, demo:true, consent:true,
-      start:{t:'07:58', zone:'GATE'}, end:{t:'11:40', zone:'GATE'},
-      stops:[
-        {id:'d-h-1', t:'08:15', zone:'BURJ', building:'BH-02', memo:'아침 교대 인력 수송 — 부르즈 한화 → 현장 정류장', photo:null},
-        {id:'d-h-2', t:'09:30', zone:'T4',   building:'T4-09', memo:'T4 구역 근로자 순환 셔틀 운행', photo:null},
-        {id:'d-h-3', t:'10:40', zone:'T3',   building:'T3-12', memo:'T3-12 정류장 교대 인력 픽업', photo:null}
-      ], track:[] }
-  ]};
-  days[D2]={ trips:[
-    { id:'demo-s-2', worker:'ABDUL KHALEK', vehicle:'SW-001', vehicleMgmtNo:'SW-001', vehicleType:'dredging', date:D2, demo:true, consent:true,
-      start:{t:'08:15', zone:'HENC'}, end:{t:'11:05', zone:'HENC'},
-      stops:[
-        {id:'e-s-1', t:'08:30', zone:'HV',    building:'HV-08',      memo:'HV-08 배수관 준설 — 퇴적물 흡입', photo:demoPhotoSvg('plumbing',12)},
-        {id:'e-s-2', t:'09:10', zone:'T1',    building:'T1-11',      memo:'T1-11 정화조 준설 — 슬러지 흡입', photo:demoPhotoSvg('plumbing',13)},
-        {id:'e-s-3', t:'10:05', zone:'STORE', building:'Camp Store', memo:'자재창고 — 준설 장비 부속 수령', photo:null}
-      ], track:[] },
-    { id:'demo-r-2', worker:'SAHID KHAN', vehicle:'WT-014', vehicleMgmtNo:'WT-014', vehicleType:'water_tanker', date:D2, demo:true, consent:true,
-      start:{t:'08:20', zone:'HM'}, end:{t:'10:50', zone:'HM'},
-      stops:[
-        {id:'e-r-1', t:'08:40', zone:'JUNIOR', building:'TF06', memo:'TF06 생활용수 보충 — 탱크로리 급수', photo:demoPhotoSvg('plumbing',14)},
-        {id:'e-r-2', t:'09:30', zone:'PC',     building:'PL-04', memo:'PL-04 저수조 보충 — 워터 탱크로리 급수', photo:demoPhotoSvg('plumbing',15)},
-        {id:'e-r-3', t:'10:00', zone:'T2',     building:'T2-08', memo:'T2-08 비상 급수 — 탱크로리 연결', photo:null}
-      ], track:[] }
-  ]};
-  return days;
-}
-var DEMO=demoData();
+/* 데모 데이터 없음 — 실제 구글 시트 기록 + 이 브라우저 현장 입력만 표시 */
 
 /* ---------- 실시간 구글 시트 (GET ?action=listTrips · 읽기 전용) ---------- */
 var SHEET={ state:'loading', count:0, at:0, error:'', items:[], trips:[], seq:0, inflight:false };
@@ -796,7 +748,7 @@ function sheetToTrip(it){
   return {
     id:String(it.tripId), worker:String(it.worker || it.vehicleNo || 'Unknown'), vehicle:String(it.vehicleNo||''),
     vehicleMgmtNo:String(it.vehicleMgmtNo||''), vehicleType:String(it.vehicleType||''), vehicleSubtype:String(it.vehicleSubtype||''), vehicleNote:String(it.vehicleNote||''),
-    date:date, demo:false, source:'sheet', consent:true,
+    date:date, source:'sheet', consent:true,
     start:{ t:stT, zone:startZone },
     end: it.endTime ? { t:String(it.endTime), zone:endZone } : null,
     stops:stops, track:[], updatedAt:String(it.updatedAt||'')
@@ -873,7 +825,7 @@ function userTripsCount(){
 }
 function userTripsFor(date){ var d=store.days[date]; var trs=(d&&Array.isArray(d.trips))?d.trips:[]; return trs; }
 function allDates(){
-  var set={}; Object.keys(DEMO).forEach(function(d){ set[d]=1; }); Object.keys(store.days||{}).forEach(function(d){ var trs=userTripsFor(d); if(trs.length) set[d]=1; });
+  var set={}; set[bDate()]=1; Object.keys(store.days||{}).forEach(function(d){ var trs=userTripsFor(d); if(trs.length) set[d]=1; });
   SHEET.trips.forEach(function(tr){ if(tr && tr.date) set[tr.date]=1; });
   return Object.keys(set).sort().reverse();
 }
@@ -891,7 +843,7 @@ function normalizeTrip(tr, date){
   var vnote=(vtype==='other' && tr.vehicleNote) ? String(tr.vehicleNote).slice(0,60) : '';
   var startZone=normZone(tr.start.zone);
   var endZone=tr.end? normZone(tr.end.zone) : '';
-  var t={ id:tr.id||('u_'+Math.random().toString(36).slice(2)), worker:tr.worker, vehicle:veh, vehicleMgmtNo:mgmt, vehicleType:vtype, vehicleSubtype:vsub, vehicleNote:vnote, date:date||tr.date||'', demo:!!tr.demo, start:{t:tr.start.t||'--:--',zone:startZone,lat:tr.start.lat,lng:tr.start.lng}, end:tr.end?{t:tr.end.t||'--:--',zone:endZone,lat:tr.end.lat,lng:tr.end.lng}:null, stops:[], track:Array.isArray(tr.track)?tr.track:[] };
+  var t={ id:tr.id||('u_'+Math.random().toString(36).slice(2)), worker:tr.worker, vehicle:veh, vehicleMgmtNo:mgmt, vehicleType:vtype, vehicleSubtype:vsub, vehicleNote:vnote, date:date||tr.date||'', start:{t:tr.start.t||'--:--',zone:startZone,lat:tr.start.lat,lng:tr.start.lng}, end:tr.end?{t:tr.end.t||'--:--',zone:endZone,lat:tr.end.lat,lng:tr.end.lng}:null, stops:[], track:Array.isArray(tr.track)?tr.track:[] };
   var stops=Array.isArray(tr.stops)?tr.stops:[];
   stops.forEach(function(st){
     if(!st) return;
@@ -902,16 +854,14 @@ function normalizeTrip(tr, date){
 }
 function tripsFor(date){
   var byId={}, order=[];
-  function add(tr, isDemo){
+  function add(tr){
     if(!tr) return;
     var n=normalizeTrip(tr, date); if(!n) return;
-    n.demo=!!isDemo;
     if(!byId[n.id]) order.push(n.id);
     byId[n.id]=n;
   }
-  (DEMO[date]&&DEMO[date].trips||[]).forEach(function(tr){ add(tr, true); });
-  userTripsFor(date).forEach(function(tr){ add(tr, false); });
-  sheetTripsFor(date).forEach(function(tr){ add(tr, false); });
+  userTripsFor(date).forEach(add);
+  sheetTripsFor(date).forEach(add);
   var out=order.map(function(id){ return byId[id]; });
   out.sort(function(a,b){ return tmin(a.start.t)-tmin(b.start.t); });
   return out;
@@ -1169,6 +1119,9 @@ function gmLinkHtml(lat,lng,cls){
 }
 
 /* ---------- 타임라인 ---------- */
+function tripDeleteBtn(tr){
+  return '<button type="button" class="trip-del" data-del-trip="'+esc(tr.id)+'" title="'+esc(T('delAria'))+'" aria-label="'+esc(T('delAria'))+'"><span aria-hidden="true">🗑️</span> '+esc(T('del'))+'</button>';
+}
 function renderTimeline(model){
   var el=$('#timeline'); var html=''; var shown=0;
   var hasStopFilter=!!state.zone;
@@ -1177,8 +1130,10 @@ function renderTimeline(model){
     var wStops=model.visible.filter(function(s){ return s.trip.worker===w.name; });
     if(hasStopFilter && !wStops.length) return;
     var wWork=wStops.reduce(function(a,s){ return a+(s.dur||0); },0);
-    var chain='';
-    w.trips.forEach(function(tr){
+    var multi=w.trips.length>1;
+    var body='';
+    w.trips.forEach(function(tr, ti){
+      var chain='';
       var sp=tripStartPoint(tr);
       chain += '<li class="step step-meta"><span class="st-dot"></span><span class="st-time">'+esc(tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlStart'))+'</b><small>'+esc(zoneName(tr.start.zone))+'</small>'+gmLinkHtml(sp.lat,sp.lng,'gm-mini')+'</span></li>';
       tr.stops.forEach(function(st){
@@ -1200,16 +1155,31 @@ function renderTimeline(model){
         var ls=tr.stops[tr.stops.length-1];
         chain += '<li class="step step-meta"><span class="st-dot sq" style="animation:blink 1.4s infinite"></span><span class="st-time">'+esc(ls?ls.t:tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlLast'))+'</b><small>'+esc(ls? (ls.building||zoneName(ls.zone)) : zoneName(tr.start.zone))+'</small></span></li>';
       }
+      if(multi){
+        var spanTxt=esc(tr.start.t)+(tr.end? '–'+esc(tr.end.t) : ' · '+esc(T('tlLast')));
+        body += '<div class="trip-sub" data-trip-id="'+esc(tr.id)+'"><span>'+esc(T('tripNo',{n:ti+1}))+' · '+spanTxt+'</span>'+tripDeleteBtn(tr)+'</div>'
+          + '<ol class="chain">'+chain+'</ol>';
+      } else {
+        body += '<ol class="chain">'+chain+'</ol>';
+      }
     });
     html += '<div class="wcard" data-worker="'+esc(w.name)+'" style="--wc:'+w.color+'">'
-      + '<div class="wcard-head"><span class="wdot"></span><div class="wname"><b>'+esc(w.name)+'</b><small>'+esc(vehicleLabel(w.vehicle&&w.vehicle!==w.mgmt?w.vehicle:'', w.mgmt))+'</small></div>'
+      + '<div class="wcard-head"><span class="wdot"></span><div class="wname"><b title="'+esc(w.name)+'">'+esc(w.name)+'</b><small>'+esc(vehicleLabel(w.vehicle&&w.vehicle!==w.mgmt?w.vehicle:'', w.mgmt))+'</small></div>'
       + vtypeBadge(w.vtype, w.vsub, w.vnote)
-      + '<span class="wstate'+(w.running?' on':'')+'"><i></i>'+esc(w.running?T('onTrip'):T('tripEnded'))+'</span></div>'
+      + '<span class="wstate'+(w.running?' on':'')+'"><i></i>'+esc(w.running?T('onTrip'):T('tripEnded'))+'</span>'
+      + (multi? '' : tripDeleteBtn(w.trips[0]))
+      + '</div>'
       + '<div class="wstats">'+esc(T('wstats',{km:w.km.toFixed(2), n:wStops.length, time:fmtDur(wWork)}))+'</div>'
-      + '<ol class="chain">'+chain+'</ol></div>';
+      + body + '</div>';
     shown++;
   });
-  if(!shown) html='<div class="tl-empty">'+esc(T('noData'))+'</div>';
+  if(!shown){
+    if(!tripsFor(state.date).length){
+      html='<div class="tl-empty date-empty"><b>'+esc(T('noTripsDate'))+'</b><span>'+esc(T('noTripsDateSub'))+'</span></div>';
+    } else {
+      html='<div class="tl-empty">'+esc(T('noData'))+'</div>';
+    }
+  }
   el.innerHTML=html;
   /* 타임라인 헤더 · 차량 종류 배지 */
   var vveh={};
@@ -1219,6 +1189,83 @@ function renderTimeline(model){
   var tlM='<span>'+esc(T('dcMgmt'))+'</span>'+model.workers.map(function(w){ return '<span class="mgchip" title="'+esc(w.name+' · '+(vehicleLabel(w.vehicle,w.mgmt)))+'">'+esc(w.mgmt||'—')+'</span>'; }).join('');
   var tmEl=$('#tlMgmt'); tmEl.innerHTML=model.workers.length? tlM : ''; tmEl.hidden=!model.workers.length;
 }
+
+/* ---------- 운행 기록 삭제 ---------- */
+function isSheetTrip(tr){
+  if(!tr) return false;
+  if(tr.source==='sheet') return true;
+  for(var i=0;i<SHEET.trips.length;i++){ if(SHEET.trips[i].id===tr.id) return true; }
+  return false;
+}
+function removeLocalTrip(id){
+  var removed=0, changed=false;
+  for(var d in store.days){
+    var day=store.days[d]; if(!day || !Array.isArray(day.trips)) continue;
+    var before=day.trips.length;
+    day.trips=day.trips.filter(function(t){ return !(t && t.id===id); });
+    if(day.trips.length!==before){ removed++; changed=true; }
+    if(!day.trips.length) delete store.days[d];
+  }
+  if(changed){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+  return removed;
+}
+function removeSheetTrip(id){
+  var before=SHEET.items.length;
+  SHEET.items=SHEET.items.filter(function(it){ return String((it&&it.tripId)||'')!==id; });
+  SHEET.trips=SHEET.trips.filter(function(tr){ return tr.id!==id; });
+  SHEET.count=SHEET.items.length;
+  return before!==SHEET.items.length;
+}
+function postDeleteTrip(tripId){
+  var ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
+  var to=ctrl? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, SHEET_TIMEOUT_MS) : null;
+  var opts={ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'deleteTrip', tripId:tripId}) };
+  if(ctrl) opts.signal=ctrl.signal;
+  return fetch(SHEET_ENDPOINT, opts).then(function(r){
+    if(!(r && r.ok)) throw new Error('HTTP '+(r && r.status));
+    return r.text();
+  }).then(function(txt){
+    if(to) clearTimeout(to);
+    var d; try{ d=JSON.parse(txt); }catch(e){ throw new Error('unexpected response'); }
+    return d;
+  }, function(err){ if(to) clearTimeout(to); throw err; });
+}
+function confirmAndDeleteTrip(btn){
+  if(!btn || btn.disabled) return;
+  var id=btn.getAttribute('data-del-trip');
+  var list=tripsFor(state.date), tr=null;
+  for(var i=0;i<list.length;i++){ if(list[i].id===id){ tr=list[i]; break; } }
+  if(!tr) return;
+  var vlabel=vehicleLabel((tr.vehicle && tr.vehicle!==tr.vehicleMgmtNo)? tr.vehicle : '', tr.vehicleMgmtNo) || tr.vehicle || '—';
+  var msg=T('delConfirm',{ worker:tr.worker, vehicle:vlabel, date:dateLabel(state.date), n:(tr.stops||[]).length });
+  if(typeof window!=='undefined' && window.confirm && !window.confirm(msg)) return;
+  var isSheet=isSheetTrip(tr);
+  if(isSheet && typeof navigator!=='undefined' && navigator.onLine===false){ toast(T('delOffline')); return; }
+  function fail(msg){ toast(msg); if(btn){ btn.disabled=false; btn.classList.remove('busy'); } }
+  if(!isSheet){
+    removeLocalTrip(id);
+    if(pb.running || pb.paused) resetPlayback();
+    render();
+    toast(T('delLocalOk'));
+    return;
+  }
+  btn.disabled=true; btn.classList.add('busy');
+  postDeleteTrip(id).then(function(d){
+    if(d && d.ok===true && d.deleted===true){
+      removeSheetTrip(id); removeLocalTrip(id);
+      if(pb.running || pb.paused) resetPlayback();
+      render();
+      toast(T('delOk'));
+      return;
+    }
+    if(d && d.error==='unknown action'){ fail(T('delLegacy')); return; }
+    if(d && d.error==='not_found'){ fail(T('delNotFound')); return; }
+    fail(T('delFail',{msg:(d && (d.message||d.error)) || 'error'}));
+  }, function(err){
+    fail(T('delFail',{msg:String((err && err.message) || err || 'network')}));
+  });
+}
+
 
 /* ---------- 상세 카드 ---------- */
 function renderDetail(s, model){
@@ -1461,11 +1508,14 @@ function bind(){
 
   $('#detailCard').addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.dc-close')) closeDetail(); });
   $('#timeline').addEventListener('click', function(e){
+    var db=e.target.closest ? e.target.closest('[data-del-trip]') : null;
+    if(db){ e.preventDefault(); confirmAndDeleteTrip(db); return; }
     if(e.target.closest && e.target.closest('a')) return;
     var li=e.target.closest ? e.target.closest('[data-stop-id]') : null;
     if(li) selectStop(li.getAttribute('data-stop-id'), {focus:true});
   });
   $('#timeline').addEventListener('keydown', function(e){
+    if(e.target.closest && e.target.closest('[data-del-trip]')) return;
     if(e.key==='Enter' || e.key===' '){ var li=e.target.closest ? e.target.closest('[data-stop-id]') : null; if(li){ e.preventDefault(); selectStop(li.getAttribute('data-stop-id'), {focus:true}); } }
   });
 

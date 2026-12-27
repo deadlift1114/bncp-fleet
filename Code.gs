@@ -7,6 +7,8 @@
  *   GET  ?action=listTrips&date=YYYY-MM-DD   → { ok:true, items:[...], count, date, serverTime }   (date 생략 시 전체)
  *   POST { action:'vehicleSync', item }      → 오프라인 대기함 항목(trip_start | stop | trip_end)을 tripId 기준 upsert
  *        item = { id, kind, tripId, ts, t, date, payload:{ trip | stop | end } }
+ *   POST { action:'deleteTrip', tripId }     → VehicleTrips 시트에서 tripId 일치 행 1개 삭제
+ *        성공 { ok:true, deleted:true, tripId } · 없음 { ok:false, error:'not_found', message:'Trip not found' }
  *
  * 안전 처리
  *   - 같은 tripId 는 항상 같은 행(upsert) → 중복 운행 행이 생기지 않음
@@ -59,8 +61,14 @@ function doPost(e) {
     try { body = JSON.parse(raw); } catch (err) { throw new Error('요청 형식이 올바르지 않습니다.'); }
     if (!body || typeof body !== 'object') throw new Error('요청 형식이 올바르지 않습니다.');
     var action = body.action || body.a;
-    if (action !== 'vehicleSync') throw new Error('unknown action');
     var d = (body.data && typeof body.data === 'object') ? body.data : {};
+    if (action === 'deleteTrip') {
+      var delLock = LockService.getScriptLock();
+      delLock.waitLock(20000);
+      try { return deleteTrip_(body, d); }
+      finally { try { delLock.releaseLock(); } catch (x) {} }
+    }
+    if (action !== 'vehicleSync') throw new Error('unknown action');
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try { return vehicleSync_(body, d); }
@@ -94,6 +102,18 @@ function listTrips_(p) {
     return d !== 0 ? d : String(a.startTime).localeCompare(String(b.startTime));
   });
   return { items: out, count: out.length, date: dateF || '', serverTime: new Date().toISOString() };
+}
+
+/* ---------- 핸들러: 운행 1건 삭제 (공개 POST · tripId 일치 행 삭제) ---------- */
+function deleteTrip_(body, d) {
+  var tripId = clip_(pick_(body, d, 'tripId'), 80);
+  if (!tripId) throw new Error('tripId가 필요합니다.');
+  if (!/^[A-Za-z0-9._:-]+$/.test(tripId)) throw new Error('tripId 형식이 올바르지 않습니다.');
+  var sh = ensureVehicleTripsSheet_();
+  var row = findRow_(sh, tripId, 1);
+  if (!row) return { ok: false, error: 'not_found', message: 'Trip not found', tripId: tripId, serverTime: new Date().toISOString() };
+  sh.deleteRow(row);
+  return { deleted: true, tripId: tripId, serverTime: new Date().toISOString() };
 }
 
 /* ---------- 핸들러: 오프라인 대기함 동기화 (공개 POST · tripId 기준 upsert) ---------- */
@@ -376,7 +396,7 @@ function pick_(body, d, key) {
 function clip_(s, n) { return String(s === null || s === undefined ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, n); }
 function respond_(fn) {
   var out;
-  try { out = fn() || {}; out.ok = true; }
+  try { out = fn() || {}; if (out.ok !== false) out.ok = true; }
   catch (err) { out = { ok: false, error: String(err && err.message ? err.message : err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
