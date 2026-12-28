@@ -256,9 +256,8 @@ input.switch:checked::after{left:25px}
         <div class="chips vchips" id="vsubChips" style="margin-top:5px">
           <button type="button" class="chip-btn" data-vsub="excavator" data-i18n="vsub_excavator">Excavator</button>
           <button type="button" class="chip-btn" data-vsub="crane" data-i18n="vsub_crane">Crane</button>
-          <button type="button" class="chip-btn" data-vsub="wheel_loader" data-i18n="vsub_wheel_loader">Wheel Loader</button>
           <button type="button" class="chip-btn" data-vsub="forklift" data-i18n="vsub_forklift">Forklift</button>
-          <button type="button" class="chip-btn" data-vsub="skid_loader" data-i18n="vsub_skid_loader">Skid Loader (Sweeper)</button>
+          <button type="button" class="chip-btn" data-vsub="skid_loader" data-i18n="vsub_skid_loader">Skid Loader</button>
         </div>
       </div>
       <label class="fld" id="vnoteWrap" hidden><span data-i18n="lblVNote">Vehicle / equipment name (optional)</span><input type="text" id="inpVNote" data-i18n-ph="phVNote"></label>
@@ -423,7 +422,8 @@ var TYPES=['other'];
 var STATUSES=['done'];
 var VTYPES=['bus','dredging','water_tanker','heavy_equipment','other'];
 var VTYPE_ICON={bus:'🚌', dredging:'🚛', water_tanker:'🚚', heavy_equipment:'🏗️', other:'🚐'};
-var VSUBTYPES=['excavator','crane','wheel_loader','forklift','skid_loader'];
+var VSUBTYPES=['excavator','crane','forklift','skid_loader'];
+function normSubtype(s){ s=String(s||''); return s==='wheel_loader' ? 'skid_loader' : s; }
 var DEFAULT_WORKERS=['ABDUL KHALEK','SAHID KHAN','HASSAN ISMAIL MUGHER'];
 
 function $(s){ return document.querySelector(s); }
@@ -501,7 +501,7 @@ MGMT_GROUPS.forEach(function(g){
     else if(g.key==='BUS') MGMT_META[code]={vtype:'bus',vsub:''};
     else if(g.key==='EX') MGMT_META[code]={vtype:'heavy_equipment',vsub:'excavator'};
     else if(g.key==='CN') MGMT_META[code]={vtype:'heavy_equipment',vsub:'crane'};
-    else if(g.key==='WL') MGMT_META[code]={vtype:'heavy_equipment',vsub:'wheel_loader'};
+    else if(g.key==='WL') MGMT_META[code]={vtype:'heavy_equipment',vsub:'skid_loader'};
     else if(g.key==='FK') MGMT_META[code]={vtype:'heavy_equipment',vsub:'forklift'};
   });
 });
@@ -534,7 +534,8 @@ function inferVType(vehicle, worker){
 function vtypeLine(t){
   var vt=(t && t.vehicleType && VTYPES.indexOf(t.vehicleType)>=0)? t.vehicleType : inferVType(t&&t.vehicle, t&&t.worker);
   var s=(VTYPE_ICON[vt]||'🚗')+' '+T('vtype_'+vt);
-  if(vt==='heavy_equipment' && t && t.vehicleSubtype && VSUBTYPES.indexOf(t.vehicleSubtype)>=0) s+=' · '+T('vsub_'+t.vehicleSubtype);
+  var vs=normSubtype(t && t.vehicleSubtype);
+  if(vt==='heavy_equipment' && vs && VSUBTYPES.indexOf(vs)>=0) s+=' · '+T('vsub_'+vs);
   else if(vt==='other' && t && t.vehicleNote) s+=' · '+t.vehicleNote;
   return s;
 }
@@ -561,7 +562,7 @@ en:{
   mgmtSearchHint:'Type a number (e.g. BUS-130, WT-014, CN-041) and press Enter.',
   mgmtNotFound:'Vehicle no. not found — choose “Other (type below)” or check the number.',
   needMgmt:'Select or enter the vehicle management number.',
-  mgr_WT:'WT — Water Tanker', mgr_SW:'SW — Dredging / Sweeper', mgr_BUS:'BUS — Bus', mgr_EX:'EX — Excavator', mgr_CN:'CN — Crane', mgr_WL:'WL — Wheel Loader', mgr_FK:'FK — Forklift',
+  mgr_WT:'WT — Water Tanker', mgr_SW:'SW — Dredging', mgr_BUS:'BUS — Bus', mgr_EX:'EX — Excavator', mgr_CN:'CN — Crane', mgr_WL:'WL — Skid Loader', mgr_FK:'FK — Forklift',
   netOnline:'Online', netOffline:'Offline — saving to queue on this phone',
   offTitle:'Offline queue', offSub:'{n} item(s) waiting on this phone',
   offSync:'↻ Send all when online', offExpJson:'JSON backup', offExpCsv:'CSV backup',
@@ -571,7 +572,7 @@ en:{
   offAdded:'saved to offline queue ({n} pending)', offOnlineGo:'Back online', offOfflineGo:'Offline — saving on this phone',
   offOnlineToast:'Back online — sending {n} queued item(s)', offSyncedToast:'Offline queue sent ({n} item(s))', offNoNet:'Still offline — will send when connected', offLastSync:'last sync', offSendFail:'Could not send — kept in the offline queue (will retry)',
   vtype_bus:'Bus', vtype_dredging:'Vacuum / Dredging Truck', vtype_water_tanker:'Water Tanker', vtype_heavy_equipment:'Heavy Equipment', vtype_other:'Other',
-  vsub_excavator:'Excavator', vsub_crane:'Crane', vsub_wheel_loader:'Wheel Loader', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader (Sweeper)',
+  vsub_excavator:'Excavator', vsub_crane:'Crane', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader',
   lblStartZone:'Start zone (direct input)', phZone:'e.g. HENC, Main Gate, Camp Store',
   needStartZone:'Enter the start zone.', lblReturn:'Return zone (direct input)', needEndZone:'Enter the return zone.',
   btnGps:'Measure current GPS', gpsWait:'Locating…',
@@ -601,7 +602,7 @@ en:{
   preset_water_tanker_0:'Water supply', preset_water_tanker_1:'Reservoir refill', preset_water_tanker_2:'Site dust spraying', preset_water_tanker_3:'Emergency water supply',
   preset_excavator_0:'Excavation work', preset_excavator_1:'Earthwork / leveling', preset_excavator_2:'Pipe trenching',
   preset_crane_0:'Lifting materials', preset_crane_1:'Unloading equipment', preset_crane_2:'Installation support',
-  preset_wheel_loader_0:'Loading soil / gravel', preset_wheel_loader_1:'Material hauling', preset_wheel_loader_2:'Site cleanup',
+  preset_skid_loader_0:'Loading soil / gravel', preset_skid_loader_1:'Material hauling', preset_skid_loader_2:'Site cleanup',
   preset_forklift_0:'Pallet moving', preset_forklift_1:'Warehouse loading / unloading', preset_forklift_2:'Material loading / unloading',
   preset_other_0:'Material transport', preset_other_1:'Emergency support', preset_other_2:'Site inspection trip',
   stopOngoing:'ongoing', minTxt:'min', startWord:'Start', endWord:'End',
@@ -621,7 +622,7 @@ bn:{
   mgmtSearchHint:'নম্বর লিখে Enter চাপুন (যেমন BUS-130, WT-014, CN-041)।',
   mgmtNotFound:'গাড়ির নম্বর পাওয়া যায়নি — “অন্য (নিচে লিখুন)” বাছুন বা নম্বর দেখুন।',
   needMgmt:'গাড়ির ম্যানেজমেন্ট নম্বর বাছুন বা লিখুন।',
-  mgr_WT:'WT — ওয়াটার ট্যাঙ্কার', mgr_SW:'SW — ড্রেজিং / সুইপার', mgr_BUS:'BUS — বাস', mgr_EX:'EX — এক্সকাভেটর', mgr_CN:'CN — ক্রেন', mgr_WL:'WL — হুইল লোডার', mgr_FK:'FK — ফর্কলিফট',
+  mgr_WT:'WT — ওয়াটার ট্যাঙ্কার', mgr_SW:'SW — ড্রেজিং', mgr_BUS:'BUS — বাস', mgr_EX:'EX — এক্সকাভেটর', mgr_CN:'CN — ক্রেন', mgr_WL:'WL — স্কিড লোডার', mgr_FK:'FK — ফর্কলিফট',
   netOnline:'অনলাইন', netOffline:'অফলাইন — ফোনে অস্থায়ীভাবে সংরক্ষিত হচ্ছে',
   offTitle:'অফলাইন কিউ', offSub:'এই ফোনে {n} টি অপেক্ষমাণ',
   offSync:'↻ অনলাইনে এলে সব পাঠান', offExpJson:'JSON ব্যাকআপ', offExpCsv:'CSV ব্যাকআপ',
@@ -631,7 +632,7 @@ bn:{
   offAdded:'অফলাইন কিউতে সেভ হয়েছে ({n} টি অপেক্ষমাণ)', offOnlineGo:'আবার অনলাইনে', offOfflineGo:'অফলাইন — ফোনে সেভ হচ্ছে',
   offOnlineToast:'আবার অনলাইনে — {n} টি অপেক্ষমাণ পাঠানো হচ্ছে', offSyncedToast:'অফলাইন কিউ পাঠানো হয়েছে ({n} টি)', offNoNet:'এখনো অফলাইন — সংযোগ এলে পাঠানো হবে', offLastSync:'শেষ সিঙ্ক', offSendFail:'পাঠানো যায়নি — অফলাইন কিউতে রাখা হয়েছে (আবার চেষ্টা হবে)',
   vtype_bus:'বাস', vtype_dredging:'ভ্যাকুয়াম / সাকশন ট্রাক', vtype_water_tanker:'ওয়াটার ট্যাঙ্কার', vtype_heavy_equipment:'ভারী যন্ত্রপাতি', vtype_other:'অন্যান্য',
-  vsub_excavator:'এক্সকাভেটর', vsub_crane:'ক্রেন', vsub_wheel_loader:'হুইল লোডার', vsub_forklift:'ফর্কলিফট', vsub_skid_loader:'স্কিড লোডার (সুইপার)',
+  vsub_excavator:'এক্সকাভেটর', vsub_crane:'ক্রেন', vsub_forklift:'ফর্কলিফট', vsub_skid_loader:'স্কিড লোডার',
   lblStartZone:'শুরুর জোন (নিজে লিখুন)', phZone:'যেমন HENC, Main Gate, Camp Store',
   needStartZone:'শুরুর জোন লিখুন।', lblReturn:'ফেরার জোন (নিজে লিখুন)', needEndZone:'ফেরার জোন লিখুন।',
   btnGps:'বর্তমান জিপিএস নিন', gpsWait:'অবস্থান খোঁজা হচ্ছে…',
@@ -661,7 +662,7 @@ bn:{
   preset_water_tanker_0:'পানি সরবরাহ', preset_water_tanker_1:'রিজার্ভার রিফিল', preset_water_tanker_2:'সাইটে পানি ছিটানো', preset_water_tanker_3:'জরুরি পানি সরবরাহ',
   preset_excavator_0:'খনন কাজ', preset_excavator_1:'মাটি কাটা·সমতলকরণ', preset_excavator_2:'পাইপ ট্রেঞ্চ খনন',
   preset_crane_0:'মালামাল উত্তোলন', preset_crane_1:'যন্ত্রপাতি আনলোড', preset_crane_2:'ইনস্টলেশন সহায়তা',
-  preset_wheel_loader_0:'মাটি·নুড়ি লোডিং', preset_wheel_loader_1:'মালামাল পরিবহন', preset_wheel_loader_2:'সাইট পরিষ্কার',
+  preset_skid_loader_0:'মাটি·নুড়ি লোডিং', preset_skid_loader_1:'মালামাল পরিবহন', preset_skid_loader_2:'সাইট পরিষ্কার',
   preset_forklift_0:'প্যালেট পরিবহন', preset_forklift_1:'গুদাম লোড·আনলোড', preset_forklift_2:'মালামাল লোড·আনলোড',
   preset_other_0:'মালামাল পরিবহন', preset_other_1:'জরুরি সহায়তা', preset_other_2:'সাইট পরিদর্শন ভ্রমণ',
   stopOngoing:'চলমান', minTxt:'মিনিট', startWord:'শুরু', endWord:'শেষ',
@@ -681,7 +682,7 @@ kr:{
   mgmtSearchHint:'번호를 입력하고 Enter (예: BUS-130, WT-014, CN-041).',
   mgmtNotFound:'관리번호를 찾을 수 없습니다 — 기타(직접 입력)를 선택하거나 번호를 확인하세요.',
   needMgmt:'차량 관리번호를 선택하거나 입력하세요.',
-  mgr_WT:'WT — 워터 탱크로리', mgr_SW:'SW — 준설 / 스위퍼', mgr_BUS:'BUS — 버스', mgr_EX:'EX — 굴착기', mgr_CN:'CN — 크레인', mgr_WL:'WL — 휠로더', mgr_FK:'FK — 지게차',
+  mgr_WT:'WT — 워터 탱크로리', mgr_SW:'SW — 준설', mgr_BUS:'BUS — 버스', mgr_EX:'EX — 굴착기', mgr_CN:'CN — 크레인', mgr_WL:'WL — 스키드로더', mgr_FK:'FK — 지게차',
   netOnline:'온라인', netOffline:'오프라인 — 이 폰에 임시 저장됩니다',
   offTitle:'오프라인 대기함', offSub:'이 폰에 {n}건 대기 중',
   offSync:'↻ 온라인 시 일괄 전송', offExpJson:'JSON 백업', offExpCsv:'CSV 백업',
@@ -691,7 +692,7 @@ kr:{
   offAdded:'오프라인 대기함에 저장됨 ({n}건 대기)', offOnlineGo:'다시 온라인', offOfflineGo:'오프라인 — 이 폰에 임시 저장됩니다',
   offOnlineToast:'다시 온라인 — 대기 중 {n}건 전송 시작', offSyncedToast:'오프라인 대기함 전송 완료 ({n}건)', offNoNet:'아직 오프라인 — 연결되면 전송됩니다', offLastSync:'마지막 전송', offSendFail:'전송 실패 — 오프라인 대기함에 보관됨 (다시 시도합니다)',
   vtype_bus:'버스', vtype_dredging:'준설 차량', vtype_water_tanker:'워터 탱크로리', vtype_heavy_equipment:'중장비', vtype_other:'기타',
-  vsub_excavator:'굴착기', vsub_crane:'크레인', vsub_wheel_loader:'휠로더', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더 (스위퍼)',
+  vsub_excavator:'굴착기', vsub_crane:'크레인', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더',
   lblStartZone:'출발 구역 (직접 입력)', phZone:'예: HENC, Main Gate, Camp Store',
   needStartZone:'출발 구역을 입력하세요.', lblReturn:'복귀 구역 (직접 입력)', needEndZone:'복귀 구역을 입력하세요.',
   btnGps:'현재 GPS 측정', gpsWait:'위치 확인 중…',
@@ -721,7 +722,7 @@ kr:{
   preset_water_tanker_0:'용수 급수', preset_water_tanker_1:'저수조 보충', preset_water_tanker_2:'현장 살수', preset_water_tanker_3:'비상 급수',
   preset_excavator_0:'굴착 작업', preset_excavator_1:'배토·정지', preset_excavator_2:'배관 터파기',
   preset_crane_0:'자재 양중·인양', preset_crane_1:'장비 하역', preset_crane_2:'설비 설치 지원',
-  preset_wheel_loader_0:'토사·자갈 상차', preset_wheel_loader_1:'자재 운반', preset_wheel_loader_2:'현장 정리',
+  preset_skid_loader_0:'토사·자갈 상차', preset_skid_loader_1:'자재 운반', preset_skid_loader_2:'현장 정리',
   preset_forklift_0:'팔레트 운반', preset_forklift_1:'창고 입출고', preset_forklift_2:'자재 상하차',
   preset_other_0:'자재 운반', preset_other_1:'긴급 지원', preset_other_2:'현장 점검 이동',
   stopOngoing:'진행 중', minTxt:'분', startWord:'출발', endWord:'종료',
@@ -935,7 +936,7 @@ function groupsForType(type, sub){
     var keys=[];
     if(sub==='excavator') keys=['EX'];
     else if(sub==='crane') keys=['CN'];
-    else if(sub==='wheel_loader') keys=['WL'];
+    else if(sub==='skid_loader') keys=['WL'];
     else if(sub==='forklift') keys=['FK'];
     else keys=['EX','CN','WL','FK'];
     return MGMT_GROUPS.filter(function(g){ return keys.indexOf(g.key)>=0; });
@@ -1020,7 +1021,7 @@ function presetCategory(){
   if(chosenVType==='water_tanker') return 'water_tanker';
   if(chosenVType==='heavy_equipment'){
     if(chosenVSub==='crane') return 'crane';
-    if(chosenVSub==='wheel_loader') return 'wheel_loader';
+    if(chosenVSub==='skid_loader') return 'skid_loader';
     if(chosenVSub==='forklift') return 'forklift';
     return 'excavator';
   }
@@ -1028,7 +1029,7 @@ function presetCategory(){
 }
 function renderWorkPresets(){
   var cat=presetCategory(), el=$('#workPresets'); if(!el) return;
-  var counts={bus:4,dredging:4,water_tanker:4,excavator:3,crane:3,wheel_loader:3,forklift:3,other:3};
+  var counts={bus:4,dredging:4,water_tanker:4,excavator:3,crane:3,skid_loader:3,forklift:3,other:3};
   var n=counts[cat]||3, html='';
   for(var i=0;i<n;i++){
     var txt=T('preset_'+cat+'_'+i);
@@ -1499,7 +1500,8 @@ function init(){
 
   /* 저장된 차량 선택 복원 */
   chosenVType=(pref.vtype && VTYPES.indexOf(pref.vtype)>=0) ? pref.vtype : 'bus';
-  chosenVSub=(chosenVType==='heavy_equipment' && VSUBTYPES.indexOf(pref.vsub)>=0) ? pref.vsub : (chosenVType==='heavy_equipment'?'excavator':'');
+  var prefSub=normSubtype(pref.vsub);
+  chosenVSub=(chosenVType==='heavy_equipment' && VSUBTYPES.indexOf(prefSub)>=0) ? prefSub : (chosenVType==='heavy_equipment'?'excavator':'');
   chosenVNote=(pref.vnote && chosenVType==='other') ? String(pref.vnote) : '';
   chosenMgmtOther=(pref.mgmtOther && typeof pref.mgmtOther==='string') ? pref.mgmtOther : '';
   chosenMgmtNo=(pref.mgmtNo && (mgmtMeta(pref.mgmtNo)||pref.mgmtNo==='__other')) ? String(pref.mgmtNo) : firstCodeForType(chosenVType, chosenVSub);

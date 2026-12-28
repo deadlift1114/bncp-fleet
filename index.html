@@ -485,7 +485,8 @@ var TYPES=['other'];
 var STATUSES=['done'];
 var VTYPES=['bus','dredging','water_tanker','heavy_equipment','other'];
 var VTYPE_META={ bus:{icon:'🚌'}, dredging:{icon:'🚛'}, water_tanker:{icon:'🚚'}, heavy_equipment:{icon:'🏗️'}, other:{icon:'🚐'} };
-var VSUBTYPES=['excavator','crane','wheel_loader','forklift','skid_loader'];
+var VSUBTYPES=['excavator','crane','forklift','skid_loader'];
+function normSubtype(s){ s=String(s||''); return s==='wheel_loader' ? 'skid_loader' : s; }
 var DEFAULT_FILTER_WORKERS=['ABDUL KHALEK','SAHID KHAN','HASSAN ISMAIL MUGHER'];
 var CAMP_BOUNDS=[[33.16479,44.64294],[33.17945,44.67301]];
 var CAMP_CENTER={lat:33.17212,lng:44.65777};
@@ -556,7 +557,7 @@ function inferSubtype(mgmt, vtype){
   var m=String(mgmt||'').trim().toUpperCase();
   if(/^EX-/.test(m)) return 'excavator';
   if(/^CN-/.test(m)) return 'crane';
-  if(/^WL-/.test(m)) return 'wheel_loader';
+  if(/^WL-/.test(m)) return 'skid_loader';
   if(/^FK-/.test(m)) return 'forklift';
   return '';
 }
@@ -564,6 +565,7 @@ function normalizeVType(vt, vehicle, worker){ return VTYPES.indexOf(vt)>=0 ? vt 
 function vtypeIcon(vt){ return (VTYPE_META[vt]||{}).icon||'🚗'; }
 function vtypeText(vt, sub, note){
   if(VTYPES.indexOf(vt)<0) vt='bus';
+  sub=normSubtype(sub);
   var s=vtypeIcon(vt)+' '+T('vtype_'+vt);
   if(vt==='heavy_equipment' && sub && VSUBTYPES.indexOf(sub)>=0) s+=' · '+T('vsub_'+sub);
   else if(vt==='other' && note) s+=' · '+note;
@@ -571,6 +573,7 @@ function vtypeText(vt, sub, note){
 }
 function vtypeBadge(vt, sub, note){
   if(VTYPES.indexOf(vt)<0) vt='bus';
+  sub=normSubtype(sub);
   var extra='';
   if(vt==='heavy_equipment' && sub && VSUBTYPES.indexOf(sub)>=0) extra='<i class="vsub">· '+esc(T('vsub_'+sub))+'</i>';
   else if(vt==='other' && note) extra='<i class="vsub">· '+esc(note)+'</i>';
@@ -599,7 +602,7 @@ ko:{
   kpi1:'운행 중 차량(명)', kpi2:'오늘 총 이동거리(km)', kpi3:'오늘 작업 기록(건)', kpi4:'정차/작업 합계 시간',
   fDate:'날짜', fWorker:'작업자', fVType:'차량 종류', allVehicles:'전체 차량', fVSub:'세부 장비', allHeavy:'전체 중장비', fMgmt:'차량 관리번호', phMgmt:'관리번호 검색…', fZone:'구역', clear:'필터 초기화',
   vtype_bus:'버스 차량', vtype_dredging:'준설 차량', vtype_water_tanker:'워터 탱크로리', vtype_heavy_equipment:'중장비', vtype_other:'기타',
-  vsub_excavator:'굴착기', vsub_crane:'크레인', vsub_wheel_loader:'휠로더', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더 (스위퍼)',
+  vsub_excavator:'굴착기', vsub_crane:'크레인', vsub_forklift:'지게차', vsub_skid_loader:'스키드로더',
   dcVType:'차량 종류', dcMgmt:'차량 관리번호', vtCount:'{n}대', openGoogle:'Google 지도로 열기',
   mapEmptyTitle:'운행 기록이 없습니다', mapEmptyDesc:'선택한 조건의 운행 기록이 없습니다.',
   refresh:'새로고침', resetDemo:'로컬 임시 기록 지우기', csv:'CSV 내보내기', tcnLink:'현장 입력 화면 (TCN)',
@@ -641,7 +644,7 @@ en:{
   kpi1:'Vehicles on trip', kpi2:'Total distance today (km)', kpi3:'Stops logged today', kpi4:'Total stop/work time',
   fDate:'Date', fWorker:'Worker', fVType:'Vehicle type', allVehicles:'All vehicles', fVSub:'Equipment subtype', allHeavy:'All heavy equipment', fMgmt:'Vehicle Mgmt No.', phMgmt:'Search mgmt no…', fZone:'Zone', clear:'Clear filters',
   vtype_bus:'Bus', vtype_dredging:'Vacuum / Dredging Truck', vtype_water_tanker:'Water Tanker', vtype_heavy_equipment:'Heavy Equipment', vtype_other:'Other',
-  vsub_excavator:'Excavator', vsub_crane:'Crane', vsub_wheel_loader:'Wheel Loader', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader (Sweeper)',
+  vsub_excavator:'Excavator', vsub_crane:'Crane', vsub_forklift:'Forklift', vsub_skid_loader:'Skid Loader',
   dcVType:'Vehicle type', dcMgmt:'Vehicle Mgmt No.', vtCount:'{n}', openGoogle:'Open in Google Maps',
   mapEmptyTitle:'No trip records', mapEmptyDesc:'No trips match the selected filters. Try another filter.',
   refresh:'Refresh', resetDemo:'Clear local records', csv:'Export CSV', tcnLink:'Field check-in (TCN)',
@@ -836,7 +839,8 @@ function normalizeTrip(tr, date){
   var mgmt=String(tr.vehicleMgmtNo||'').trim() || VEHICLE_MGMT[String(veh).toUpperCase()] || veh;
   var vsub='';
   if(vtype==='heavy_equipment'){
-    vsub=(tr.vehicleSubtype && VSUBTYPES.indexOf(tr.vehicleSubtype)>=0) ? tr.vehicleSubtype : '';
+    var rawSub=normSubtype(tr.vehicleSubtype);
+    vsub=(rawSub && VSUBTYPES.indexOf(rawSub)>=0) ? rawSub : '';
     if(!vsub) vsub=inferSubtype(mgmt, vtype);
     if(!vsub) vsub=inferSubtype(veh, vtype);
   }
