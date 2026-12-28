@@ -364,8 +364,9 @@ select,input{font:inherit}
 .dl-date{flex:0 0 40mm;text-align:right;font-size:10.6pt;font-weight:700;white-space:nowrap;color:#111}
 .dl-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2.2mm;border:1.4pt solid #1c1c1c;flex:none}
 .dl-table th{background:var(--dl-c);color:#111;font-size:11pt;font-weight:700;text-align:center;height:9mm;border:0.8pt solid #222;padding:0 1.5mm;vertical-align:middle;letter-spacing:.1px;line-height:1.1}
-.dl-table td{border:0.8pt solid #2a2a2a;height:11.4mm;padding:0.5mm 1.6mm;font-size:10pt;font-weight:600;vertical-align:middle;line-height:1.2;color:#111;overflow-wrap:anywhere;word-break:break-word}
+.dl-table td{border:0.8pt solid #2a2a2a;height:11.4mm;padding:0.5mm 1.6mm;font-size:10pt;font-weight:600;text-align:center;vertical-align:middle;line-height:1.2;color:#111;overflow-wrap:anywhere;word-break:break-word}
 .dl-table td.c-no{text-align:center;font-weight:700;font-size:9.8pt;color:#222}
+.dl-page.dl-cont .dl-table{margin-top:0}
 .dl-table td.c-time{white-space:nowrap;font-size:9.8pt}
 .dl-table col.c-no{width:6%}
 .dl-table col.c-course{width:25%}
@@ -1814,13 +1815,15 @@ function dlVehicleOptions(date, typeKey){
   dlTripsFor(date, typeKey, '').forEach(function(tr){ var k=String(tr.vehicleMgmtNo||tr.vehicle||'').trim(); if(k) map[k]=1; });
   return Object.keys(map).sort();
 }
-function dlPageHtml(type, date, pageRows, pageIdx, pageCount, vehicles, drivers, rowsOnPage){
+function dlPageHtml(type, date, pageRows, pageIdx, pageCount, vehicles, drivers, rowsOnPage, startNo){
   var totalRows=(rowsOnPage==null? DL_ROWS_PER_PAGE : rowsOnPage);
+  var firstNo=(startNo==null? 1 : startNo);
+  var isCont=(pageIdx>0);
   var trs='';
   for(var i=0;i<totalRows;i++){
     var r=pageRows[i]||null;
     var timeTxt=r? dlFmtTime(r.t1)+(r.t2? ' - '+dlFmtTime(r.t2) : '') : '';
-    trs+='<tr><td class="c-no">'+(i+1)+'</td><td>'+(r?esc(r.course):'')+'</td><td>'+(r?esc(r.issue):'')+'</td><td class="c-time">'+esc(timeTxt)+'</td><td>'+(r?esc(r.remark):'')+'</td></tr>';
+    trs+='<tr><td class="c-no">'+(firstNo+i)+'</td><td>'+(r?esc(r.course):'')+'</td><td>'+(r?esc(r.issue):'')+'</td><td class="c-time">'+esc(timeTxt)+'</td><td>'+(r?esc(r.remark):'')+'</td></tr>';
   }
   var vehTxt=vehicles.length? vehicles.join(', ') : '—';
   var drvTxt=drivers.length? drivers.join(', ') : '—';
@@ -1828,14 +1831,14 @@ function dlPageHtml(type, date, pageRows, pageIdx, pageCount, vehicles, drivers,
   var lblV=isKo? '차량번호' : 'Vehicle No.';
   var lblD=isKo? '운전자' : 'Driver';
   var pg=(pageCount>1)? (' · '+(isKo? (pageIdx+1)+' / '+pageCount+' 쪽' : 'Page '+(pageIdx+1)+' / '+pageCount)) : '';
-  return '<section class="dl-page" data-type="'+esc(type.key)+'" data-code="'+esc(type.code)+'" data-page="'+(pageIdx+1)+'" data-pages="'+pageCount+'" data-color="'+esc(type.color)+'" style="--dl-c:'+esc(type.color)+'">'
-    + '<div class="dl-head">'
+  return '<section class="dl-page'+(isCont?' dl-cont':'')+'" data-type="'+esc(type.key)+'" data-code="'+esc(type.code)+'" data-page="'+(pageIdx+1)+'" data-pages="'+pageCount+'" data-color="'+esc(type.color)+'" style="--dl-c:'+esc(type.color)+'">'
+    + (isCont? '' : ('<div class="dl-head">'
     +   '<div class="dl-brand">'+HANWHA_LOGO_SVG+'</div>'
     +   '<h2 class="dl-title">'+esc(type.title)+'</h2>'
     +   '<div class="dl-date">Date : '+esc(dlFmtDate(date, type.dateFmt))+'</div>'
-    + '</div>'
+    + '</div>'))
     + '<table class="dl-table"><colgroup><col class="c-no"><col class="c-course"><col class="c-issue"><col class="c-time"><col class="c-remark"></colgroup>'
-    +   '<thead><tr><th>No.</th><th>Course</th><th>Issue</th><th>Time</th><th>Remark</th></tr></thead>'
+    +   (isCont? '' : '<thead><tr><th>No.</th><th>Course</th><th>Issue</th><th>Time</th><th>Remark</th></tr></thead>')
     +   '<tbody>'+trs+'</tbody>'
     + '</table>'
     + '<div class="dl-foot">'
@@ -1878,17 +1881,19 @@ function dlMeasureHtml(html){
 }
 function dlPlanPages(type, date, rows, vehicles, drivers){
   var total=rows.length, pages=[], idx=0;
-  if(!total) return [{ rows:[], rowsOnPage:DL_ROWS_PER_PAGE }];
+  if(!total) return [{ rows:[], rowsOnPage:DL_ROWS_PER_PAGE, startNo:1 }];
   while(idx<total){
+    var pageIdx=pages.length;
     var n=Math.min(DL_ROWS_PER_PAGE, total-idx);
     var slice=rows.slice(idx, idx+n);
-    var h=dlMeasureHtml(dlPageHtml(type, date, slice, 0, 1, vehicles, drivers, n));
+    /* pageIdx>0(2페이지 이상)은 제목·로고·날짜·컬럼 헤더가 없으므로 그 높이까지 반영해 실측한다 */
+    var h=dlMeasureHtml(dlPageHtml(type, date, slice, pageIdx, 1, vehicles, drivers, n, idx+1));
     while(n>1 && h>DL_PAGE_MAX_MM){
       n--;
       slice=rows.slice(idx, idx+n);
-      h=dlMeasureHtml(dlPageHtml(type, date, slice, 0, 1, vehicles, drivers, n));
+      h=dlMeasureHtml(dlPageHtml(type, date, slice, pageIdx, 1, vehicles, drivers, n, idx+1));
     }
-    pages.push({ rows:slice, rowsOnPage:n });
+    pages.push({ rows:slice, rowsOnPage:n, startNo:idx+1 });
     idx+=n;
   }
   /* 마지막 장은 남는 빈 행을 20행까지 채우되, 한 장 높이를 넘지 않는 만큼만 */
@@ -1896,7 +1901,7 @@ function dlPlanPages(type, date, rows, vehicles, drivers){
   if(last.rows.length<DL_ROWS_PER_PAGE){
     var add=DL_ROWS_PER_PAGE-last.rows.length;
     while(add>0){
-      var h2=dlMeasureHtml(dlPageHtml(type, date, last.rows, 0, 1, vehicles, drivers, last.rows.length+add));
+      var h2=dlMeasureHtml(dlPageHtml(type, date, last.rows, pages.length-1, 1, vehicles, drivers, last.rows.length+add, last.startNo));
       if(h2<=DL_PAGE_MAX_MM) break;
       add--;
     }
@@ -1923,7 +1928,7 @@ function renderDailyLogPages(){
     data.trips.forEach(function(tr){ var v=String(tr.vehicleMgmtNo||tr.vehicle||'').trim(); if(v) veh[v]=1; if(tr.worker) drv[tr.worker]=1; });
     var vehicles=Object.keys(veh), drivers=Object.keys(drv);
     var planned=dlPlanPages(type, date, rows, vehicles, drivers);
-    for(var p=0;p<planned.length;p++) html+=dlPageHtml(type, date, planned[p].rows, p, planned.length, vehicles, drivers, planned[p].rowsOnPage);
+    for(var p=0;p<planned.length;p++) html+=dlPageHtml(type, date, planned[p].rows, p, planned.length, vehicles, drivers, planned[p].rowsOnPage, planned[p].startNo);
   });
   pagesEl.innerHTML=html;
   var note=$('#dlNote');
