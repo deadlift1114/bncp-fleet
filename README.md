@@ -23,6 +23,18 @@
 - 상단 `로컬 임시 기록 지우기` 버튼은 이 브라우저의 현장 입력만 비웁니다(시트는 그대로).
 - **시트 기록 삭제를 쓰려면 아래 `Code.gs`(deleteTrip 포함)를 Apps Script에 붙여넣고 새 버전으로 배포해야 합니다.** 구버전 배포가 응답하면 기록은 지우지 않고 안내 토스트만 표시합니다.
 
+## 2026-12-28 업그레이드 — 방글라어 자동 번역 + 한화 20행 일일 운행 일지
+
+- **자동 번역 (Code.gs · `LanguageApp.translate`, 무료·API 키 불필요)**: TCN에서 방글라어(`bn`)·한글(`ko`)·영문(`en`)으로 입력한 구역·건물(Course) · 작업 내용(Issue) · 비고(Remark)를 저장할 때 한국어·영어로 번역해 함께 저장합니다. 번역이 실패해도 원문 저장은 절대 실패하지 않습니다(원문 폴백).
+  - `VehicleTrips` 시트에는 기존 16개 컬럼을 그대로 두고 끝에 8개 컬럼을 추가합니다: `remark`(원문) · `courseKo` · `courseEn` · `issueKo` · `issueEn` · `remarkKo` · `remarkEn` · `srcLang`(`bn`/`ko`/`en`/`other`).
+  - 경유지 1건별 번역은 `stopsJson` 안의 stop 객체에 `remark` · `courseKo/En` · `issueKo/En` · `remarkKo/En` · `srcLang` 으로 저장됩니다.
+  - 기존 행(번역 컬럼이 빈 행)도 `listTrips`가 그대로 반환합니다. 기존 행까지 번역을 채우려면 Apps Script 편집기에서 `translateExistingTrips()`를 한 번 수동 실행하세요.
+  - **이 기능을 쓰려면 새 `Code.gs`를 Apps Script에 붙여넣고 `배포 → 배포 관리 → 수정 → 새 버전`으로 다시 배포해야 합니다.** 구버전 배포에서도 화면은 오류 없이 원문을 그대로 표시합니다.
+- **TCN (`tcn-vehicle-checkin.html`)**: 2단계 도착 기록에 `Remark`(비고 / 탱커 수량) 입력칸 + 차종별 빠른 칩 추가 — WT `=`, `½ Tank`, `1 Tank`, `2 Tank`, `Loading`, `UnLoading` / SW `=`, `1~5-TANKER` + `MANHOL CLEAN`·`DRAIN CLEAN`(Issue 칸에 들어감) / BUS `=`, `출근`, `퇴근`, `왕복`, `추가 운행`(KR/EN/BN 라벨) / EQ·OTHER `=` + 직접 입력. 입력값은 변형 없이 그대로 전송되고 번역은 Code.gs가 합니다. 방글라어 입력 시 자동 번역 저장 안내 문구를 전송 전·후 표시합니다.
+- **대시보드 (`index.html`)**:
+  - 타임라인·상세 카드가 KR 모드면 `*Ko`, EN 모드면 `*En`을 우선 표시하고, 번역본이 원문과 다르면 작은 배지(`BN→KO` / `BN→EN` 등) + 원문 회색 줄을 함께 보여 줍니다.
+  - **`📋 일일 운행 일지`** 버튼: 한화 양식 그대로 `No. | Course | Issue | Time | Remark` 20행 고정(20건 초과 시 다음 장 + 헤더 반복), 차종별 헤더 색·제목(SW 주황 `Daily waste water recovery vehicle operation` / WT 초록 `Daily Water tank transport vehicle operation` / BUS 파랑 `Daily Bus operation` / EQ 앰버 `Daily Heavy Equipment operation` / OTHER 슬레이트 `Daily Vehicle operation`), 날짜·차종·차량번호·표시 언어(EN/KO) 필터, Hanwha 로고, 하단 차량번호·운전자 요약, **`🖨️ A4 인쇄`**(A4 세로 1장 꽉 채움, UI 숨김).
+
 ## 상태
 
 - ✅ **실시간 시트 연동** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips` · `POST action=deleteTrip`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 연결되어 있습니다. 기존 `ping`·`listTrips`·`vehicleSync`는 그대로이며 `deleteTrip`만 새로 추가됐습니다.
@@ -50,7 +62,7 @@ assets/leaflet/images/layers-2x.png
 ## Apps Script 설정 (다른 시트로 옮길 때만)
 
 1. 새 Google 스프레드시트 → `확장 프로그램 → Apps Script` 에 이 저장소의 `Code.gs`를 붙여넣고 저장합니다.
-2. `setup()`을 한 번 실행해 `VehicleTrips` 시트(머리글 16열)를 만들고 권한을 승인합니다.
+2. `setup()`을 한 번 실행해 `VehicleTrips` 시트(머리글 24열 — 기존 16열 + 자동 번역 8열)를 만들고 권한을 승인합니다.
 3. `배포 → 새 배포 → 웹 앱`(실행: 나 · 액세스: 모든 사용자)으로 배포한 뒤, 그 `/exec` URL을 `index.html`의 `SHEET_ENDPOINT`와 `tcn-vehicle-checkin.html`의 `SYNC_ENDPOINT`에 함께 넣습니다.
 
 ## 파일
@@ -59,6 +71,6 @@ assets/leaflet/images/layers-2x.png
 |---|---|
 | `index.html` | 운행 현황 대시보드 (Leaflet Google 지도 · 차량 5종 · 중장비 세부 5종 · 관리번호 검색 · 타임라인/재생 · 시트 실시간 합산) |
 | `tcn-vehicle-checkin.html` | 작업자 체크인 (운행 시작 → 도착·사진·내용 기록 → 다시 출발 반복 → 운행 종료 · 오프라인 대기함 · 시트 전송) |
-| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` (VehicleTrips 시트) |
+| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
 | `assets/camp-satellite.jpg` | 첨부 캠프 위성 지도 — 타일 차단/오프라인 폴백 |
 | `assets/leaflet/` | Leaflet 1.9.4 로컬 사본 (JS·CSS·이미지) |

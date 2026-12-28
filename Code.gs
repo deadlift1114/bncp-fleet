@@ -10,6 +10,16 @@
  *   POST { action:'deleteTrip', tripId }     → VehicleTrips 시트에서 tripId 일치 행 1개 삭제
  *        성공 { ok:true, deleted:true, tripId } · 없음 { ok:false, error:'not_found', message:'Trip not found' }
  *
+ * 자동 번역 (2026-12-28 추가 · LanguageApp.translate · 무료·API 키 불필요)
+ *   - 기존 16개 컬럼은 그대로 두고 뒤에 8개 컬럼을 추가(하위 호환):
+ *       remark(원문 비고) · courseKo · courseEn · issueKo · issueEn · remarkKo · remarkEn · srcLang(bn|ko|en|other)
+ *   - stop(경유지) 각각의 번역은 stopsJson 안의 stop 객체에 저장:
+ *       remark(원문), courseKo, courseEn, issueKo, issueEn, remarkKo, remarkEn, srcLang
+ *       (course = building || zone, issue = memo, remark = remark)
+ *   - 저장(vehicleSync) 시 실시간 번역, 번역 실패해도 원문 저장은 절대 실패하지 않음(원문 폴백)
+ *   - 기존 행(번역 컬럼이 빈 행)도 listTrips 가 그대로 반환. 관리자가 Apps Script 에서
+ *     translateExistingTrips() 를 한 번 실행하면 기존 행도 번역 채움.
+ *
  * 안전 처리
  *   - 같은 tripId 는 항상 같은 행(upsert) → 중복 운행 행이 생기지 않음
  *   - 같은 대기함 항목 id / 같은 stop.id 는 재전송돼도 한 번만 반영(멱등)
@@ -21,7 +31,14 @@
 
 var SHEET_TRIPS = 'VehicleTrips';
 var VEHICLE_COLS = ['tripId', 'date', 'worker', 'vehicleNo', 'vehicleMgmtNo', 'vehicleType', 'vehicleSubtype', 'vehicleNote',
-  'status', 'startTime', 'startZone', 'endTime', 'endZone', 'distanceKm', 'stopsJson', 'updatedAt'];
+  'status', 'startTime', 'startZone', 'endTime', 'endZone', 'distanceKm', 'stopsJson', 'updatedAt',
+  'remark', 'courseKo', 'courseEn', 'issueKo', 'issueEn', 'remarkKo', 'remarkEn', 'srcLang'];
+var VEHICLE_COLS_LEGACY = 16;                 // 번역 컬럼 추가 전 기존 행 길이 (읽기 하위 호환)
+var VEHICLE_COL = { remark: 16, courseKo: 17, courseEn: 18, issueKo: 19, issueEn: 20, remarkKo: 21, remarkEn: 22, srcLang: 23 };
+var VEHICLE_TR_CACHE_TTL = 21600;             // 6시간 — 같은 문구 번역 캐시
+var VEHICLE_BN_RE = /[\u0980-\u09FF]/;
+var VEHICLE_KO_RE = /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/;
+var VEHICLE_LATIN_RE = /[A-Za-z]/;
 
 var VEHICLE_TYPES = ['bus', 'dredging', 'water_tanker', 'heavy_equipment', 'other'];
 var VEHICLE_SUBTYPES = ['excavator', 'forklift', 'skid_loader'];
@@ -42,6 +59,35 @@ var VEHICLE_TZ = 'Asia/Baghdad';
 function setup() {
   ensureVehicleTripsSheet_();
   return 'setup ok';
+}
+
+/** 관리자 수동 실행(선택): 번역 컬럼이 비어 있는 기존 행도 한 번에 채운다. */
+function translateExistingTrips() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sh = ensureVehicleTripsSheet_();
+    var last = sh.getLastRow();
+    if (last < 2) return 'translated 0 trips';
+    var vals = sh.getRange(2, 1, last - 1, VEHICLE_COLS.length).getValues();
+    var n = 0;
+    for (var i = 0; i < vals.length; i++) {
+      var rec = vehicleRowToTrip_(vals[i]);
+      if (!rec.tripId) continue;
+      var stops = rec.stops || [];
+      var need = !rec.srcLang;
+      for (var j = 0; j < stops.length; j++) {
+        var st = stops[j];
+        if (st && !st.srcLang) need = true;
+      }
+      if (!need) continue;
+      for (var k = 0; k < stops.length; k++) if (stops[k]) translateStopFields_(stops[k]);
+      summarizeTripTranslations_(rec);
+      writeRow_(sh, i + 2, tripToRow_(rec));
+      n++;
+    }
+    return 'translated ' + n + ' trips';
+  } finally { try { lock.releaseLock(); } catch (x) {} }
 }
 
 function doGet(e) {
@@ -145,6 +191,9 @@ function vehicleSync_(body, d) {
   rec.distanceKm = (dOverride !== null) ? dOverride : computeDistanceKm_(rec.stops, rec.endPoint);
   rec.updatedAt = new Date().toISOString();
 
+  /* 자동 번역 — 실패해도 원문 저장은 절대 실패하지 않게 try/catch 로 감싼다 */
+  try { summarizeTripTranslations_(rec); } catch (trErr) {}
+
   var rowValues = tripToRow_(rec);
   if (row) writeRow_(sh, row, rowValues); else appendRow_(sh, rowValues);
   if (cacheKey) cache.put(cacheKey, '1', VEHICLE_QUEUE_TTL);
@@ -158,6 +207,7 @@ function emptyTrip_(tripId, item) {
   var d0 = isDateStr_(clip_(item && item.date, 10)) ? clip_(item.date, 10) : todayBaghdad_();
   return { tripId: tripId, date: d0, worker: '', vehicleNo: '', vehicleMgmtNo: '', vehicleType: '', vehicleSubtype: '', vehicleNote: '',
            status: 'running', startTime: '', startZone: '', endTime: '', endZone: '', distanceKm: 0, stops: [], updatedAt: '',
+           remark: '', courseKo: '', courseEn: '', issueKo: '', issueEn: '', remarkKo: '', remarkEn: '', srcLang: '',
            endPoint: null };
 }
 
@@ -189,6 +239,14 @@ function vehicleRowToTrip_(r) {
     stops: stops,
     stopCount: stops.length,
     updatedAt: vehicleRowText_(r[15]),
+    remark: vehicleRowText_(r[VEHICLE_COL.remark]),
+    courseKo: vehicleRowText_(r[VEHICLE_COL.courseKo]),
+    courseEn: vehicleRowText_(r[VEHICLE_COL.courseEn]),
+    issueKo: vehicleRowText_(r[VEHICLE_COL.issueKo]),
+    issueEn: vehicleRowText_(r[VEHICLE_COL.issueEn]),
+    remarkKo: vehicleRowText_(r[VEHICLE_COL.remarkKo]),
+    remarkEn: vehicleRowText_(r[VEHICLE_COL.remarkEn]),
+    srcLang: vehicleRowText_(r[VEHICLE_COL.srcLang]),
     endPoint: null
   };
 }
@@ -196,7 +254,9 @@ function vehicleRowToTrip_(r) {
 function tripToRow_(rec) {
   var stops = rec.stops || [];
   return [rec.tripId, rec.date, rec.worker, rec.vehicleNo, rec.vehicleMgmtNo, rec.vehicleType, rec.vehicleSubtype, rec.vehicleNote,
-          rec.status, rec.startTime, rec.startZone, rec.endTime, rec.endZone, rec.distanceKm, buildStopsJson_(stops), rec.updatedAt];
+          rec.status, rec.startTime, rec.startZone, rec.endTime, rec.endZone, rec.distanceKm, buildStopsJson_(stops), rec.updatedAt,
+          rec.remark || '', rec.courseKo || '', rec.courseEn || '', rec.issueKo || '', rec.issueEn || '',
+          rec.remarkKo || '', rec.remarkEn || '', rec.srcLang || ''];
 }
 
 function applyTripStart_(rec, trip, item) {
@@ -222,6 +282,7 @@ function applyTripStart_(rec, trip, item) {
 function applyStop_(rec, stop) {
   var s = sanitizeVehicleStop_(stop);
   if (!s.id) s.id = 's_' + (s.ts === null ? Date.now() : s.ts);
+  try { translateStopFields_(s); } catch (trErr) {}
   var idx = -1;
   for (var i = 0; i < rec.stops.length; i++) {
     if (rec.stops[i] && String(rec.stops[i].id) === s.id) { idx = i; break; }
@@ -266,6 +327,7 @@ function sanitizeVehicleStop_(raw) {
     type: VEHICLE_STOP_TYPES.indexOf(type) >= 0 ? type : 'other',
     status: VEHICLE_STOP_STATUS.indexOf(status) >= 0 ? status : 'done',
     memo: clip_(raw.memo, 500),
+    remark: clip_(raw.remark, 120),
     lat: lat,
     lng: lng,
     durMin: durMin === null ? null : Math.round(durMin),
@@ -309,6 +371,116 @@ function buildStopsJson_(stops) {
     out = trial;
   }
   return JSON.stringify(out);
+}
+
+/* ---------- 자동 번역 (LanguageApp.translate · 무료·API 키 불필요) ---------- */
+function detectTextLang_(text) {
+  var s = String(text === null || text === undefined ? '' : text).trim();
+  if (!s) return '';
+  if (VEHICLE_BN_RE.test(s)) return 'bn';
+  if (VEHICLE_KO_RE.test(s)) return 'ko';
+  if (VEHICLE_LATIN_RE.test(s)) return 'en';
+  return 'other';
+}
+
+/** 필드 하나를 한국어·영어로 번역. 원문 언어가 대상과 같으면 번역 호출을 건너뛴다. 실패 시 원문 폴백. */
+function translateTextTarget_(text, target) {
+  var s = String(text === null || text === undefined ? '' : text).trim();
+  if (!s) return '';
+  var src = detectTextLang_(s);
+  if (src === '' || src === 'other' || src === target) return s;
+  var cache = null, key = '';
+  try {
+    cache = CacheService.getScriptCache();
+    key = 'vftr:' + src + '|' + target + '|' + s.slice(0, 120);
+    var hit = cache.get(key);
+    if (hit !== null && hit !== undefined && hit !== '') return String(hit);
+  } catch (e) { cache = null; }
+  var out = s, ok = false;
+  try {
+    var tr = LanguageApp.translate(s, src, target);
+    if (tr && String(tr).trim()) { out = String(tr).trim(); ok = true; }
+  } catch (trErr) { out = s; ok = false; }
+  /* 실패(원문 폴백)는 캐시하지 않는다 — 다음 저장 때 다시 번역을 시도할 수 있게 */
+  try { if (cache && key && ok) cache.put(key, out, VEHICLE_TR_CACHE_TTL); } catch (e2) {}
+  return out;
+}
+
+/** 원문 → { srcLang, ko, en, raw } (srcLang: bn | ko | en | other) */
+function translateTriplet_(text) {
+  var s = String(text === null || text === undefined ? '' : text).trim();
+  if (!s) return { srcLang: '', ko: '', en: '', raw: '' };
+  var src = detectTextLang_(s) || 'other';
+  if (src === 'bn') return { srcLang: src, ko: translateTextTarget_(s, 'ko'), en: translateTextTarget_(s, 'en'), raw: s };
+  if (src === 'ko') return { srcLang: src, ko: s, en: translateTextTarget_(s, 'en'), raw: s };
+  if (src === 'en') return { srcLang: src, ko: translateTextTarget_(s, 'ko'), en: s, raw: s };
+  return { srcLang: src, ko: s, en: s, raw: s };
+}
+
+/** 감지 언어 우선순위: bn > ko > en > other */
+function pickSrcLang_(list) {
+  var rank = { bn: 4, ko: 3, en: 2, other: 1 };
+  var best = '', bestR = 0;
+  for (var i = 0; i < list.length; i++) {
+    var v = String(list[i] || '');
+    if ((rank[v] || 0) > bestR) { best = v; bestR = rank[v] || 0; }
+  }
+  return best || 'other';
+}
+
+/** stop 객체 번역 필드 채우기 (stopsJson 안에 저장) */
+function translateStopFields_(st) {
+  if (!st || typeof st !== 'object') return st;
+  var course = translateTriplet_(String(st.building || st.zone || ''));
+  var issue = translateTriplet_(String(st.memo || ''));
+  var remark = translateTriplet_(String(st.remark || ''));
+  st.courseKo = course.ko; st.courseEn = course.en;
+  st.issueKo = issue.ko; st.issueEn = issue.en;
+  st.remarkKo = remark.ko; st.remarkEn = remark.en;
+  st.srcLang = pickSrcLang_([course.srcLang, issue.srcLang, remark.srcLang]);
+  return st;
+}
+
+/** 운행 1건의 요약 번역 컬럼(remark·courseKo/En·issueKo/En·remarkKo/En·srcLang)을 stop 번역에서 조합 */
+function summarizeTripTranslations_(rec) {
+  if (!rec) return rec;
+  var stops = rec.stops || [];
+  var iKo = [], iEn = [], rKo = [], rEn = [], rRaw = [], srcs = [];
+  for (var i = 0; i < stops.length; i++) {
+    var st = stops[i];
+    if (!st) continue;
+    if (!st.srcLang) translateStopFields_(st);
+    if (st.memo) { iKo.push(st.issueKo || st.memo); iEn.push(st.issueEn || st.memo); }
+    if (st.remark) { rRaw.push(String(st.remark).trim()); rKo.push(st.remarkKo || st.remark); rEn.push(st.remarkEn || st.remark); }
+    if (st.srcLang) srcs.push(st.srcLang);
+  }
+  function uniqJoin(arr) {
+    var seen = {}, out = [];
+    for (var k = 0; k < arr.length; k++) {
+      var v = String(arr[k] === null || arr[k] === undefined ? '' : arr[k]).trim();
+      if (!v || seen[v]) continue;
+      seen[v] = 1; out.push(v);
+    }
+    return out.join(' / ');
+  }
+  var startT = translateTriplet_(String(rec.startZone || ''));
+  var endT = rec.endZone ? translateTriplet_(String(rec.endZone || '')) : null;
+  var endSame = !endT || String(rec.endZone || '') === String(rec.startZone || '');
+  var courseKo = [startT.ko, endSame ? '' : endT.ko].filter(function (v) { return !!v; });
+  var courseEn = [startT.en, endSame ? '' : endT.en].filter(function (v) { return !!v; });
+  var courseRaw = [String(rec.startZone || ''), endSame ? '' : String(rec.endZone || '')].filter(function (v) { return !!v; });
+  rec.remark = uniqJoin(rRaw).slice(0, 500);
+  rec.courseKo = courseKo.join(' → ');
+  rec.courseEn = courseEn.join(' → ');
+  rec.issueKo = uniqJoin(iKo).slice(0, 1000);
+  rec.issueEn = uniqJoin(iEn).slice(0, 1000);
+  rec.remarkKo = uniqJoin(rKo).slice(0, 500);
+  rec.remarkEn = uniqJoin(rEn).slice(0, 500);
+  if (startT.srcLang) srcs.push(startT.srcLang);
+  if (!endSame && endT && endT.srcLang) srcs.push(endT.srcLang);
+  if (!courseRaw.length && !iKo.length && !rRaw.length) rec.srcLang = rec.srcLang || 'other';
+  else rec.srcLang = pickSrcLang_(srcs);
+  return rec;
 }
 
 /* ---------- 거리 계산 (하버사인) ---------- */

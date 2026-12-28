@@ -96,6 +96,13 @@ input,select,textarea{font:inherit;color:inherit}
 .vchips .chip-btn.on{background:#12315a;border-color:#12315a}
 .pchips .chip-btn{border-color:#f0c9a8;background:#fff8f0;color:#9a4a08;font-size:13px;min-height:40px}
 .pchips .chip-btn:active{background:#ffe8d2}
+.rchips .chip-btn{border-color:#b9d7c1;background:#f3faf5;color:#1c6a3d;font-size:13px;min-height:40px}
+.rchips .chip-btn.on{background:#1c7449;border-color:#1c7449;color:#fff}
+.rchips .chip-btn.issue-chip{border-color:#f0c9a8;background:#fff8f0;color:#9a4a08}
+.remark-inp{width:100%;border:1.5px solid #d8e0ec;border-radius:11px;padding:10px 12px;font-size:15px;font-weight:700;background:#fff;min-height:46px;margin-top:6px}
+.remark-inp:focus{outline:2px solid #f6a56a;outline-offset:1px}
+.tr-hint{font-size:11.5px;font-weight:800;color:#1d4f97;background:#eef5ff;border:1px solid #c9dbf3;border-radius:10px;padding:7px 10px;line-height:1.4}
+.tl-rk{font-weight:900;color:#9a4a08}
 
 /* ---------- network badge · offline queue ---------- */
 .top-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -300,11 +307,17 @@ input.switch:checked::after{left:25px}
       </div>
 
       <div id="arriveFields" hidden class="step-body" style="padding:0;gap:10px">
+        <div class="tr-hint" data-i18n="trHint">Bangla input is automatically translated into Korean and English when saved.</div>
         <div>
           <div class="lbl" data-i18n="lblWorkPreset">Quick work phrases (tap to fill)</div>
           <div class="chips pchips" id="workPresets" style="margin-top:5px"></div>
         </div>
         <label class="fld"><span data-i18n="lblMemo">Stop details</span><textarea id="inpMemo" rows="2" data-i18n-ph="phMemo"></textarea></label>
+        <div>
+          <div class="lbl" data-i18n="lblRemark">Remark (tanker count / note)</div>
+          <div class="chips rchips" id="remarkChips" style="margin-top:5px"></div>
+          <input type="text" id="inpRemark" class="remark-inp" data-i18n-ph="phRemark" autocomplete="off" maxlength="120">
+        </div>
         <div>
           <div class="lbl" data-i18n="lblPhoto">Photo (1)</div>
           <input type="file" id="inpPhoto" accept="image/*" capture="environment" hidden>
@@ -320,6 +333,7 @@ input.switch:checked::after{left:25px}
 
       <div class="logged-box" id="loggedBox" hidden>
         <div class="ok-msg" id="loggedMsg">—</div>
+        <div class="tr-hint" data-i18n="trHint">Bangla input is automatically translated into Korean and English when saved.</div>
       </div>
       <button type="button" class="big cta-orange" id="btnNext" hidden>🚗 <span data-i18n="nextTripBtn">Depart again</span></button>
 
@@ -585,6 +599,9 @@ en:{
   arriveBtn:'Arrive', arriveHint:'Press Arrive to record the current time and GPS.',
   arriveSummary:'Arrived {t} · GPS {lat}, {lng}', arriveSummaryFallback:'Arrived {t} · {zone} reference {lat}, {lng}',
   lblWorkPreset:'Quick work phrases (tap to fill)', lblMemo:'Stop details', phMemo:'Type what was done at this stop',
+  lblRemark:'Remark (tanker count / note)', phRemark:'e.g. 1 Tank, ½ Tank, 5-TANKER, =',
+  trHint:'Bangla input is automatically translated into Korean and English when saved.',
+  remark_bus_0:'To work (morning)', remark_bus_1:'From work (evening)', remark_bus_2:'Round trip', remark_bus_3:'Extra trip',
   lblPhoto:'Photo (1)', btnPhoto:'Take / attach photo', photoNote:'Auto-resized to JPEG (max 1000px) on this phone', photoOk:'Photo ready (auto-resized)',
   photoRemove:'Remove', s2btn:'Send stop record', nextTripBtn:'Depart again',
   needArrive:'Press Arrive first.', loggedOk:'Stop {n} sent at {t}. Press “Depart again” for the next destination.',
@@ -646,6 +663,9 @@ bn:{
   arriveBtn:'পৌঁছেছি', arriveHint:'পৌঁছেছি চাপলে বর্তমান সময় ও জিপিএস রেকর্ড হবে।',
   arriveSummary:'পৌঁছেছেন {t} · জিপিএস {lat}, {lng}', arriveSummaryFallback:'পৌঁছেছেন {t} · {zone} রেফারেন্স {lat}, {lng}',
   lblWorkPreset:'কাজের সংক্ষিপ্ত বাক্য (চাপলে বসবে)', lblMemo:'স্টপের বিবরণ', phMemo:'এই স্টপে কী কাজ হয়েছে লিখুন',
+  lblRemark:'মন্তব্য (ট্যাংকার সংখ্যা / নোট)', phRemark:'যেমন 1 Tank, ½ Tank, 5-TANKER, =',
+  trHint:'বাংলায় লিখলে স্বয়ংক্রিয়ভাবে কোরিয়ান ও ইংরেজিতে অনুবাদ হয়ে সেভ হয়।',
+  remark_bus_0:'সকালে কাজে যাওয়া', remark_bus_1:'সন্ধ্যায় কাজ থেকে ফেরা', remark_bus_2:'রাউন্ড ট্রিপ (যাওয়া-আসা)', remark_bus_3:'অতিরিক্ত ট্রিপ',
   lblPhoto:'ছবি (১টি)', btnPhoto:'ছবি তুলুন / যোগ করুন', photoNote:'ফোনেই JPEG-এ ছোট করা হয় (সর্বোচ্চ ১০০০px)', photoOk:'ছবি প্রস্তুত (ছোট করা হয়েছে)',
   photoRemove:'মুছুন', s2btn:'স্টপ রেকর্ড পাঠান', nextTripBtn:'আবার রওনা দিন',
   needArrive:'আগে পৌঁছেছি চাপুন।', loggedOk:'স্টপ {n} পাঠানো হয়েছে {t}। পরের গন্তব্যের জন্য “আবার রওনা দিন” চাপুন।',
@@ -707,6 +727,9 @@ kr:{
   arriveBtn:'도착', arriveHint:'도착 버튼을 누르면 현재 시각과 GPS가 기록됩니다.',
   arriveSummary:'{t} 도착 · GPS {lat}, {lng}', arriveSummaryFallback:'{t} 도착 · {zone} 기준 위치 {lat}, {lng}',
   lblWorkPreset:'작업 내용 예문 (탭하면 입력됨)', lblMemo:'도착 내용', phMemo:'이번 도착지에서 한 일을 입력하세요',
+  lblRemark:'비고 / 탱커 수량 (Remark)', phRemark:'예: 1 Tank, ½ Tank, 5-TANKER, =',
+  trHint:'방글라어로 입력하면 자동으로 한국어·영어로 번역되어 저장됩니다.',
+  remark_bus_0:'출근', remark_bus_1:'퇴근', remark_bus_2:'왕복', remark_bus_3:'추가 운행',
   lblPhoto:'사진 (1장)', btnPhoto:'사진 촬영 / 첨부', photoNote:'폰에서 자동으로 JPEG 1000px로 리사이즈', photoOk:'사진 준비됨 (자동 리사이즈)',
   photoRemove:'삭제', s2btn:'도착 내용 기록 보내기', nextTripBtn:'다시 출발',
   needArrive:'먼저 도착 버튼을 눌러 주세요.', loggedOk:'{n}차 도착 기록 전송 완료 ({t}) — 다시 출발을 누르면 다음 목적지로 갑니다.',
@@ -984,7 +1007,7 @@ function selectMgmtCode(code, opts){
   } else { return false; }
   renderVTypeUI(); fillMgmtSelect();
   if(!opts || !opts.keepSearch) $('#inpMgmtSearch').value='';
-  renderWorkPresets(); savePref();
+  renderWorkPresets(); renderRemarkChips(); savePref();
   return true;
 }
 function handleMgmtSearchEnter(){
@@ -1039,6 +1062,26 @@ function renderWorkPresets(){
     html+='<button type="button" class="chip-btn" data-preset="'+esc(txt)+'">'+esc(txt)+'</button>';
   }
   el.innerHTML=html;
+}
+
+/* ---------- 비고(Remark) 빠른 칩 — 차종별 (방글라·한국·영어 입력 그대로 전송 → Code.gs 가 ko/en 번역) ---------- */
+function remarkChipsFor(type){
+  if(type==='water_tanker') return ['=','½ Tank','1 Tank','2 Tank','Loading','UnLoading'].map(function(v){ return {v:v}; });
+  if(type==='dredging') return [{v:'='},{v:'1-TANKER'},{v:'2-TANKER'},{v:'3-TANKER'},{v:'5-TANKER'},
+    {v:'MANHOL CLEAN',target:'memo'},{v:'DRAIN CLEAN',target:'memo'}];  /* MANHOL/DRAIN CLEAN 은 사진 양식처럼 Issue(작업 내용) 칸에 들어간다 */
+  if(type==='bus') return [{v:'='},{k:'remark_bus_0'},{k:'remark_bus_1'},{k:'remark_bus_2'},{k:'remark_bus_3'}];
+  return [{v:'='}];
+}
+function renderRemarkChips(){
+  var el=$('#remarkChips'); if(!el) return;
+  var list=remarkChipsFor(chosenVType);
+  var curVal=$('#inpRemark')? String($('#inpRemark').value||'').trim() : '';
+  el.innerHTML=list.map(function(c){
+    var val=c.k? T(c.k) : c.v;
+    var isIssue=(c.target==='memo');
+    var on=!isIssue && curVal && curVal===val;
+    return '<button type="button" class="chip-btn'+(isIssue?' issue-chip':'')+(on?' on':'')+'" data-remark-chip="'+esc(val)+'" data-remark-target="'+esc(c.target||'remark')+'" title="'+esc(isIssue?'Issue':'Remark')+'">'+esc(val)+'</button>';
+  }).join('');
 }
 
 /* ---------- 구역 · 건물 (2단계 도착지 — 직접 입력 + GPS 자동 채움) ---------- */
@@ -1111,9 +1154,10 @@ function stopRowHtml(st, idx){
   var photo= st.photo? '<img src="'+esc(st.photo)+'" alt="">' : '';
   var dur = st.durMin==null? T('stopOngoing') : (Math.round(st.durMin)+' '+T('minTxt'));
   var label=T('stopLabel',{n:idx+1});
+  var memoLine=esc(st.memo||'—')+(st.remark? ' · <span class="tl-rk">'+esc(st.remark)+'</span>' : '');
   return '<li class="tl-item"><span class="tl-t">'+esc(st.t)+'</span>'
     + '<div class="tl-m"><b>'+esc(label)+' · '+esc(st.building||zoneName(st.zone))+'</b>'
-    + '<small>'+(st.memo? esc(st.memo):'—')+'</small></div>'
+    + '<small>'+memoLine+'</small></div>'
     + '<span class="tl-d">'+esc(dur)+'</span>'+photo+'</li>';
 }
 function renderSummary(trip){
@@ -1186,7 +1230,7 @@ function render(){
   if(ph==='ended'){ $('#sumCard').hidden=false; renderSummary(endedTrip); } else { $('#sumCard').hidden=true; }
   $('#chkAuto').checked=!!autoOn;
   $('#chkSim').checked=!!simOn;
-  renderVTypeUI(); renderWorkPresets(); renderPhoto(); renderOffline();
+  renderVTypeUI(); renderWorkPresets(); renderRemarkChips(); renderPhoto(); renderOffline();
 }
 
 /* ---------- GPS 측정 ---------- */
@@ -1301,7 +1345,7 @@ function startTrip(){
   if(isOnline()) flushQueue(false);
   cur=trip; endedTrip=null;
   arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; gpsStop=null;
-  $('#inpMemo').value=''; setGpsRes('stop','—',''); resetStopInputs();
+  $('#inpMemo').value=''; $('#inpRemark').value=''; setGpsRes('stop','—',''); resetStopInputs();
   if(!$('#inpEndZone').value && pref.endZone) $('#inpEndZone').value=pref.endZone;
   savePref();
   render();
@@ -1336,6 +1380,7 @@ function logStop(){
   var zone=arriveInfo.zone||'HENC';
   var building=$('#inpStopBuilding').value.trim();
   var memo=$('#inpMemo').value.trim();
+  var remark=$('#inpRemark').value.trim();
   var ts=arriveInfo.ts, t=arriveInfo.t;
   var prev=cur.stops.length? cur.stops[cur.stops.length-1] : null;
   if(prev && prev.durMin==null){ prev.durMin=Math.max(1, Math.round((ts-prev.ts)/60000)); }
@@ -1343,7 +1388,7 @@ function logStop(){
     id:'s_'+ts.toString(36)+Math.random().toString(36).slice(2,5),
     ts:ts, t:t, zone:zone, building:building,
     type:'other', status:'done', /* Code.gs 호환용 내부 값 (화면에 표시하지 않음) */
-    memo:memo, photo:pendingPhoto||null,
+    memo:memo, remark:remark, photo:pendingPhoto||null,
     lat:arriveInfo.lat, lng:arriveInfo.lng, durMin:null
   };
   cur.stops.push(stop); saveStore();
@@ -1351,7 +1396,7 @@ function logStop(){
   enqueueOffline('stop', cur.id, {stop:stop}, (building||zoneName(zone))+' · '+(memo? memo.slice(0,40) : T('stopLabel',{n:n})), zoneName(zone)+(stop.photo?' · 📷':''));
   markTripPending(cur.id, true);
   if(isOnline()) flushQueue(false);
-  $('#inpMemo').value=''; pendingPhoto=null; gpsStop=null; setGpsRes('stop','—','');
+  $('#inpMemo').value=''; $('#inpRemark').value=''; pendingPhoto=null; gpsStop=null; setGpsRes('stop','—','');
   arrivalPhase='logged';
   savePref();
   render();
@@ -1360,7 +1405,7 @@ function logStop(){
 function nextDeparture(){
   if(!cur || arrivalPhase!=='logged') return;
   arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; gpsStop=null;
-  $('#inpMemo').value=''; setGpsRes('stop','—','');
+  $('#inpMemo').value=''; $('#inpRemark').value=''; setGpsRes('stop','—','');
   render();
   var c2=$('#card2'); if(c2 && c2.scrollIntoView) setTimeout(function(){ try{ c2.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 80);
 }
@@ -1410,7 +1455,7 @@ function bind(){
     if(!v){ chosenMgmtNo=''; updateMgmtOtherVisibility(); savePref(); return; }
     if(v==='__other'){
       chosenMgmtNo='__other'; chosenVType='other'; chosenVSub='';
-      renderVTypeUI(); fillMgmtSelect(); renderWorkPresets();
+      renderVTypeUI(); fillMgmtSelect(); renderWorkPresets(); renderRemarkChips();
       $('#inpMgmtOther').focus();
     } else {
       selectMgmtCode(v);
@@ -1437,14 +1482,14 @@ function bind(){
         chosenMgmtNo=firstCodeForType(chosenVType, chosenVSub);
       }
     }
-    renderVTypeUI(); fillMgmtSelect(); renderWorkPresets(); savePref();
+    renderVTypeUI(); fillMgmtSelect(); renderWorkPresets(); renderRemarkChips(); savePref();
   });
   $('#vsubChips').addEventListener('click', function(e){
     var b=e.target.closest? e.target.closest('.chip-btn') : null; if(!b) return;
     chosenVSub=b.getAttribute('data-vsub');
     var meta=mgmtMeta(chosenMgmtNo);
     if(!meta || meta.vtype!=='heavy_equipment' || meta.vsub!==chosenVSub) chosenMgmtNo=firstCodeForType('heavy_equipment', chosenVSub);
-    renderVTypeUI(); fillMgmtSelect(); renderWorkPresets(); savePref();
+    renderVTypeUI(); fillMgmtSelect(); renderWorkPresets(); renderRemarkChips(); savePref();
   });
   $('#inpVNote').addEventListener('input', function(){ chosenVNote=$('#inpVNote').value; savePref(); });
   $('#chkConsent').addEventListener('change', function(){ $('#btnStart').disabled = phase()!=='idle' || !$('#chkConsent').checked; });
@@ -1462,6 +1507,21 @@ function bind(){
     else if(curVal.indexOf(txt)<0) ta.value=curVal+' / '+txt;
     ta.focus();
   });
+  $('#remarkChips').addEventListener('click', function(e){
+    var b=e.target.closest? e.target.closest('[data-remark-chip]') : null; if(!b) return;
+    var val=b.getAttribute('data-remark-chip')||'';
+    var target=b.getAttribute('data-remark-target')||'remark';
+    if(target==='memo'){
+      var ta=$('#inpMemo'); var curVal=ta.value.trim();
+      if(!curVal) ta.value=val;
+      else if(curVal.indexOf(val)<0) ta.value=curVal+' / '+val;
+      ta.focus(); return;
+    }
+    var inp=$('#inpRemark');
+    inp.value=(String(inp.value||'').trim()===val)? '' : val;
+    renderRemarkChips();
+  });
+  $('#inpRemark').addEventListener('input', renderRemarkChips);
   $('#btnPhoto').addEventListener('click', function(){ $('#inpPhoto').click(); });
   $('#inpPhoto').addEventListener('change', function(e){
     var f=e.target.files && e.target.files[0]; if(!f) return;
@@ -1481,7 +1541,7 @@ function bind(){
 
   $('#btnNewTrip').addEventListener('click', function(){
     endedTrip=null; autoOn=false; simOn=false; stopAuto(); arrivalPhase='ready'; arriveInfo=null;
-    $('#chkConsent').checked=false; $('#inpMemo').value=''; pendingPhoto=null;
+    $('#chkConsent').checked=false; $('#inpMemo').value=''; $('#inpRemark').value=''; pendingPhoto=null;
     gpsStart=gpsStop=gpsEnd=null; setGpsRes('start','—',''); setGpsRes('stop','—',''); setGpsRes('end','—','');
     $('#inpEndZone').value='';
     render();
