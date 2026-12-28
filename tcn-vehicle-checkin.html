@@ -281,8 +281,8 @@ input.switch:checked::after{left:25px}
     </div>
     <div class="step-body" id="body2">
       <div class="grid2">
-        <label class="fld"><span data-i18n="lblZone">Zone</span><select id="selZone"></select></label>
-        <label class="fld"><span data-i18n="lblBuilding">Building / Room</span><select id="selBuilding"></select></label>
+        <label class="fld"><span data-i18n="lblZone">Arrival Zone (type)</span><input type="text" id="inpStopZone" data-i18n-ph="phZone" autocomplete="off" maxlength="40"></label>
+        <label class="fld"><span data-i18n="lblBuilding">Building / Room (type)</span><input type="text" id="inpStopBuilding" data-i18n-ph="phStopBuilding" autocomplete="off" maxlength="80"></label>
       </div>
       <div class="gps-line">
         <button type="button" class="gps-btn" id="btnGpsStop">📡 <span data-i18n="btnGpsStop">Match zone from GPS</span></button>
@@ -577,10 +577,11 @@ en:{
   needStartZone:'Enter the start zone.', lblReturn:'Return zone (direct input)', needEndZone:'Enter the return zone.',
   btnGps:'Measure current GPS', gpsWait:'Locating…',
   gpsOk:'GPS {lat}, {lng} (±{acc} m)', gpsMatched:'zone: {z}',
-  gpsNo:'GPS unavailable — type the zone directly or choose it below.', gpsOut:'outside camp range — enter the zone directly.',
-  gpsDenied:'Location permission denied — type the zone directly or choose it below.',
+  gpsNo:'GPS unavailable — type the zone directly.', gpsOut:'outside camp range — enter the zone directly.',
+  gpsDenied:'Location permission denied — type the zone directly.',
   consent:'Location is recorded only during work hours (Start Trip → End Trip) and stops immediately at clock-out.',
-  s1btn:'Start Trip', lblZone:'Zone', lblBuilding:'Building / Room', btnGpsStop:'Match zone from GPS',
+  s1btn:'Start Trip', lblZone:'Arrival Zone (type)', lblBuilding:'Building / Room (type)', btnGpsStop:'Match location from GPS',
+  phStopBuilding:'e.g. HM-31 Room 16, Canteen 1', needStopZone:'Enter the arrival zone.',
   arriveBtn:'Arrive', arriveHint:'Press Arrive to record the current time and GPS.',
   arriveSummary:'Arrived {t} · GPS {lat}, {lng}', arriveSummaryFallback:'Arrived {t} · {zone} reference {lat}, {lng}',
   lblWorkPreset:'Quick work phrases (tap to fill)', lblMemo:'Stop details', phMemo:'Type what was done at this stop',
@@ -637,10 +638,11 @@ bn:{
   needStartZone:'শুরুর জোন লিখুন।', lblReturn:'ফেরার জোন (নিজে লিখুন)', needEndZone:'ফেরার জোন লিখুন।',
   btnGps:'বর্তমান জিপিএস নিন', gpsWait:'অবস্থান খোঁজা হচ্ছে…',
   gpsOk:'জিপিএস {lat}, {lng} (±{acc} মি.)', gpsMatched:'জোন: {z}',
-  gpsNo:'জিপিএস পাওয়া যায়নি — জোন নিজে লিখুন বা নিচ থেকে বাছুন।', gpsOut:'জিপিএস ক্যাম্পের বাইরে — জোন নিজে লিখুন।',
-  gpsDenied:'অবস্থানের অনুমতি নেই — জোন নিজে লিখুন বা নিচ থেকে বাছুন।',
+  gpsNo:'জিপিএস পাওয়া যায়নি — জোন নিজে লিখুন।', gpsOut:'জিপিএস ক্যাম্পের বাইরে — জোন নিজে লিখুন।',
+  gpsDenied:'অবস্থানের অনুমতি নেই — জোন নিজে লিখুন।',
   consent:'শুধু কাজের সময়েই (ট্রিপ শুরু → ট্রিপ শেষ) অবস্থান রেকর্ড হবে; অফিস শেষে সাথে সাথে বন্ধ হবে।',
-  s1btn:'ট্রিপ শুরু করুন', lblZone:'জোন', lblBuilding:'বিল্ডিং / রুম', btnGpsStop:'জিপিএস দিয়ে জোন মেলান',
+  s1btn:'ট্রিপ শুরু করুন', lblZone:'পৌঁছানোর জোন (লিখুন)', lblBuilding:'ভবন / রুম (লিখুন)', btnGpsStop:'জিপিএস দিয়ে অবস্থান মেলান',
+  phStopBuilding:'যেমন HM-31 16 নম্বর রুম, Canteen 1', needStopZone:'পৌঁছানোর জোন লিখুন।',
   arriveBtn:'পৌঁছেছি', arriveHint:'পৌঁছেছি চাপলে বর্তমান সময় ও জিপিএস রেকর্ড হবে।',
   arriveSummary:'পৌঁছেছেন {t} · জিপিএস {lat}, {lng}', arriveSummaryFallback:'পৌঁছেছেন {t} · {zone} রেফারেন্স {lat}, {lng}',
   lblWorkPreset:'কাজের সংক্ষিপ্ত বাক্য (চাপলে বসবে)', lblMemo:'স্টপের বিবরণ', phMemo:'এই স্টপে কী কাজ হয়েছে লিখুন',
@@ -697,10 +699,11 @@ kr:{
   needStartZone:'출발 구역을 입력하세요.', lblReturn:'복귀 구역 (직접 입력)', needEndZone:'복귀 구역을 입력하세요.',
   btnGps:'현재 GPS 측정', gpsWait:'위치 확인 중…',
   gpsOk:'GPS {lat}, {lng} (±{acc} m)', gpsMatched:'구역: {z}',
-  gpsNo:'GPS를 쓸 수 없습니다 — 구역을 직접 입력하거나 아래에서 선택하세요.', gpsOut:'캠프 범위 밖 GPS — 구역을 직접 입력하세요.',
-  gpsDenied:'위치 권한이 없습니다 — 구역을 직접 입력하거나 아래에서 선택하세요.',
+  gpsNo:'GPS를 쓸 수 없습니다 — 구역을 직접 입력하세요.', gpsOut:'캠프 범위 밖 GPS — 구역을 직접 입력하세요.',
+  gpsDenied:'위치 권한이 없습니다 — 구역을 직접 입력하세요.',
   consent:'근무 시간에만(운행 시작 → 운행 종료) 위치를 기록하며, 퇴근 시 즉시 종료됩니다.',
-  s1btn:'운행 시작', lblZone:'도착 구역', lblBuilding:'건물 / 호실', btnGpsStop:'GPS로 구역 자동 선택',
+  s1btn:'운행 시작', lblZone:'도착 구역 (직접 입력)', lblBuilding:'건물 / 상세 위치 (직접 입력)', btnGpsStop:'GPS로 위치 매칭',
+  phStopBuilding:'예: HM-31 16호, Canteen 1', needStopZone:'도착 구역을 입력하세요.',
   arriveBtn:'도착', arriveHint:'도착 버튼을 누르면 현재 시각과 GPS가 기록됩니다.',
   arriveSummary:'{t} 도착 · GPS {lat}, {lng}', arriveSummaryFallback:'{t} 도착 · {zone} 기준 위치 {lat}, {lng}',
   lblWorkPreset:'작업 내용 예문 (탭하면 입력됨)', lblMemo:'도착 내용', phMemo:'이번 도착지에서 한 일을 입력하세요',
@@ -1038,17 +1041,22 @@ function renderWorkPresets(){
   el.innerHTML=html;
 }
 
-/* ---------- 구역 · 건물 ---------- */
-function fillZoneOptions(){
-  var el=$('#selZone'); var v=el.value;
-  el.innerHTML=ZONES.map(function(z){ return '<option value="'+esc(z.id)+'">'+esc(z.opt)+'</option>'; }).join('');
-  if(v && ZONE_MAP[v]) el.value=v; else if(!el.value) el.value='HENC';
+/* ---------- 구역 · 건물 (2단계 도착지 — 직접 입력 + GPS 자동 채움) ---------- */
+function singleBuildingForZone(zoneId){
+  var list=BUILDINGS[zoneId]||[];
+  return list.length===1 ? list[0] : '';
 }
-function fillBuildings(){
-  var z=$('#selZone').value||'HENC'; var list=BUILDINGS[z]||['—'];
-  var el=$('#selBuilding'); var v=el.value;
-  el.innerHTML=list.map(function(b){ return '<option value="'+esc(b)+'">'+esc(b)+'</option>'; }).join('');
-  if(v && list.indexOf(v)>=0) el.value=v;
+function fillStopFromGps(g){
+  if(!g || !g.inCamp || !g.zone) return;
+  var zi=$('#inpStopZone'); if(zi) zi.value=zoneCode(g.zone);
+  var bi=$('#inpStopBuilding'); if(!bi) return;
+  var b=singleBuildingForZone(g.zone);
+  if(b){ bi.value=b; bi.setAttribute('data-auto','1'); }
+  else if(bi.getAttribute('data-auto')==='1'){ bi.value=''; bi.removeAttribute('data-auto'); }
+}
+function resetStopInputs(){
+  var zi=$('#inpStopZone'); if(zi) zi.value='';
+  var bi=$('#inpStopBuilding'); if(bi){ bi.value=''; bi.removeAttribute('data-auto'); }
 }
 function fillZoneLists(){ /* 직접 입력 텍스트칸 — 최근 값은 저장/복원만 하고 자동완성 드롭다운은 쓰지 않는다 */ }
 function relabelOptions(){
@@ -1186,7 +1194,7 @@ function setGpsRes(kind, text, cls){
   var el= kind==='start'? $('#gpsStartRes') : kind==='stop'? $('#gpsStopRes') : $('#gpsEndRes');
   el.textContent=text; el.className='gps-res'+(cls?(' '+cls):'');
 }
-function measureGps(kind, cb){
+function measureGps(kind, cb, opts){
   setGpsRes(kind, T('gpsWait'), '');
   if(!navigator.geolocation){ setGpsRes(kind, T('gpsNo'), 'err'); if(cb) cb(null); return; }
   var done=false;
@@ -1198,7 +1206,7 @@ function measureGps(kind, cb){
       var inCamp=inCampRange(lat,lng); var g={lat:lat,lng:lng,acc:acc,inCamp:inCamp,zone:null,source:'gps'};
       if(inCamp) g.zone=nearestZone(lat,lng);
       if(kind==='start'){ gpsStart=g; if(inCamp) $('#inpStartZone').value=zoneCode(g.zone); }
-      if(kind==='stop'){ gpsStop=g; if(inCamp){ $('#selZone').value=g.zone; fillBuildings(); } }
+      if(kind==='stop'){ gpsStop=g; if(inCamp && !(opts && opts.fill===false)) fillStopFromGps(g); }
       if(kind==='end'){ gpsEnd=g; if(inCamp) $('#inpEndZone').value=zoneCode(g.zone); }
       if(inCamp) setGpsRes(kind, T('gpsOk',{lat:lat.toFixed(5),lng:lng.toFixed(5),acc:acc})+' · '+T('gpsMatched',{z:zoneCode(g.zone)}), 'ok');
       else setGpsRes(kind, T('gpsOk',{lat:lat.toFixed(5),lng:lng.toFixed(5),acc:acc})+' — '+T('gpsOut'), 'warn');
@@ -1293,9 +1301,8 @@ function startTrip(){
   if(isOnline()) flushQueue(false);
   cur=trip; endedTrip=null;
   arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; gpsStop=null;
-  $('#inpMemo').value=''; setGpsRes('stop','—','');
+  $('#inpMemo').value=''; setGpsRes('stop','—',''); resetStopInputs();
   if(!$('#inpEndZone').value && pref.endZone) $('#inpEndZone').value=pref.endZone;
-  fillBuildings();
   savePref();
   render();
   toast(T('startedToast',{t:t}) + (isOnline()? '' : ' · '+T('offAdded',{n:pendingCount()})));
@@ -1306,27 +1313,28 @@ function startTrip(){
 function recordArrive(){
   if(!cur){ toast(T('needStart')); return; }
   if(arrivalPhase!=='ready') return;
-  var zoneSel=$('#selZone').value||'HENC';
+  var zoneInput=$('#inpStopZone').value.trim();
+  if(!zoneInput){ toast(T('needStopZone')); var zi=$('#inpStopZone'); if(zi) zi.focus(); return; }
+  var stopZone=resolveZoneInput(zoneInput);
+  var stopBuilding=$('#inpStopBuilding').value.trim();
   measureGps('stop', function(g){
     var inCamp=!!(g && g.inCamp);
-    var zone=inCamp? g.zone : zoneSel;
-    if(inCamp){ $('#selZone').value=zone; fillBuildings(); }
-    var anchor=anchorOf(zone);
+    var anchor=anchorOf(stopZone);
     var ts=Date.now();
     arriveInfo={
-      ts:ts, t:bTime(ts), zone:zone,
+      ts:ts, t:bTime(ts), zone:stopZone, zoneLabel:zoneInput, building:stopBuilding,
       lat:(inCamp? g.lat : anchor.lat), lng:(inCamp? g.lng : anchor.lng),
       gpsSource:(inCamp? 'gps':'zone')
     };
     arrivalPhase='arrived';
     render();
-  });
+  }, {fill:false});
 }
 function logStop(){
   if(!cur){ toast(T('needStart')); return; }
   if(arrivalPhase!=='arrived' || !arriveInfo){ toast(T('needArrive')); return; }
   var zone=arriveInfo.zone||'HENC';
-  var building=$('#selBuilding').value||'';
+  var building=$('#inpStopBuilding').value.trim();
   var memo=$('#inpMemo').value.trim();
   var ts=arriveInfo.ts, t=arriveInfo.t;
   var prev=cur.stops.length? cur.stops[cur.stops.length-1] : null;
@@ -1443,7 +1451,7 @@ function bind(){
   $('#btnGpsStart').addEventListener('click', function(){ measureGps('start'); });
   $('#btnStart').addEventListener('click', startTrip);
 
-  $('#selZone').addEventListener('change', function(){ fillBuildings(); });
+  $('#inpStopBuilding').addEventListener('input', function(){ this.removeAttribute('data-auto'); });
   $('#btnGpsStop').addEventListener('click', function(){ measureGps('stop'); });
   $('#btnArrive').addEventListener('click', recordArrive);
   $('#workPresets').addEventListener('click', function(e){
@@ -1494,8 +1502,6 @@ function bind(){
 function init(){
   if(pref.lang==='en'||pref.lang==='bn'||pref.lang==='kr') lang=pref.lang; else lang='bn';
   fillWorkerSelect();
-  fillZoneOptions();
-  fillBuildings();
   fillZoneLists();
 
   /* 저장된 차량 선택 복원 */
