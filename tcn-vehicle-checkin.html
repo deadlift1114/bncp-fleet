@@ -376,7 +376,7 @@ input.switch:checked::after{left:25px}
         </select>
       </label>
     </div>
-    <label class="sim-row"><input type="checkbox" id="chkSim"><span data-i18n="simLabel">Demo GPS simulation (for PC testing)</span></label>
+    <label class="sim-row" id="simRow"><input type="checkbox" id="chkSim"><span data-i18n="simLabel">Demo GPS simulation (for PC testing)</span></label>
     <div class="ping-line" id="pingLine" data-i18n="pingNone">No GPS pings yet</div>
   </section>
 
@@ -602,7 +602,7 @@ en:{
   lblRemark:'Remark (tanker count / note)', phRemark:'e.g. 1 Tank, ½ Tank, 5-TANKER, =',
   trHint:'Bangla input is automatically translated into Korean and English when saved.',
   remark_bus_0:'To work (morning)', remark_bus_1:'From work (evening)', remark_bus_2:'Round trip', remark_bus_3:'Extra trip',
-  lblPhoto:'Photo (1)', btnPhoto:'Take / attach photo', photoNote:'Auto-resized to JPEG (max 1000px) on this phone', photoOk:'Photo ready (auto-resized)',
+  lblPhoto:'Photo (1)', btnPhoto:'Take / attach photo', photoNote:'Auto-resized to JPEG (max 800px) for upload · a small thumbnail is saved on this phone', photoOk:'Photo ready (auto-resized)',
   photoRemove:'Remove', s2btn:'Send stop record', nextTripBtn:'Depart again',
   needArrive:'Press Arrive first.', loggedOk:'Stop {n} sent at {t}. Press “Depart again” for the next destination.',
   stopLabel:'Stop {n}', btnGpsEnd:'Measure return GPS', s3btn:'End Trip',
@@ -666,7 +666,7 @@ bn:{
   lblRemark:'মন্তব্য (ট্যাংকার সংখ্যা / নোট)', phRemark:'যেমন 1 Tank, ½ Tank, 5-TANKER, =',
   trHint:'বাংলায় লিখলে স্বয়ংক্রিয়ভাবে কোরিয়ান ও ইংরেজিতে অনুবাদ হয়ে সেভ হয়।',
   remark_bus_0:'সকালে কাজে যাওয়া', remark_bus_1:'সন্ধ্যায় কাজ থেকে ফেরা', remark_bus_2:'রাউন্ড ট্রিপ (যাওয়া-আসা)', remark_bus_3:'অতিরিক্ত ট্রিপ',
-  lblPhoto:'ছবি (১টি)', btnPhoto:'ছবি তুলুন / যোগ করুন', photoNote:'ফোনেই JPEG-এ ছোট করা হয় (সর্বোচ্চ ১০০০px)', photoOk:'ছবি প্রস্তুত (ছোট করা হয়েছে)',
+  lblPhoto:'ছবি (১টি)', btnPhoto:'ছবি তুলুন / যোগ করুন', photoNote:'আপলোডের জন্য JPEG-এ ছোট করা হয় (সর্বোচ্চ ৮০০px) · ফোনে ছোট থাম্বনেইল সেভ হয়', photoOk:'ছবি প্রস্তুত (ছোট করা হয়েছে)',
   photoRemove:'মুছুন', s2btn:'স্টপ রেকর্ড পাঠান', nextTripBtn:'আবার রওনা দিন',
   needArrive:'আগে পৌঁছেছি চাপুন।', loggedOk:'স্টপ {n} পাঠানো হয়েছে {t}। পরের গন্তব্যের জন্য “আবার রওনা দিন” চাপুন।',
   stopLabel:'স্টপ {n}', btnGpsEnd:'ফেরার জিপিএস নিন', s3btn:'ট্রিপ শেষ করুন',
@@ -730,7 +730,7 @@ kr:{
   lblRemark:'비고 / 탱커 수량 (Remark)', phRemark:'예: 1 Tank, ½ Tank, 5-TANKER, =',
   trHint:'방글라어로 입력하면 자동으로 한국어·영어로 번역되어 저장됩니다.',
   remark_bus_0:'출근', remark_bus_1:'퇴근', remark_bus_2:'왕복', remark_bus_3:'추가 운행',
-  lblPhoto:'사진 (1장)', btnPhoto:'사진 촬영 / 첨부', photoNote:'폰에서 자동으로 JPEG 1000px로 리사이즈', photoOk:'사진 준비됨 (자동 리사이즈)',
+  lblPhoto:'사진 (1장)', btnPhoto:'사진 촬영 / 첨부', photoNote:'업로드용 JPEG 800px로 자동 축소 · 이 폰에는 작은 썸네일로 저장', photoOk:'사진 준비됨 (자동 리사이즈)',
   photoRemove:'삭제', s2btn:'도착 내용 기록 보내기', nextTripBtn:'다시 출발',
   needArrive:'먼저 도착 버튼을 눌러 주세요.', loggedOk:'{n}차 도착 기록 전송 완료 ({t}) — 다시 출발을 누르면 다음 목적지로 갑니다.',
   stopLabel:'{n}차 도착', btnGpsEnd:'복귀 GPS 측정', s3btn:'운행 종료',
@@ -801,7 +801,103 @@ function loadStore(){
   catch(e){ return {v:1,days:{}}; }
 }
 var store=loadStore();
-function saveStore(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){ toast('Storage error'); } }
+
+/* ---------- localStorage 저장 안전장치 (QuotaExceededError) ----------
+   원인: 스톱마다 큰 사진 base64 가 날짜별로 쌓이고, 오프라인 대기함에도 사진이 중복 저장돼 5MB 쿼터를 넘기면
+         saveStore() 가 실패해 'Storage error' 토스트가 뜨고 새 기록이 저장되지 않았다.
+   대비: ① 과거 날짜 사진은 저장 시 자동 제거(텍스트는 유지) + 오래된 날짜 정리
+         ② 그래도 실패하면 오늘 스톱 사진을 가장 오래된 것부터 하나씩 제거하며 재시도
+         ③ 그래도 실패하면 GPS 핑 기록을 줄이고 오래된 날짜를 정리
+   → 텍스트·스톱 목록·시각·위치·진행 상태는 어떤 경우에도 잃지 않는다. */
+var STORE_KEEP_DAYS=7;   /* 최근 7일 텍스트만 보관 */
+function storeToday(){ return bDate(Date.now()); }
+function trySetStore(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); return true; }catch(e){ return false; } }
+function stripPastDatePhotos(){
+  var today=storeToday(), changed=false;
+  for(var d in store.days){
+    if(d===today) continue;
+    var trs=(store.days[d] && store.days[d].trips) || [];
+    for(var i=0;i<trs.length;i++){
+      var sts=(trs[i] && trs[i].stops) || [];
+      for(var j=0;j<sts.length;j++){
+        if(sts[j] && sts[j].photo){ sts[j].photo=null; sts[j].photoTrimmed=true; changed=true; }
+      }
+    }
+  }
+  return changed;
+}
+function dropDaysOlderThan(days){
+  var keep={}; for(var k=0;k<days;k++){ keep[bDate(Date.now()-k*86400000)]=1; }
+  var changed=false;
+  for(var d in store.days){
+    if(keep[d]) continue;
+    var trs=(store.days[d] && store.days[d].trips) || [];
+    var pending=false; for(var i=0;i<trs.length;i++){ if(trs[i] && trs[i].pendingSync){ pending=true; break; } }
+    if(pending) continue;   /* 아직 서버로 못 보낸 기록이 있는 날짜는 남긴다 */
+    delete store.days[d]; changed=true;
+  }
+  return changed;
+}
+function todayPhotoStops(){
+  var today=storeToday(), out=[];
+  var trs=(store.days[today] && store.days[today].trips) || [];
+  for(var i=0;i<trs.length;i++){
+    var sts=(trs[i] && trs[i].stops) || [];
+    for(var j=0;j<sts.length;j++){ if(sts[j] && sts[j].photo) out.push(sts[j]); }
+  }
+  out.sort(function(a,b){ return (+a.ts||0)-(+b.ts||0); });
+  return out;
+}
+function trimTrackPings(keep){
+  var changed=false;
+  for(var d in store.days){
+    var trs=(store.days[d] && store.days[d].trips) || [];
+    for(var i=0;i<trs.length;i++){
+      var tr=trs[i];
+      if(tr && Object.prototype.toString.call(tr.track)==='[object Array]' && tr.track.length>keep){ tr.track=tr.track.slice(tr.track.length-keep); changed=true; }
+    }
+  }
+  return changed;
+}
+function saveStore(){
+  if(trySetStore()) return true;
+  var c1=stripPastDatePhotos();
+  var c2=dropDaysOlderThan(STORE_KEEP_DAYS);
+  if((c1||c2) && trySetStore()) return true;
+  var slots=todayPhotoStops();
+  for(var i=0;i<slots.length;i++){
+    slots[i].photo=null; slots[i].photoTrimmed=true;
+    if(trySetStore()) return true;
+  }
+  if(trimTrackPings(30) && trySetStore()) return true;
+  var otherDates=Object.keys(store.days).filter(function(d){ return d!==storeToday(); }).sort();
+  for(var k=0;k<otherDates.length;k++){ delete store.days[otherDates[k]]; if(trySetStore()) return true; }
+  toast('Storage error');
+  return false;
+}
+/* 시동 시 1회: 과거 날짜 사진·오래된 날짜 정리 + 오늘 남아 있는 큰 사진(예전 1000px 원본)을 240px 썸네일로 축소 */
+var STORE_PHOTO_COMPACT_CHARS=30000;
+function compactStoreOnLoad(){
+  var c1=stripPastDatePhotos();
+  var c2=dropDaysOlderThan(STORE_KEEP_DAYS);
+  if(c1||c2) saveStore();
+  var today=storeToday();
+  var trs=(store.days[today] && store.days[today].trips) || [];
+  var big=[];
+  for(var i=0;i<trs.length;i++){
+    var sts=(trs[i] && trs[i].stops) || [];
+    for(var j=0;j<sts.length;j++){ if(sts[j] && typeof sts[j].photo==='string' && sts[j].photo.length>STORE_PHOTO_COMPACT_CHARS) big.push(sts[j]); }
+  }
+  (function next(idx){
+    if(idx>=big.length) return;
+    var st=big[idx]; var src=st.photo; var done=false;
+    function finish(thumb){ st.photo=thumb; if(!thumb){ st.photoTrimmed=true; } saveStore(); try{ render(); }catch(e){} next(idx+1); }
+    var img=new Image();
+    img.onload=function(){ if(done) return; done=true; var th=null; try{ th=drawResized(img, PHOTO_THUMB_PX, PHOTO_THUMB_Q); }catch(e){} finish(th); };
+    img.onerror=function(){ if(done) return; done=true; finish(null); };
+    img.src=src;
+  })(0);
+}
 function readPref(){ try{ var p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); return (p&&typeof p==='object')?p:{}; }catch(e){ return {}; } }
 function savePref(){
   try{
@@ -830,7 +926,19 @@ var SYNC_ENDPOINT='https://script.google.com/macros/s/AKfycbyKGXVGCpd533Wp-ue2YD
 function isOnline(){ return (typeof navigator!=='undefined' && typeof navigator.onLine==='boolean') ? navigator.onLine : true; }
 function loadQueue(){ try{ var q=JSON.parse(localStorage.getItem(OFFLINE_KEY)||'null'); if(q && Array.isArray(q.items)) return q; }catch(e){} return {v:1, items:[], lastSyncAt:null}; }
 var offlineQ=loadQueue();
-function saveQueue(){ try{ localStorage.setItem(OFFLINE_KEY, JSON.stringify(offlineQ)); }catch(e){} }
+function trySetQueue(){ try{ localStorage.setItem(OFFLINE_KEY, JSON.stringify(offlineQ)); return true; }catch(e){ return false; } }
+/* 저장 실패(QuotaExceededError) 시: 오래된 대기 항목의 사진부터 생략해 가며 재시도(항목 자체는 남긴다).
+   그래도 안 되면 가장 오래된 대기 항목부터 정리한다. */
+function saveQueue(){
+  if(trySetQueue()) return true;
+  var items=offlineQ.items.slice().sort(function(a,b){ return (+a.ts||0)-(+b.ts||0); });
+  for(var i=0;i<items.length;i++){
+    var p=items[i] && items[i].payload;
+    if(p && p.stop && p.stop.photo){ p.stop.photo=null; p.stop.photoOmitted=true; if(trySetQueue()) return true; }
+  }
+  while(offlineQ.items.length>1){ offlineQ.items.shift(); if(trySetQueue()) return true; }
+  return false;
+}
 function pendingCount(){ return offlineQ.items.length; }
 function enqueueOffline(kind, tripId, payload, label, sub){
   var ts=Date.now();
@@ -868,6 +976,7 @@ function flushQueue(showToast){
       return sendQueueItem(it).then(function(ok){
         if(!ok){ failed++; return; }
         offlineQ.items=offlineQ.items.filter(function(x){ return x.id!==it.id; });
+        saveQueue();   /* 전송 성공한 항목은 즉시 대기함에서 빼고 바로 저장 */
         sent++;
       });
     });
@@ -930,13 +1039,28 @@ var startZoneHistory=(Array.isArray(pref.startZoneHistory)?pref.startZoneHistory
 var endZoneHistory=(Array.isArray(pref.endZoneHistory)?pref.endZoneHistory:[]).filter(function(x){ return typeof x==='string'; }).slice(0,8);
 var cur=null;
 var endedTrip=null;
-var pendingPhoto=null;
+var pendingPhoto=null;   /* 서버로 보낼 사진(≤800px JPEG, 200,000자 미만) */
+var pendingThumb=null;   /* 이 폰(localStorage)에 남길 초경량 썸네일(240px) */
 var chosenVType='bus', chosenVSub='', chosenVNote='', chosenMgmtNo='', chosenMgmtOther='';
 var arrivalPhase='ready'; /* ready | arrived | logged */
 var arriveInfo=null;
 var gpsStart=null, gpsStop=null, gpsEnd=null;
 var autoOn=false, simOn=false, autoTimer=null, simTimer=null, simK=0;
 var toastTimer=null;
+
+/* ---------- 데모 GPS 시뮬레이션 안전 가드 ----------
+   실제 폰(터치 화면 pointer:coarse 또는 폭 768px 이하)에서는 체크박스를 숨기고 항상 꺼 둔다.
+   PC 브라우저이거나 주소에 ?demo=1 이 있을 때만 보이고 켤 수 있다. */
+function demoParamOn(){ try{ return /(?:^|[?&])demo=1(?:&|$)/.test(location.search||''); }catch(e){ return false; } }
+function isMobileTouch(){
+  try{
+    var coarse=!!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    var narrow=((window.innerWidth||document.documentElement.clientWidth||0)<=768);
+    return coarse || narrow;
+  }catch(e){ return false; }
+}
+var DEMO_PARAM=demoParamOn();
+var SIM_ALLOWED=DEMO_PARAM || !isMobileTouch();
 
 /* ---------- 토스트 ---------- */
 function toast(msg){
@@ -1110,21 +1234,36 @@ function relabelOptions(){
   $$('#selInterval option').forEach(function(o){ var k=o.getAttribute('data-iv'); if(k) o.textContent=T(k); });
 }
 
-/* ---------- 사진 리사이즈 (JPEG · 최대 1000px) ---------- */
+/* ---------- 사진 처리: ① 서버 전송용(≤800px, 200,000자 미만)  ② 이 폰 저장용 초경량 썸네일(240px) ---------- */
+var PHOTO_UPLOAD_MAX_CHARS=190000;   /* 서버 VEHICLE_PHOTO_MAX_CHARS(200,000) 보다 여유 있게 */
+var PHOTO_THUMB_PX=240, PHOTO_THUMB_Q=0.5;
+var PHOTO_UPLOAD_STEPS=[[800,0.65],[800,0.55],[720,0.5],[640,0.45],[560,0.4],[480,0.35],[400,0.3],[320,0.25]];
+function drawResized(img, maxPx, quality){
+  var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  var s=Math.min(1, maxPx/Math.max(w,h)); w=Math.max(1,Math.round(w*s)); h=Math.max(1,Math.round(h*s));
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  var ctx=c.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
+  return c.toDataURL('image/jpeg', quality);
+}
+function buildPhotoSet(img){
+  var upload='', i, step;
+  for(i=0;i<PHOTO_UPLOAD_STEPS.length;i++){
+    step=PHOTO_UPLOAD_STEPS[i];
+    upload=drawResized(img, step[0], step[1]);
+    if(upload.length < PHOTO_UPLOAD_MAX_CHARS) break;   /* 200,000자 미만이 될 때까지 단계적으로 축소 */
+  }
+  var thumb=drawResized(img, PHOTO_THUMB_PX, PHOTO_THUMB_Q);
+  if(thumb.length >= upload.length) thumb=upload;   /* 아주 작은 사진이면 그대로 */
+  return {upload:upload, thumb:thumb};
+}
 function resizeImage(file){
   return new Promise(function(resolve, reject){
     try{
       var url=URL.createObjectURL(file);
       var img=new Image();
       img.onload=function(){
-        try{
-          var max=1000; var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-          var s=Math.min(1, max/Math.max(w,h)); w=Math.max(1,Math.round(w*s)); h=Math.max(1,Math.round(h*s));
-          var c=document.createElement('canvas'); c.width=w; c.height=h;
-          var ctx=c.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
-          var data=c.toDataURL('image/jpeg',0.72);
-          URL.revokeObjectURL(url); resolve(data);
-        }catch(err){ URL.revokeObjectURL(url); reject(err); }
+        try{ var set=buildPhotoSet(img); URL.revokeObjectURL(url); resolve(set); }
+        catch(err){ URL.revokeObjectURL(url); reject(err); }
       };
       img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('image load failed')); };
       img.src=url;
@@ -1229,7 +1368,8 @@ function render(){
   }
   if(ph==='ended'){ $('#sumCard').hidden=false; renderSummary(endedTrip); } else { $('#sumCard').hidden=true; }
   $('#chkAuto').checked=!!autoOn;
-  $('#chkSim').checked=!!simOn;
+  var simRow=$('#simRow'); if(simRow) simRow.hidden = !SIM_ALLOWED;
+  $('#chkSim').checked = SIM_ALLOWED && !!simOn;
   renderVTypeUI(); renderWorkPresets(); renderRemarkChips(); renderPhoto(); renderOffline();
 }
 
@@ -1269,6 +1409,7 @@ function stopAuto(){ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; } 
 function startAuto(){
   stopAuto();
   if(!cur || !autoOn) return;
+  if(simOn && !SIM_ALLOWED) simOn=false;   /* 안전 가드: 허용되지 않은 화면(모바일 기본)에서는 항상 실제 GPS */
   if(simOn){ simK=0; simPing(); simTimer=setInterval(simPing, 1200); }
   else { realPing(); autoTimer=setInterval(realPing, intervalMs()); }
 }
@@ -1280,7 +1421,7 @@ function realPing(){
   }catch(e){}
 }
 function simPing(){
-  if(!cur) return;
+  if(!cur || !SIM_ALLOWED) return;
   var seq=[anchorOf(cur.start.zone)];
   (cur.stops||[]).forEach(function(s){ seq.push(anchorOf(s.zone)); });
   if(seq.length<2) seq.push(anchorOf('T2'));
@@ -1344,7 +1485,7 @@ function startTrip(){
   markTripPending(trip.id, true);
   if(isOnline()) flushQueue(false);
   cur=trip; endedTrip=null;
-  arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; gpsStop=null;
+  arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; pendingThumb=null; gpsStop=null;
   $('#inpMemo').value=''; $('#inpRemark').value=''; setGpsRes('stop','—',''); resetStopInputs();
   if(!$('#inpEndZone').value && pref.endZone) $('#inpEndZone').value=pref.endZone;
   savePref();
@@ -1388,15 +1529,18 @@ function logStop(){
     id:'s_'+ts.toString(36)+Math.random().toString(36).slice(2,5),
     ts:ts, t:t, zone:zone, building:building,
     type:'other', status:'done', /* Code.gs 호환용 내부 값 (화면에 표시하지 않음) */
-    memo:memo, remark:remark, photo:pendingPhoto||null,
+    memo:memo, remark:remark, photo:pendingThumb||null,   /* 이 폰에는 초경량 썸네일만 저장 */
     lat:arriveInfo.lat, lng:arriveInfo.lng, durMin:null
   };
   cur.stops.push(stop); saveStore();
   var n=cur.stops.length;
-  enqueueOffline('stop', cur.id, {stop:stop}, (building||zoneName(zone))+' · '+(memo? memo.slice(0,40) : T('stopLabel',{n:n})), zoneName(zone)+(stop.photo?' · 📷':''));
+  /* 서버로 보내는 페이로드에는 200,000자 미만으로 압축된 사진을 쓴다(서버 photoRejected 방지) */
+  var sendStop={}; for(var kk in stop){ if(Object.prototype.hasOwnProperty.call(stop,kk)) sendStop[kk]=stop[kk]; }
+  sendStop.photo=pendingPhoto||null;
+  enqueueOffline('stop', cur.id, {stop:sendStop}, (building||zoneName(zone))+' · '+(memo? memo.slice(0,40) : T('stopLabel',{n:n})), zoneName(zone)+(sendStop.photo?' · 📷':''));
   markTripPending(cur.id, true);
   if(isOnline()) flushQueue(false);
-  $('#inpMemo').value=''; $('#inpRemark').value=''; pendingPhoto=null; gpsStop=null; setGpsRes('stop','—','');
+  $('#inpMemo').value=''; $('#inpRemark').value=''; pendingPhoto=null; pendingThumb=null; gpsStop=null; setGpsRes('stop','—','');
   arrivalPhase='logged';
   savePref();
   render();
@@ -1404,7 +1548,7 @@ function logStop(){
 }
 function nextDeparture(){
   if(!cur || arrivalPhase!=='logged') return;
-  arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; gpsStop=null;
+  arrivalPhase='ready'; arriveInfo=null; pendingPhoto=null; pendingThumb=null; gpsStop=null;
   $('#inpMemo').value=''; $('#inpRemark').value=''; setGpsRes('stop','—','');
   render();
   var c2=$('#card2'); if(c2 && c2.scrollIntoView) setTimeout(function(){ try{ c2.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){} }, 80);
@@ -1525,10 +1669,10 @@ function bind(){
   $('#btnPhoto').addEventListener('click', function(){ $('#inpPhoto').click(); });
   $('#inpPhoto').addEventListener('change', function(e){
     var f=e.target.files && e.target.files[0]; if(!f) return;
-    resizeImage(f).then(function(data){ pendingPhoto=data; renderPhoto(); }).catch(function(){ toast(T('errPhoto')); });
+    resizeImage(f).then(function(set){ pendingPhoto=set.upload; pendingThumb=set.thumb; renderPhoto(); }).catch(function(){ toast(T('errPhoto')); });
     e.target.value='';
   });
-  $('#btnPhotoDel').addEventListener('click', function(){ pendingPhoto=null; renderPhoto(); });
+  $('#btnPhotoDel').addEventListener('click', function(){ pendingPhoto=null; pendingThumb=null; renderPhoto(); });
   $('#btnLog').addEventListener('click', logStop);
   $('#btnNext').addEventListener('click', nextDeparture);
 
@@ -1536,12 +1680,15 @@ function bind(){
   $('#btnEnd').addEventListener('click', endTrip);
 
   $('#chkAuto').addEventListener('change', function(){ autoOn=$('#chkAuto').checked; savePref(); if(autoOn && cur) startAuto(); else stopAuto(); });
-  $('#chkSim').addEventListener('change', function(){ simOn=$('#chkSim').checked; savePref(); if(cur && autoOn) startAuto(); });
+  $('#chkSim').addEventListener('change', function(){
+    if(!SIM_ALLOWED){ simOn=false; $('#chkSim').checked=false; return; }   /* 안전 가드: 허용되지 않은 화면에서는 켜지지 않음 */
+    simOn=$('#chkSim').checked; savePref(); if(cur && autoOn) startAuto();
+  });
   $('#selInterval').addEventListener('change', function(){ savePref(); if(cur && autoOn && !simOn) startAuto(); });
 
   $('#btnNewTrip').addEventListener('click', function(){
     endedTrip=null; autoOn=false; simOn=false; stopAuto(); arrivalPhase='ready'; arriveInfo=null;
-    $('#chkConsent').checked=false; $('#inpMemo').value=''; $('#inpRemark').value=''; pendingPhoto=null;
+    $('#chkConsent').checked=false; $('#inpMemo').value=''; $('#inpRemark').value=''; pendingPhoto=null; pendingThumb=null;
     gpsStart=gpsStop=gpsEnd=null; setGpsRes('start','—',''); setGpsRes('stop','—',''); setGpsRes('end','—','');
     $('#inpEndZone').value='';
     render();
@@ -1581,13 +1728,15 @@ function init(){
   $('#inpStartZone').value=(pref.startZone && typeof pref.startZone==='string') ? pref.startZone : '';
   $('#inpEndZone').value=(pref.endZone && typeof pref.endZone==='string') ? pref.endZone : '';
   if(pref.interval){ var iv=$('#selInterval'); if([].map.call(iv.options,function(o){return o.value;}).indexOf(String(pref.interval))>=0) iv.value=String(pref.interval); }
-  autoOn=false; simOn=!!pref.sim;
+  autoOn=false; simOn=false;   /* 데모 GPS 시뮬레이션은 저장값과 무관하게 항상 꺼진 상태로 시작(?demo=1 PC 테스트에서만 켜짐) */
 
   /* 이전 세션 복원 */
   var ses=readSession();
   if(ses && ses.tripId){ var tr=findTrip(ses.tripId); if(tr){ if(!tr.end){ cur=tr; } else { endedTrip=tr; clearSession(); } } }
   bind();
   render();
+  if(pref.sim) savePref();   /* 예전에 저장된 sim:true 값 정리 */
+  compactStoreOnLoad();      /* 과거 사진·오래된 날짜 정리 + 예전 큰 사진을 썸네일로 축소 */
   if(isOnline() && pendingCount()) flushQueue(false);
   if(cur && autoOn) startAuto();
 }
