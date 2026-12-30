@@ -220,6 +220,43 @@ select,input{font:inherit}
 .dc-ph span{display:block;font-size:10.5px;font-weight:800;color:#8a8069;margin-bottom:2px}
 .dc-ph img{display:block;width:168px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #e0d4bb;background:#eee}
 .dc-nophoto{height:100px;border-radius:10px;border:1px dashed #d9ccb2;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#9a9280;background:#fbf8f0}
+.dc-nophoto[hidden]{display:none}
+.dc-ph-btn{display:block;width:168px;height:100px;padding:0;border:1px solid #e0d4bb;border-radius:10px;background:#eee;overflow:hidden;cursor:zoom-in;position:relative}
+.dc-ph-btn img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .18s}
+.dc-ph-btn:hover img{transform:scale(1.04)}
+.dc-ph-btn:hover{border-color:#f2b27f;box-shadow:0 0 0 2px rgba(242,106,27,.25)}
+.dc-ph-btn .dc-zoom{position:absolute;right:5px;bottom:5px;background:rgba(255,255,255,.94);color:#12315a;font-size:10px;font-weight:900;border-radius:6px;padding:1px 6px;line-height:1.5;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dc-ph-btn[hidden]{display:none}
+.st-ph{flex:none;width:36px;height:36px;border-radius:8px;border:1px solid #e0d4bb;background:#eee;padding:0;overflow:hidden;margin-top:1px;display:block;cursor:zoom-in;align-self:flex-start}
+.st-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.st-ph:hover{border-color:#f2b27f;box-shadow:0 0 0 2px rgba(242,106,27,.25)}
+.st-ph.broken,.st-ph[hidden]{display:none}
+
+/* ===== 사진 확대 모달 (라이트박스) ===== */
+.ph-overlay{position:fixed;inset:0;z-index:420;background:rgba(8,16,30,.86);display:flex;align-items:center;justify-content:center;padding:18px}
+.ph-overlay[hidden]{display:none}
+.ph-shell{position:relative;width:min(100%,1060px);max-height:100%;display:flex;flex-direction:column;gap:0;background:#101b2c;border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;box-shadow:0 26px 80px rgba(0,0,0,.55)}
+.ph-close{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,18,32,.72);color:#fff;display:grid;place-items:center;font-size:16px;padding:0}
+.ph-close:hover{background:#f26a1b;border-color:#f26a1b}
+.ph-imgwrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#0a1220;padding:12px}
+.ph-imgwrap img{max-width:100%;max-height:calc(100vh - 190px);width:auto;height:auto;object-fit:contain;border-radius:8px;display:block}
+.ph-imgwrap img[hidden]{display:none}
+.ph-err{display:none;color:#ffd7c2;font-size:13px;font-weight:800;padding:36px 18px;text-align:center}
+.ph-err.on{display:block}
+.ph-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px 12px;background:#14233a;color:#fff;flex:none}
+.ph-info{flex:1 1 240px;min-width:0}
+.ph-info b{display:block;font-size:13.5px;font-weight:900;color:#fff;overflow-wrap:anywhere}
+.ph-info small{display:block;font-size:11.5px;font-weight:700;color:#9fb2c9;margin-top:2px;overflow-wrap:anywhere}
+.ph-open{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap}
+.ph-open:hover{background:#f26a1b;border-color:#f26a1b}
+.ph-open[hidden]{display:none}
+body.ph-lock{overflow:hidden}
+@media (max-width:600px){
+  .ph-overlay{padding:8px}
+  .ph-shell{border-radius:12px}
+  .ph-imgwrap img{max-height:calc(100vh - 240px)}
+  .ph-info b{font-size:12.5px}
+}
 .dc-info{flex:1;min-width:0}
 .dc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
 .dc-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;align-items:baseline;min-width:0}
@@ -319,7 +356,7 @@ select,input{font:inherit}
   .map-legend{font-size:10.5px;gap:3px 9px}
   .dc-main{flex-direction:column;gap:8px}
   .dc-ph{flex:none;width:100%}
-  .dc-ph img,.dc-nophoto{width:100%;height:130px}
+  .dc-ph img,.dc-ph-btn,.dc-nophoto{width:100%;height:130px}
   .dc-grid{grid-template-columns:1fr}
   .play-hud{bottom:10px;max-width:calc(100% - 20px)}
 }
@@ -538,7 +575,7 @@ select,input{font:inherit}
   </section>
 
   <footer class="foot">
-    <span class="vb" data-i18n="verBadge">v2026.12.28 · Google 지도 · 시트 연동 · 자동 번역</span>
+    <span class="vb" data-i18n="verBadge">v2026.12.30 · Google 지도 · 시트 연동 · 자동 번역 · 사진</span>
     <span data-i18n="footNote">BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)</span>
   </footer>
 </main>
@@ -559,6 +596,17 @@ select,input{font:inherit}
       <div class="dl-note" id="dlNote" hidden></div>
     </div>
     <div class="dl-scroll" id="dlScroll"><div class="dl-pages" id="dlPages"></div></div>
+  </div>
+</div>
+
+<div class="ph-overlay" id="phOverlay" hidden>
+  <div class="ph-shell" role="dialog" aria-modal="true" aria-label="Photo">
+    <button type="button" class="ph-close" id="phClose" aria-label="Close"><svg class="ic"><use href="#ic-close"/></svg></button>
+    <div class="ph-imgwrap"><img id="phImg" alt=""><div class="ph-err" id="phErr" data-i18n="photoErr">이미지를 불러올 수 없습니다</div></div>
+    <div class="ph-bar">
+      <div class="ph-info"><b id="phCapTitle"></b><small id="phCapSub"></small></div>
+      <a class="ph-open" id="phOpenLink" data-i18n="photoOpen" target="_blank" rel="noopener">원본 새 탭으로 열기 ↗</a>
+    </div>
   </div>
 </div>
 
@@ -605,6 +653,15 @@ function $(s){ return document.querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
 function pad2(n){ return ('0'+n).slice(-2); }
+/* ---------- 스톱 사진 (Google Drive 썸네일 URL 또는 data:image URL) ---------- */
+function photoSrc(st){
+  var p = st && (st.photo || st.photoUrl);
+  if(typeof p!=='string') return '';
+  p = p.trim();
+  if(/^https?:\/\//i.test(p)) return p.length<=1200 ? p : '';
+  if(/^data:image\/(?:jpeg|jpg|png|webp);base64,/i.test(p) && p.length<=220000) return p;
+  return '';
+}
 
 /* ---------- 구역 정의 (실제 BNCP 캠프 위성 좌표) ---------- */
 var ZONES=[
@@ -898,7 +955,7 @@ ko:{
   mapTitle:'캠프 위성 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동',
   layerHybrid:'위성', layerRoad:'일반', layerCamp:'캠프 사진', layerFallbackNote:'캠프 위성 사진 표시 중 (타일 연결 대기)',
   hudLabel:'재생 시각', tlTitle:'개인별 일일 동선 타임라인', tlHint:'항목을 누르면 지도에서 해당 위치를 보여 줍니다',
-  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.28 · Google 지도 · 시트 연동 · 자동 번역',
+  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.30 · Google 지도 · 시트 연동 · 자동 번역 · 사진',
   allWorkers:'전체 작업자', allZones:'전체 구역',
   running:'운행 중', ended:'운행 종료', onTrip:'운행 중', tripEnded:'운행 종료',
   tlStart:'출발', tlEnd:'운행 종료', tlLast:'운행 중 · 마지막 기록',
@@ -908,6 +965,7 @@ ko:{
   latest:'최근 기록', ongoing:'진행 중', zoomIn:'확대', zoomOut:'축소', zoomReset:'보기 초기화',
   dcTime:'시각', dcZone:'구역 / 건물', dcMemo:'작업 내용', dcPhoto:'사진', dcGps:'GPS 좌표',
   dcWho:'작업자 / 차량', noPhoto:'사진 없음', close:'닫기', dwell:'체류',
+  photoView:'사진 크게 보기', photoZoom:'크게 보기', photoAlt:'현장 사진', photoOpen:'원본 새 탭으로 열기 ↗', photoErr:'이미지를 불러올 수 없습니다',
   kRunSub:'{names}', kRunSubNone:'운행 중인 차량 없음', kDistSub:'{n}대 합계', kDoneSub:'전체 기록 {n}건', kTimeSub:'작업 {n}건 기준',
   toastRefreshed:'현장 입력을 다시 불러왔습니다 (추가 {n}건)', toastRefreshed0:'현장 입력을 다시 불러왔습니다 (변경 없음)',
   toastRefreshOk:'새로고침 완료 — 시트 {n}건 · 현장 입력 추가 {k}건', toastRefreshFail:'시트에 연결하지 못했습니다 — 이 기기의 로컬 저장만 표시합니다',
@@ -948,7 +1006,7 @@ en:{
   mapTitle:'Camp Satellite Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles move',
   layerHybrid:'Satellite', layerRoad:'Map', layerCamp:'Camp photo', layerFallbackNote:'Showing camp satellite photo (waiting for tiles)',
   hudLabel:'Playback time', tlTitle:'Daily route timeline by worker', tlHint:'Tap an item to focus it on the map',
-  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.28 · Google Maps · sheet sync · auto-translate',
+  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.30 · Google Maps · sheet sync · auto-translate · photos',
   allWorkers:'All workers', allZones:'All zones',
   running:'On trip', ended:'Ended', onTrip:'On trip', tripEnded:'Trip ended',
   tlStart:'Start', tlEnd:'Trip end', tlLast:'On trip · last log',
@@ -958,6 +1016,7 @@ en:{
   latest:'Latest', ongoing:'ongoing', zoomIn:'Zoom in', zoomOut:'Zoom out', zoomReset:'Reset view',
   dcTime:'Time', dcZone:'Zone / Building', dcMemo:'Work details', dcPhoto:'Photo', dcGps:'GPS coordinates',
   dcWho:'Worker / Vehicle', noPhoto:'No photo', close:'Close', dwell:'Duration',
+  photoView:'View photo', photoZoom:'Zoom', photoAlt:'Field photo', photoOpen:'Open original in new tab ↗', photoErr:'Could not load the image',
   kRunSub:'{names}', kRunSubNone:'No vehicle on trip', kDistSub:'across {n} vehicles', kDoneSub:'of {n} logs', kTimeSub:'over {n} stops',
   toastRefreshed:'Reloaded field entries ({n} new)', toastRefreshed0:'Reloaded field entries (no change)',
   toastRefreshOk:'Refreshed — {n} sheet trip(s) · {k} new field entr(ies)', toastRefreshFail:'Could not reach the sheet — showing local data only',
@@ -1152,7 +1211,7 @@ function normalizeTrip(tr, date){
   stops.forEach(function(st){
     if(!st) return;
     var z=normZone(st.zone); var a=zoneAnchor(z); var dur=(st.durMin==null||st.durMin==='')?null:Math.max(0,+st.durMin);
-    t.stops.push({ id:st.id||('s_'+Math.random().toString(36).slice(2)), t:st.t||'--:--', ts:st.ts||0, zone:z, building:st.building||'', memo:st.memo||'', remark:st.remark||'', photo:st.photo||null, lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng), durMin:isNaN(dur)?null:dur,
+    t.stops.push({ id:st.id||('s_'+Math.random().toString(36).slice(2)), t:st.t||'--:--', ts:st.ts||0, zone:z, building:st.building||'', memo:st.memo||'', remark:st.remark||'', photo:photoSrc(st)||null, photoDropped:!!st.photoDropped, photoRejected:!!st.photoRejected, photoTrimmed:!!st.photoTrimmed, photoOmitted:!!st.photoOmitted, lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng), durMin:isNaN(dur)?null:dur,
       courseKo:st.courseKo||'', courseEn:st.courseEn||'', issueKo:st.issueKo||'', issueEn:st.issueEn||'', remarkKo:st.remarkKo||'', remarkEn:st.remarkEn||'', srcLang:st.srcLang||'' });
   });
   return t;
@@ -1458,10 +1517,13 @@ function renderTimeline(model){
         if(rm.badge) origParts.push('Remark '+rm.raw);
         var origHtml = origParts.length ? '<small class="tr-orig" title="'+esc(origParts.join(' / '))+' · '+esc(T('trOrig'))+'">'+esc(T('trOrig'))+' · '+esc(origParts.join(' / '))+'</small>' : '';
         var tip=[cs.val, iss.val, rm.val].filter(function(x){ return !!x; }).join(' · ');
+        var pSrc=photoSrc(st);
+        var phHtml = pSrc ? '<button type="button" class="st-ph" data-photo-open="'+esc(st.id)+'" aria-label="'+esc(T('photoView'))+'" title="'+esc(T('photoView'))+'"><img data-photo-img src="'+esc(pSrc)+'" loading="lazy" alt=""></button>' : '';
         chain += '<li class="step step-stop'+(state.selectedStopId===st.id?' sel':'')+'" data-stop-id="'+esc(st.id)+'" role="button" tabindex="0" title="'+esc(tip)+'">'
           + '<span class="st-num">'+item.num+'</span>'
           + '<span class="st-time">'+esc(st.t)+'</span>'
           + '<span class="st-txt"><b>'+esc(cs.val)+(cs.badge?' <span class="tr-badge">'+esc(cs.badge)+'</span>':'')+'</b><small>'+subHtml+'</small>'+origHtml+gmLinkHtml(pt.lat,pt.lng,'gm-mini')+'</span>'
+          + phHtml
           + '<span class="st-dur'+(item.dur==null?' og':'')+'">'+esc(durTxt)+'</span></li>';
       });
       if(tr.end){
@@ -1595,7 +1657,11 @@ function renderDetail(s, model){
   var durTxt = s.dur==null ? T('ongoing') : fmtDurChip(s.dur);
   var vt=s.trip.vehicleType||'bus', vs=s.trip.vehicleSubtype||'', vn=s.trip.vehicleNote||'', mg=String(s.trip.vehicleMgmtNo||'');
   var vlabel=vehicleLabel((s.trip.vehicle && s.trip.vehicle!==mg)? s.trip.vehicle:'', mg);
-  var photo = st.photo ? '<span>'+esc(T('dcPhoto'))+'</span><img src="'+esc(st.photo)+'" alt="">' : '<span>'+esc(T('dcPhoto'))+'</span><div class="dc-nophoto">'+esc(T('noPhoto'))+'</div>';
+  var pSrc=photoSrc(st);
+  var photo = '<span>'+esc(T('dcPhoto'))+'</span>'
+    + (pSrc
+      ? '<button type="button" class="dc-ph-btn" data-photo-open="'+esc(st.id)+'" aria-label="'+esc(T('photoView'))+'"><img data-photo-img src="'+esc(pSrc)+'" loading="lazy" alt=""><span class="dc-zoom">🔍 '+esc(T('photoZoom'))+'</span></button><div class="dc-nophoto" hidden>'+esc(T('noPhoto'))+'</div>'
+      : '<div class="dc-nophoto">'+esc(T('noPhoto'))+'</div>');
   var dcs=trPickField(st,'course'), dci=trPickField(st,'issue'), dcr=trPickField(st,'remark');
   var dcHeadCourse=esc(dcs.val)+(dcs.badge?' <span class="tr-badge">'+esc(dcs.badge)+'</span>':'');
   dc.innerHTML =
@@ -1624,6 +1690,42 @@ function closeDetail(){
   $$('.fleet-pin.sel').forEach(function(p){ p.classList.remove('sel'); });
   $$('.step.sel').forEach(function(p){ p.classList.remove('sel'); });
   applyFade();
+}
+
+/* ---------- 사진 확대 모달 (라이트박스) ---------- */
+var lb={ open:false, stopId:null };
+function findStopItem(stopId){
+  var model=buildModel();
+  for(var i=0;i<model.visible.length;i++){ if(model.visible[i].stop.id===stopId) return model.visible[i]; }
+  return null;
+}
+function openPhotoLightbox(stopId){
+  var s=findStopItem(stopId); if(!s) return;
+  var src=photoSrc(s.stop); if(!src) return;
+  var st=s.stop, tr=s.trip;
+  lb.open=true; lb.stopId=stopId;
+  var img=$('#phImg'), err=$('#phErr');
+  err.classList.remove('on'); img.hidden=false;
+  img.src=src; img.alt=T('photoAlt');
+  var mg=String(tr.vehicleMgmtNo||'');
+  var vlabel=vehicleLabel((tr.vehicle && tr.vehicle!==mg)? tr.vehicle:'', mg) || tr.vehicle || '—';
+  var zn=zoneName(st.zone);
+  $('#phCapTitle').textContent='📷 #'+s.num+' · '+tr.worker+' · '+st.t+' · '+zn+(st.building && st.building!==zn? ' · '+st.building : '');
+  $('#phCapSub').textContent=vlabel+' · '+vtypeText(tr.vehicleType||'bus', tr.vehicleSubtype||'', tr.vehicleNote||'')+' · '+dateLabel(state.date);
+  var link=$('#phOpenLink');
+  if(/^data:/i.test(src)){ link.hidden=true; link.removeAttribute('href'); }
+  else { link.hidden=false; link.href=src; }
+  $('#phOverlay').hidden=false;
+  document.body.classList.add('ph-lock');
+  try{ $('#phClose').focus(); }catch(e){}
+}
+function closePhotoLightbox(){
+  if(!lb.open) return;
+  lb.open=false; lb.stopId=null;
+  $('#phOverlay').hidden=true;
+  var img=$('#phImg'); img.hidden=false; img.removeAttribute('src');
+  $('#phErr').classList.remove('on');
+  document.body.classList.remove('ph-lock');
 }
 function selectStop(id, opts){
   var model=buildModel();
@@ -2016,6 +2118,21 @@ function bind(){
   $('#dlPrint').addEventListener('click', function(){ renderDailyLogPages(); setTimeout(function(){ try{ window.print(); }catch(e){} }, 40); });
   $('#dlOverlay').addEventListener('click', function(e){ if(e.target===this) closeDailyLog(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && dl.open) closeDailyLog(); });
+
+  /* 사진 확대 모달 */
+  $('#phOverlay').addEventListener('click', function(e){ if(e.target===this) closePhotoLightbox(); });
+  $('#phClose').addEventListener('click', closePhotoLightbox);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && lb.open) closePhotoLightbox(); });
+  document.addEventListener('error', function(e){
+    var t=e.target; if(!t || t.tagName!=='IMG') return;
+    if(t.id==='phImg'){ t.hidden=true; var pe=$('#phErr'); if(pe) pe.classList.add('on'); return; }
+    if(!t.getAttribute || t.getAttribute('data-photo-img')===null) return;
+    var btn=t.closest ? t.closest('[data-photo-open]') : null;
+    if(!btn){ t.style.display='none'; return; }
+    if(btn.classList.contains('st-ph')){ btn.classList.add('broken'); }
+    else if(btn.classList.contains('dc-ph-btn')){ btn.hidden=true; var fb=btn.parentNode ? btn.parentNode.querySelector('.dc-nophoto') : null; if(fb) fb.hidden=false; }
+    else { btn.style.display='none'; }
+  }, true);
   $('#dlDate').addEventListener('change', function(e){ dl.date=e.target.value || state.date; dl.vehicle=''; dlFillControls(); renderDailyLogPages(); });
   $('#dlType').addEventListener('change', function(e){ dl.type=e.target.value; dl.vehicle=''; dlFillControls(); renderDailyLogPages(); });
   $('#dlVehicle').addEventListener('change', function(e){ dl.vehicle=e.target.value; renderDailyLogPages(); });
@@ -2028,8 +2145,14 @@ function bind(){
 
   $$('#langSwitch button').forEach(function(b){ b.addEventListener('click', function(){ state.lang=b.getAttribute('data-lang'); try{ localStorage.setItem(LANG_KEY, state.lang); }catch(e){} resetPlayback(); render(); }); });
 
-  $('#detailCard').addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.dc-close')) closeDetail(); });
+  $('#detailCard').addEventListener('click', function(e){
+    var pb2=e.target.closest ? e.target.closest('[data-photo-open]') : null;
+    if(pb2){ e.preventDefault(); openPhotoLightbox(pb2.getAttribute('data-photo-open')); return; }
+    if(e.target.closest && e.target.closest('.dc-close')) closeDetail();
+  });
   $('#timeline').addEventListener('click', function(e){
+    var phb=e.target.closest ? e.target.closest('[data-photo-open]') : null;
+    if(phb){ e.preventDefault(); e.stopPropagation(); openPhotoLightbox(phb.getAttribute('data-photo-open')); return; }
     var db=e.target.closest ? e.target.closest('[data-del-trip]') : null;
     if(db){ e.preventDefault(); confirmAndDeleteTrip(db); return; }
     if(e.target.closest && e.target.closest('a')) return;
@@ -2037,6 +2160,8 @@ function bind(){
     if(li) selectStop(li.getAttribute('data-stop-id'), {focus:true});
   });
   $('#timeline').addEventListener('keydown', function(e){
+    var phb=e.target.closest ? e.target.closest('[data-photo-open]') : null;
+    if(phb && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); openPhotoLightbox(phb.getAttribute('data-photo-open')); return; }
     if(e.target.closest && e.target.closest('[data-del-trip]')) return;
     if(e.key==='Enter' || e.key===' '){ var li=e.target.closest ? e.target.closest('[data-stop-id]') : null; if(li){ e.preventDefault(); selectStop(li.getAttribute('data-stop-id'), {focus:true}); } }
   });

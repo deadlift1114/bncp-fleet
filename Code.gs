@@ -20,11 +20,19 @@
  *   - 기존 행(번역 컬럼이 빈 행)도 listTrips 가 그대로 반환. 관리자가 Apps Script 에서
  *     translateExistingTrips() 를 한 번 실행하면 기존 행도 번역 채움.
  *
+ * 사진 저장 (2026-12-30 추가 · Google Drive 자동 저장)
+ *   - 작업자 폰(tcn-vehicle-checkin.html)이 보낸 사진 data URL 을 Drive 폴더 'BNCP_Fleet_Photos' 에 저장하고,
+ *     stopsJson 에는 가벼운 이미지 URL('https://drive.google.com/thumbnail?id=<FILE_ID>&sz=w1200') 만 기록한다.
+ *     (스톱 객체: photo = 썸네일 URL, photoFileId = Drive 파일 ID)
+ *   - 이미 http(s) URL 인 photo 는 그대로 유지(재업로드 없음).
+ *   - Drive 저장 실패·권한 미승인 시에도 저장 자체는 실패하지 않고 photo=null·photoDropped=true 로 안전 폴백.
+ *   - 관리자 1회 점검용: Apps Script 에서 testDrivePhotoAccess() 실행 → Drive 권한 승인 + 저장/공개 확인.
+ *
  * 안전 처리
  *   - 같은 tripId 는 항상 같은 행(upsert) → 중복 운행 행이 생기지 않음
  *   - 같은 대기함 항목 id / 같은 stop.id 는 재전송돼도 한 번만 반영(멱등)
  *   - 모든 셀은 텍스트 서식('@')으로 먼저 지정한 뒤 기록 → 수식 주입 차단
- *   - 사진(data URL)은 image/jpeg·jpg·png·webp + 크기 제한만 허용, stopsJson 셀 한도(45,000자)를 넘으면 사진을 빼고 저장
+ *   - 사진은 image/jpeg·jpg·png·webp data URL(크기 제한) 또는 짧은 http(s) 이미지 URL 만 허용, stopsJson 셀 한도(45,000자)를 넘으면 사진을 빼고 저장
  *   - distanceKm: stop·end 의 위경도(lat/lng)를 순서대로 이은 하버사인 직선거리 합(km, 소수 3자리).
  *     payload.distanceKm(0~10000)가 오면 그 값을 우선 사용.
  */
@@ -50,6 +58,10 @@ var VEHICLE_STATUSES = ['running', 'ended'];
 var VEHICLE_STOPSJSON_MAX = 45000;           // stopsJson 셀 최대 길이 (Google Sheets 셀 50,000자 제한 여유분)
 var VEHICLE_PHOTO_MAX_CHARS = 200000;        // 사진 data URL 최대 길이(약 150KB 원본)
 var VEHICLE_PHOTO_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/;
+var VEHICLE_PHOTO_URL_MAX = 600;             // stopsJson 에 저장하는 이미지 URL 최대 길이
+var VEHICLE_PHOTO_URL_RE = /^https?:\/\/[^\s"'<>\\]+$/i;
+var VEHICLE_PHOTO_FOLDER = 'BNCP_Fleet_Photos';   // Drive 사진 저장 폴더 이름
+var VEHICLE_PHOTO_FOLDER_KEY = 'FLEET_PHOTO_FOLDER_ID';
 var VEHICLE_STOPS_MAX = 300;
 var VEHICLE_TS_MAX = 4102444800000;          // 2100-01-01 (ms) — 비정상 타임스탬프 차단
 var VEHICLE_QUEUE_TTL = 21600;               // 6시간 — 같은 대기함 항목 재전송 차단
@@ -59,6 +71,31 @@ var VEHICLE_TZ = 'Asia/Baghdad';
 function setup() {
   ensureVehicleTripsSheet_();
   return 'setup ok';
+}
+
+/**
+ * 관리자 1회 점검용 (Apps Script 에서 수동 실행)
+ *  - Drive 권한 승인 창이 뜨면 허용 → BNCP_Fleet_Photos 폴더 생성/확인 → 1x1 PNG 테스트 파일 업로드 → 공개 링크 확인 → 테스트 파일 휴지통.
+ *  - 반환 문자열에 folder / fileId / url / 공개 확인 결과가 찍힌다.
+ */
+function testDrivePhotoAccess() {
+  var out = [];
+  try {
+    var folder = fleetPhotoFolder_();
+    out.push('folder=' + folder.getName() + ' (' + folder.getId() + ')');
+    var shareOk = 'unknown';
+    try { out.push('folderSharing=' + folder.getSharingAccess()); shareOk = String(folder.getSharingAccess()); } catch (eS) { out.push('folderSharing=?' + (eS && eS.message ? eS.message : eS)); }
+    var png1x1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    var up = uploadFleetPhotoToDrive_('data:image/png;base64,' + png1x1, 'selftest', 1, 'selftest', todayBaghdad_(), 'selftest');
+    if (!up || !up.url) { out.push('upload=FAILED'); return out.join(' / '); }
+    out.push('upload=OK fileId=' + up.fileId);
+    out.push('url=' + up.url);
+    try { out.push('fileSharing=' + DriveApp.getFileById(up.fileId).getSharingAccess()); } catch (eF) { out.push('fileSharing=?'); }
+    try { DriveApp.getFileById(up.fileId).setTrashed(true); out.push('testFile=trashed'); } catch (eT) { out.push('testFile=trash-failed'); }
+    return out.join(' / ');
+  } catch (err) {
+    return 'FAILED: ' + String(err && err.message ? err.message : err) + (out.length ? ' / ' + out.join(' / ') : '');
+  }
 }
 
 /** 관리자 수동 실행(선택): 번역 컬럼이 비어 있는 기존 행도 한 번에 채운다. */
@@ -282,11 +319,29 @@ function applyTripStart_(rec, trip, item) {
 function applyStop_(rec, stop) {
   var s = sanitizeVehicleStop_(stop);
   if (!s.id) s.id = 's_' + (s.ts === null ? Date.now() : s.ts);
-  try { translateStopFields_(s); } catch (trErr) {}
   var idx = -1;
   for (var i = 0; i < rec.stops.length; i++) {
     if (rec.stops[i] && String(rec.stops[i].id) === s.id) { idx = i; break; }
   }
+  /* 사진 data URL 은 Drive 폴더(BNCP_Fleet_Photos)에 저장하고 가벼운 썸네일 URL 로 교체한다.
+     실패해도 스톱 저장은 계속 — photo=null · photoDropped=true 안전 폴백. */
+  if (typeof s.photo === 'string' && s.photo.indexOf('data:image/') === 0) {
+    var prev = idx >= 0 ? rec.stops[idx] : null;
+    if (prev && typeof prev.photo === 'string' && isHttpUrl_(prev.photo)) {
+      /* 같은 stop.id 재전송 — 이미 저장된 Drive 사진이 있으면 다시 올리지 않고 유지 */
+      s.photo = prev.photo;
+      if (prev.photoFileId) s.photoFileId = clip_(prev.photoFileId, 120);
+      delete s.photoDropped;
+    } else {
+      var uploaded = null;
+      try { uploaded = uploadFleetPhotoToDrive_(s.photo, rec.tripId, idx >= 0 ? (idx + 1) : (rec.stops.length + 1), rec.worker, rec.date, s.id); }
+      catch (eUp) { uploaded = null; }
+      if (uploaded && uploaded.url) { s.photo = uploaded.url; s.photoFileId = uploaded.fileId; delete s.photoDropped; }
+      else { s.photo = null; s.photoDropped = true; }
+    }
+  }
+  /* 이미 http(s) URL 인 photo 는 그대로 유지(재업로드 없음) */
+  try { translateStopFields_(s); } catch (trErr) {}
   if (idx >= 0) rec.stops[idx] = s; else rec.stops.push(s);
   if (rec.stops.length > VEHICLE_STOPS_MAX) rec.stops = rec.stops.slice(rec.stops.length - VEHICLE_STOPS_MAX);
   if (VEHICLE_STATUSES.indexOf(rec.status) < 0) rec.status = 'running';
@@ -316,7 +371,7 @@ function sanitizeVehicleStop_(raw) {
   var durMin = vehicleNum_(raw.durMin, 0, 100000, 0);
   var type = String(raw.type || '');
   var status = String(raw.status || '');
-  var rawPhoto = raw.photo;
+  var rawPhoto = (raw.photo !== null && raw.photo !== undefined && raw.photo !== '') ? raw.photo : raw.photoUrl;
   var photo = sanitizeVehiclePhoto_(rawPhoto);
   var out = {
     id: clip_(raw.id, 60),
@@ -333,19 +388,89 @@ function sanitizeVehicleStop_(raw) {
     durMin: durMin === null ? null : Math.round(durMin),
     photo: photo
   };
+  if (photo && isHttpUrl_(photo) && typeof raw.photoFileId === 'string' && raw.photoFileId.trim()) out.photoFileId = clip_(raw.photoFileId, 120);
   if (!photo && typeof rawPhoto === 'string' && rawPhoto.replace(/\s/g, '')) out.photoRejected = true;
   return out;
 }
 
-/** 사진 data URL 안전 처리: 허용 MIME(image/jpeg·jpg·png·webp) + base64 + 크기 제한만 통과 */
+function isHttpUrl_(s) {
+  return typeof s === 'string' && s.length <= VEHICLE_PHOTO_URL_MAX && VEHICLE_PHOTO_URL_RE.test(s);
+}
+
+/** 사진 안전 처리: ① 허용 MIME(image/jpeg·jpg·png·webp) + base64 + 크기 제한 data URL, ② 짧은 http(s) 이미지 URL */
 function sanitizeVehiclePhoto_(raw) {
   if (typeof raw !== 'string') return null;
   var s = raw.trim();
   if (!s) return null;
-  if (s.length > VEHICLE_PHOTO_MAX_CHARS) return null;
-  if (s.indexOf('data:image/') !== 0) return null;
-  if (!VEHICLE_PHOTO_RE.test(s)) return null;
-  return s;
+  if (s.indexOf('data:image/') === 0) {
+    if (s.length > VEHICLE_PHOTO_MAX_CHARS) return null;
+    if (!VEHICLE_PHOTO_RE.test(s)) return null;
+    return s;
+  }
+  if (s.indexOf('http') === 0 && isHttpUrl_(s)) return s;
+  return null;
+}
+
+/* ---------- Drive 사진 저장 ---------- */
+/** Drive 폴더 'BNCP_Fleet_Photos' — 없으면 만들고 링크 공개(보기)로 둔다. ID 는 ScriptProperties + 캐시에 저장 */
+function fleetPhotoFolder_() {
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (eC) { cache = null; }
+  var cachedId = '';
+  try { cachedId = cache ? (cache.get('vf_photo_folder') || '') : ''; } catch (e1) { cachedId = ''; }
+  if (cachedId) { try { return DriveApp.getFolderById(cachedId); } catch (e2) {} }
+  var props = PropertiesService.getScriptProperties();
+  var pid = '';
+  try { pid = props.getProperty(VEHICLE_PHOTO_FOLDER_KEY) || ''; } catch (e3) { pid = ''; }
+  if (pid) {
+    try {
+      var pf = DriveApp.getFolderById(pid);
+      if (cache) { try { cache.put('vf_photo_folder', pid, VEHICLE_QUEUE_TTL); } catch (e4) {} }
+      return pf;
+    } catch (e5) {}
+  }
+  var it = DriveApp.getFoldersByName(VEHICLE_PHOTO_FOLDER);
+  var folder = (it && it.hasNext()) ? it.next() : DriveApp.createFolder(VEHICLE_PHOTO_FOLDER);
+  var fid = folder.getId();
+  try { props.setProperty(VEHICLE_PHOTO_FOLDER_KEY, fid); } catch (e6) {}
+  if (cache) { try { cache.put('vf_photo_folder', fid, VEHICLE_QUEUE_TTL); } catch (e7) {} }
+  try { folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e8) {}
+  return folder;
+}
+
+/**
+ * 사진 data URL → Drive 파일 저장 → { fileId, url(썸네일 w1200), viewUrl, bytes, fileName }
+ *  tripId·stopIdx·driverName·dateStr·stopId 로 파일 이름을 만들어 나중에 찾기 쉽게 한다.
+ *  실패 시 예외를 그대로 던진다 — 호출부(applyStop_)가 잡아서 photoDropped 폴백.
+ */
+function uploadFleetPhotoToDrive_(dataUrl, tripId, stopIdx, driverName, dateStr, stopId) {
+  if (typeof dataUrl !== 'string') return null;
+  var m = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([\s\S]+)$/i.exec(dataUrl.trim());
+  if (!m) return null;
+  var mime = m[1].toLowerCase();
+  if (mime === 'image/jpg') mime = 'image/jpeg';
+  var b64 = m[2].replace(/\s+/g, '');
+  if (!b64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+  var bytes = Utilities.base64Decode(b64);
+  if (!bytes || !bytes.length) return null;
+  var ext = mime === 'image/png' ? '.png' : (mime === 'image/webp' ? '.webp' : '.jpg');
+  function safeName(x, n) {
+    return String(x === null || x === undefined ? '' : x).replace(/[\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, '_').replace(/^_+|_+$/g, '').slice(0, n || 24);
+  }
+  var stamp = Utilities.formatDate(new Date(), VEHICLE_TZ, 'yyyyMMdd_HHmmss');
+  var parts = ['fleet', safeName(dateStr, 10), safeName(tripId, 24), safeName(stopId || ('s' + stopIdx), 20), safeName(driverName, 20), stamp].filter(function (x) { return !!x; });
+  var fileName = clip_(parts.join('_'), 140) + ext;
+  var folder = fleetPhotoFolder_();
+  var file = folder.createFile(Utilities.newBlob(bytes, mime, fileName));
+  var fileId = file.getId();
+  try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (eSh) {}
+  return {
+    fileId: fileId,
+    url: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200',
+    viewUrl: 'https://drive.google.com/file/d/' + fileId + '/view',
+    bytes: bytes.length,
+    fileName: fileName
+  };
 }
 
 /** stops → JSON. 셀 한도(45,000자)를 넘으면 사진을 먼저 빼고, 그래도 넘으면 최근 정차만 남김 */
