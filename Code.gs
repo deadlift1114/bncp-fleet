@@ -9,6 +9,10 @@
  *        item = { id, kind, tripId, ts, t, date, payload:{ trip | stop | end } }
  *   POST { action:'deleteTrip', tripId }     → VehicleTrips 시트에서 tripId 일치 행 1개 삭제
  *        성공 { ok:true, deleted:true, tripId } · 없음 { ok:false, error:'not_found', message:'Trip not found' }
+ *   POST { action:'deleteStop', tripId, stopId } → 그 운행의 stopsJson 에서 stopId 경유지 1개만 제거
+ *        distanceKm 를 남은 경유지 좌표로 서버 재계산 · stopCount 갱신 · 요약 번역 컬럼 재계산
+ *        마지막 경유지까지 지우면 stops = [] (빈 배열) 안전 유지
+ *        성공 { ok:true, deleted:true, saved:true, tripId, stopId, stopCount, distanceKm } · 없음 { ok:false, error:'not_found' | 'stop_not_found' }
  *
  * 관리자 코스 장소 수정 (2026-12-31 추가 · 행 유지 · 지정 필드만 수정 · 나머지 필드/사진/좌표/시각 보존)
  *   POST { action:'updateStopPlace', tripId, stopId, place, placeKo?, memo?, memoChanged?, lat?, lng? }
@@ -160,10 +164,10 @@ function doPost(e) {
     if (!body || typeof body !== 'object') throw new Error('요청 형식이 올바르지 않습니다.');
     var action = body.action || body.a;
     var d = (body.data && typeof body.data === 'object') ? body.data : {};
-    if (action === 'deleteTrip') {
+    if (action === 'deleteTrip' || action === 'deleteStop') {
       var delLock = LockService.getScriptLock();
       delLock.waitLock(20000);
-      try { return deleteTrip_(body, d); }
+      try { return action === 'deleteTrip' ? deleteTrip_(body, d) : deleteStop_(body, d); }
       finally { try { delLock.releaseLock(); } catch (x) {} }
     }
     if (action === 'updateStopPlace' || action === 'updateStartPlace') {
@@ -218,6 +222,31 @@ function deleteTrip_(body, d) {
   if (!row) return { ok: false, error: 'not_found', message: 'Trip not found', tripId: tripId, serverTime: new Date().toISOString() };
   sh.deleteRow(row);
   return { deleted: true, tripId: tripId, serverTime: new Date().toISOString() };
+}
+
+/* ---------- 핸들러: 경유지(스톱) 1개 삭제 (관리자 · 같은 운행의 나머지 경유지·사진·메모 보존) ---------- */
+function deleteStop_(body, d) {
+  var tripId = clip_(pick_(body, d, 'tripId'), 80);
+  var stopId = clip_(pick_(body, d, 'stopId'), 60);
+  if (!tripId) throw new Error('tripId가 필요합니다.');
+  if (!/^[A-Za-z0-9._:-]+$/.test(tripId)) throw new Error('tripId 형식이 올바르지 않습니다.');
+  if (!stopId) throw new Error('stopId가 필요합니다.');
+  var sh = ensureVehicleTripsSheet_();
+  var row = findRow_(sh, tripId, 1);
+  if (!row) return { ok: false, error: 'not_found', message: 'Trip not found', tripId: tripId, serverTime: new Date().toISOString() };
+  var rec = vehicleRowToTrip_(sh.getRange(row, 1, 1, VEHICLE_COLS.length).getValues()[0]);
+  var idx = -1;
+  for (var i = 0; i < rec.stops.length; i++) {
+    if (rec.stops[i] && String(rec.stops[i].id) === stopId) { idx = i; break; }
+  }
+  if (idx < 0) return { ok: false, error: 'stop_not_found', message: 'Stop not found', tripId: tripId, stopId: stopId, serverTime: new Date().toISOString() };
+  rec.stops.splice(idx, 1);
+  rec.distanceKm = computeDistanceKm_(rec.stops, rec.endPoint);
+  rec.updatedAt = new Date().toISOString();
+  try { summarizeTripTranslations_(rec); } catch (trErr) {}
+  writeRow_(sh, row, tripToRow_(rec));
+  return { deleted: true, saved: true, tripId: tripId, stopId: stopId, stopCount: rec.stops.length, distanceKm: rec.distanceKm,
+           updatedAt: rec.updatedAt, serverTime: rec.updatedAt };
 }
 
 /* ---------- 핸들러: 코스(스톱) 장소 수정 (관리자 · 지정 스톱의 장소/메모만 수정, 나머지 필드 보존) ---------- */

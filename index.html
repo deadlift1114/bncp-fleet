@@ -321,6 +321,10 @@ body.ph-lock{overflow:hidden}
 .st-edit:hover{border-color:#f2b27f;background:#fff3e3;color:#b0560f}
 .st-edit:focus-visible{outline:2px solid #f6a56a;outline-offset:1px}
 .st-edit[disabled]{opacity:.5;cursor:wait}
+.st-del{margin-left:2px;flex:none;align-self:flex-start;margin-top:1px;display:inline-flex;align-items:center;gap:2px;border:1px solid #f0c9b4;background:#fff6f0;color:#a33a1c;border-radius:8px;padding:2px 5px;font-size:10px;font-weight:900;line-height:1.35;white-space:nowrap;cursor:pointer;font-family:inherit}
+.st-del:hover{border-color:#e59b7a;background:#ffe9df}
+.st-del:focus-visible{outline:2px solid #f6a56a;outline-offset:1px}
+.st-del[disabled]{opacity:.5;cursor:wait}
 .ep-overlay{position:fixed;inset:0;z-index:400;background:rgba(12,24,44,.62);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 .ep-overlay[hidden]{display:none}
 .ep-shell{width:min(100%,520px);max-height:calc(100vh - 28px);overflow:auto;background:#fffdf7;border:1px solid #e2d6bd;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.42);display:flex;flex-direction:column}
@@ -386,6 +390,8 @@ body.ph-lock{overflow:hidden}
 .st-coord{display:block;font-size:9.5px;font-weight:900;color:#1d4f97;background:#e8f0fc;border:1px solid #c3d7f5;border-radius:999px;padding:0 5px;margin-top:2px;width:fit-content;white-space:nowrap}
 .ep-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px 13px;position:sticky;bottom:0;background:#fffdf7;border-top:1px dashed #d9ccb2;border-radius:0 0 18px 18px}
 .ep-foot .btn{flex:0 0 auto;min-width:76px;justify-content:center}
+.ep-foot #epDelete{margin-right:auto}
+.ep-foot #epDelete[hidden]{display:none}
 @media (max-width:600px){
   .ep-overlay{padding:8px;align-items:flex-start}
   .ep-shell{max-height:calc(100vh - 16px);border-radius:14px}
@@ -397,6 +403,8 @@ body.ph-lock{overflow:hidden}
 @media (max-width:460px){
   .st-edit{padding:3px 4px}
   .st-edit .se-t{display:none}
+  .st-del{padding:3px 4px}
+  .st-del .sd-t{display:none}
   .step{gap:4px}
   .st-ph{width:30px;height:30px}
   .st-dur{padding:1px 5px;font-size:10px}
@@ -725,7 +733,7 @@ body.ph-lock{overflow:hidden}
         <label class="ep-fld" id="epMemoFld"><span><span data-i18n="epMemo">작업 메모</span> <i class="opt" data-i18n="epOpt">선택</i></span><textarea id="epMemo" maxlength="500" rows="2" data-i18n-ph="epMemoPh" placeholder="작업 내용 메모 (선택)"></textarea></label>
         <div class="ep-err" id="epErr" role="alert"></div>
       </div>
-      <div class="ep-foot"><button type="button" class="btn" id="epCancel">취소</button><button type="submit" class="btn primary" id="epSave">저장</button></div>
+      <div class="ep-foot"><button type="button" class="btn danger-soft" id="epDelete" hidden><span aria-hidden="true">🗑️</span> 이 경유지 삭제</button><button type="button" class="btn" id="epCancel">취소</button><button type="submit" class="btn primary" id="epSave">저장</button></div>
     </form>
   </div>
 </div>
@@ -1093,7 +1101,10 @@ ko:{
   delLegacy:'새 Code.gs를 Apps Script에 다시 배포해야 시트 기록을 삭제할 수 있습니다',
   delNotFound:'시트에서 해당 운행 기록을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요',
   delFail:'삭제하지 못했습니다 — {msg}', delOffline:'오프라인 상태에서는 시트 기록을 삭제할 수 없습니다',
-  delBusy:'삭제 중…', noTripsDate:'이 날짜에 등록된 운행 기록이 없습니다', noTripsDateSub:'현장 입력 화면(TCN)에서 운행을 시작하면 여기에 표시됩니다',
+  delBusy:'삭제 중…', delStop:'삭제', delStopAria:'이 경유지 삭제', epDelStop:'이 경유지 삭제',
+  delStopConfirm:'{worker} · {vehicle}\n{date} · #{num} · {time} · {place}\n\n이 경유지를 삭제할까요?\n시트에 저장된 경유지면 시트에서도 삭제되며 되돌릴 수 없습니다.',
+  delStopOk:'경유지를 삭제했습니다', delStopLocalOk:'이 브라우저의 임시 경유지를 삭제했습니다',
+  delStopLegacy:'새 Code.gs를 Apps Script에 다시 배포해야 경유지를 삭제할 수 있습니다', noTripsDate:'이 날짜에 등록된 운행 기록이 없습니다', noTripsDateSub:'현장 입력 화면(TCN)에서 운행을 시작하면 여기에 표시됩니다',
   play:'동선 재생', pause:'일시정지', resume:'계속 재생', replay:'다시 재생',
   mapTitle:'캠프 위성 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동',
   layerHybrid:'위성', layerRoad:'일반', layerCamp:'캠프 사진', layerFallbackNote:'캠프 위성 사진 표시 중 (타일 연결 대기)',
@@ -1142,6 +1153,7 @@ ko:{
   epNewPos:'새 위치', epRestoredToOrig:'원본 GPS 위치로 되돌림', epOrigGps:'원본 GPS',
   epCoordBad:'좌표 형식이 올바르지 않습니다 (위도 -90~90, 경도 -180~180)',
   epSavedCoord:'✅ 저장됨 — 새 핀 위치 반영 · 원본 GPS 보존',
+  epCoordLegacy:'⚠ 좌표 저장은 Apps Script 새 버전(Code.gs) 재배포 후 적용됩니다 — 장소·메모만 저장됨',
   epPickDone:'📍 새 위치를 골랐습니다 — 저장을 눌러 반영하세요', epPickNoMap:'지도를 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요',
   cpTitle:'위성 지도에서 원하는 위치를 클릭하세요', cpOk:'이 위치로 지정',
   coordEdited:'📍 좌표 수정', coordChip:'📌 위치 수정'
@@ -1166,7 +1178,10 @@ en:{
   delLegacy:'Deploy the new Code.gs in Apps Script again to delete sheet records',
   delNotFound:'Trip not found in the sheet. Refresh and try again',
   delFail:'Could not delete — {msg}', delOffline:'Cannot delete sheet records while offline',
-  delBusy:'Deleting…', noTripsDate:'No trips recorded on this date', noTripsDateSub:'Start a trip on the field check-in (TCN) page to see it here',
+  delBusy:'Deleting…', delStop:'Delete', delStopAria:'Delete this stop', epDelStop:'Delete this stop',
+  delStopConfirm:'{worker} · {vehicle}\n{date} · #{num} · {time} · {place}\n\nDelete this stop?\nIf it is stored in the sheet it will also be removed from the sheet and cannot be undone.',
+  delStopOk:'Stop deleted', delStopLocalOk:'Local stop deleted from this browser',
+  delStopLegacy:'Deploy the new Code.gs in Apps Script again to delete stops', noTripsDate:'No trips recorded on this date', noTripsDateSub:'Start a trip on the field check-in (TCN) page to see it here',
   play:'Play route', pause:'Pause', resume:'Resume', replay:'Replay',
   mapTitle:'Camp Satellite Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles move',
   layerHybrid:'Satellite', layerRoad:'Map', layerCamp:'Camp photo', layerFallbackNote:'Showing camp satellite photo (waiting for tiles)',
@@ -1215,6 +1230,7 @@ en:{
   epNewPos:'New position', epRestoredToOrig:'Back to original GPS', epOrigGps:'Original GPS',
   epCoordBad:'Invalid coordinate (lat -90~90, lng -180~180)',
   epSavedCoord:'✅ Saved — pin moved · original GPS kept',
+  epCoordLegacy:'⚠ Coordinate change applies after redeploying the new Code.gs in Apps Script — place/memo saved only',
   epPickDone:'📍 New spot chosen — press Save to apply', epPickNoMap:'The map is not ready — try again in a moment',
   cpTitle:'Click the spot on the satellite map', cpOk:'Use this spot',
   coordEdited:'📍 moved', coordChip:'📌 moved'
@@ -1254,17 +1270,57 @@ function haversineKm(a,b){
   return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
 }
 function stopPoint(st){ var a=zoneAnchor(st.zone); return { lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng) }; }
-function tripStartPoint(tr){ var a=zoneAnchor(tr.start.zone); return {lat:(tr.start.lat!=null?+tr.start.lat:a.lat),lng:(tr.start.lng!=null?+tr.start.lng:a.lng)}; }
-function tripEndPoint(tr){ var a=zoneAnchor(tr.end.zone); return {lat:(tr.end.lat!=null?+tr.end.lat:a.lat),lng:(tr.end.lng!=null?+tr.end.lng:a.lng)}; }
+function hasRealPoint(p){ return !!(p && p.lat!=null && p.lng!=null && isFinite(+p.lat) && isFinite(+p.lng)); }
+/* 실제 출발 GPS가 없으면(시트 운행) 구역 대표 좌표 대신 실제 첫 경유지 좌표를 쓴다 — ① 밑 가짜 꼬리선 방지 */
+function tripStartPoint(tr){
+  if(!tr) return {lat:CAMP_CENTER.lat,lng:CAMP_CENTER.lng};
+  var s=tr.start||{};
+  if(hasRealPoint(s)) return {lat:+s.lat,lng:+s.lng};
+  var stops=tr.stops||[];
+  if(stops.length) return stopPoint(stops[0]);
+  return zoneAnchor(s.zone);
+}
+function tripEndPoint(tr){
+  if(!tr) return {lat:CAMP_CENTER.lat,lng:CAMP_CENTER.lng};
+  var e=tr.end||{};
+  if(hasRealPoint(e)) return {lat:+e.lat,lng:+e.lng};
+  var stops=tr.stops||[];
+  if(stops.length) return stopPoint(stops[stops.length-1]);
+  return zoneAnchor(e.zone);
+}
 function tripGeo(trip){
-  var pts=[], nodeIdx=[]; var p0=tripStartPoint(trip);
-  pts.push(p0); nodeIdx.push(0);
-  (trip.stops||[]).forEach(function(st){
+  var pts=[], stopIdx=[];
+  var stops=trip.stops||[];
+  var s=trip.start||{};
+  var hasStart=hasRealPoint(s);
+  var startNode=0;
+  /* 실제 출발 GPS가 있을 때만 출발점을 경로에 포함한다 */
+  if(hasStart){ pts.push({lat:+s.lat,lng:+s.lng}); startNode=0; }
+  stops.forEach(function(st){
     var p=stopPoint(st);
-    if(pts.length===1 || Math.abs(pts[pts.length-1].lat-p.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-p.lng)>1e-8) pts.push(p);
-    nodeIdx.push(pts.length-1);
+    if(!pts.length) pts.push(p);
+    else if(Math.abs(pts[pts.length-1].lat-p.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-p.lng)>1e-8) pts.push(p);
+    stopIdx.push(pts.length-1);
   });
-  if(trip.end){ var pe=tripEndPoint(trip); if(Math.abs(pts[pts.length-1].lat-pe.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-pe.lng)>1e-8) pts.push(pe); nodeIdx.push(pts.length-1); }
+  /* 경유지가 하나도 없는 운행만 구역 대표 좌표 폴백 유지 */
+  if(!pts.length){ pts.push(zoneAnchor(s.zone)); startNode=0; }
+  else if(!hasStart){ startNode=stopIdx.length? stopIdx[0] : 0; }
+  var nodeIdx=[startNode].concat(stopIdx);   /* 논리 노드: [출발, 경유1, 경유2, ...] — 실제 GPS 없는 출발은 첫 경유지 노드에 붙인다 */
+  var e=trip.end||{};
+  var hasEnd=hasRealPoint(e);
+  if(hasEnd){
+    var pe={lat:+e.lat,lng:+e.lng};
+    if(Math.abs(pts[pts.length-1].lat-pe.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-pe.lng)>1e-8) pts.push(pe);
+    nodeIdx.push(pts.length-1);
+  } else if(trip.end && !stops.length){
+    /* 경유지 0개 종료 운행만 종료 구역 대표 좌표 폴백 유지 */
+    var pe2=zoneAnchor(e.zone);
+    if(Math.abs(pts[pts.length-1].lat-pe2.lat)>1e-8 || Math.abs(pts[pts.length-1].lng-pe2.lng)>1e-8) pts.push(pe2);
+    nodeIdx.push(pts.length-1);
+  } else if(trip.end){
+    /* 실제 종료 GPS가 없으면 마지막 경유지에서 끝낸다 — 종료 구역 대표 좌표로 뻗는 가짜 꼬리선 없음 */
+    nodeIdx.push(pts.length-1);
+  }
   var cum=[0]; for(var k=1;k<pts.length;k++) cum.push(cum[k-1]+haversineKm(pts[k-1],pts[k]));
   var total=cum[cum.length-1];
   return { pts:pts, cum:cum, total:total, nodeCum:nodeIdx.map(function(i){return cum[i];}), km:total };
@@ -1467,15 +1523,8 @@ function buildModel(){
       visible.push(s);
     });
   });
-  /* 같은 구역 핀 충돌 시 좌우로 펼침 (실제 위경도 오프셋) */
-  var groups={};
-  visible.forEach(function(s){ var k=s.stop.zone; (groups[k]=groups[k]||[]).push(s); });
-  Object.keys(groups).forEach(function(k){
-    var arr=groups[k]; var n=arr.length;
-    arr.forEach(function(s,i){
-      if(n>1){ s.lat=s.baseLat; s.lng=s.baseLng+(i-(n-1)/2)*0.00026; }
-    });
-  });
+  /* 핀은 항상 실제 경유지 좌표 그대로(1:1) — 폴리라인 꼭짓점과 어긋나지 않게 구역 겹침용 좌표 오프셋을 두지 않는다 */
+  visible.forEach(function(s){ s.lat=s.baseLat; s.lng=s.baseLng; });
   var runningWorkers=shown.filter(function(w){ return w.running; });
   var totalKm=shown.reduce(function(a,w){ return a+w.km; },0);
   var doneCount=visible.length;
@@ -1683,6 +1732,9 @@ function placeEditBtn(kind, id){
   var attr = kind==='start' ? ' data-edit-start="'+esc(id)+'"' : ' data-edit-stop="'+esc(id)+'"';
   return '<button type="button" class="st-edit"'+attr+' aria-label="'+esc(T('editPlaceAria'))+'" title="'+esc(T('editPlaceAria'))+'"><span aria-hidden="true">✏️</span><span class="se-t"> '+esc(T('editPlace'))+'</span></button>';
 }
+function stopDeleteBtn(id){
+  return '<button type="button" class="st-del" data-del-stop="'+esc(id)+'" aria-label="'+esc(T('delStopAria'))+'" title="'+esc(T('delStopAria'))+'"><span aria-hidden="true">🗑️</span><span class="sd-t"> '+esc(T('delStop'))+'</span></button>';
+}
 function renderTimeline(model){
   var el=$('#timeline'); var html=''; var shown=0;
   var hasStopFilter=!!state.zone;
@@ -1723,6 +1775,7 @@ function renderTimeline(model){
           + phHtml
           + '<span class="st-dur'+(item.dur==null?' og':'')+'">'+esc(durTxt)+'</span>'
           + placeEditBtn('stop', st.id)
+          + stopDeleteBtn(st.id)
           + '</li>';
       });
       if(tr.end){
@@ -1846,6 +1899,114 @@ function confirmAndDeleteTrip(btn){
 }
 
 
+/* ---------- 🗑 경유지(스톱) 1개 삭제 — 확인 후 deleteStop · 구버전 Code.gs 감지 ---------- */
+function removeLocalStop(tripId, stopId){
+  var removed=0, changed=false;
+  for(var d in store.days){
+    var day=store.days[d]; if(!day || !Array.isArray(day.trips)) continue;
+    for(var i=0;i<day.trips.length;i++){
+      var tr=day.trips[i]; if(!tr || String(tr.id)!==String(tripId)) continue;
+      var arr=Array.isArray(tr.stops)?tr.stops:[];
+      var next=arr.filter(function(st){ return !(st && String(st.id)===String(stopId)); });
+      if(next.length!==arr.length){ tr.stops=next; removed++; changed=true; }
+    }
+    if(day.trips && !day.trips.length) delete store.days[d];
+  }
+  if(changed){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+  return removed;
+}
+function removeStopFromSheet(tripId, stopId, distanceKm){
+  var changed=false;
+  for(var i=0;i<SHEET.items.length;i++){
+    var it=SHEET.items[i]; if(!it || String(it.tripId||'')!==String(tripId)) continue;
+    if(Array.isArray(it.stops)){
+      var before=it.stops.length;
+      var arr=it.stops.filter(function(s){ return !(s && String(s.id)===String(stopId)); });
+      if(arr.length!==before){ it.stops=arr; it.stopCount=arr.length; changed=true; }
+    }
+    if(distanceKm!=null && isFinite(+distanceKm)) it.distanceKm=+distanceKm;
+  }
+  for(var j=0;j<SHEET.trips.length;j++){
+    var tr=SHEET.trips[j]; if(!tr || String(tr.id)!==String(tripId)) continue;
+    if(Array.isArray(tr.stops)){
+      var b2=tr.stops.length;
+      var a2=tr.stops.filter(function(s){ return !(s && String(s.id)===String(stopId)); });
+      if(a2.length!==b2){ tr.stops=a2; tr.stopCount=a2.length; changed=true; }
+    }
+    if(distanceKm!=null && isFinite(+distanceKm)) tr.distanceKm=+distanceKm;
+  }
+  return changed;
+}
+function postDeleteStop(tripId, stopId){
+  var ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
+  var to=ctrl? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, SHEET_TIMEOUT_MS) : null;
+  var opts={ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'deleteStop', tripId:tripId, stopId:stopId}) };
+  if(ctrl) opts.signal=ctrl.signal;
+  return fetch(SHEET_ENDPOINT, opts).then(function(r){
+    if(!(r && r.ok)) throw new Error('HTTP '+(r && r.status));
+    return r.text();
+  }).then(function(txt){
+    if(to) clearTimeout(to);
+    var d; try{ d=JSON.parse(txt); }catch(e){ throw new Error('unexpected response'); }
+    return d;
+  }, function(err){ if(to) clearTimeout(to); throw err; });
+}
+function confirmAndDeleteStop(btn, stopId, fromModal){
+  if(!stopId) return;
+  var ctx=findStopContext(stopId);
+  if(!ctx){ toast(T('epStopNotFound')); return; }
+  var tr=ctx.trip, st=ctx.stop;
+  var model=buildModel();
+  var item=null; for(var i=0;i<model.visible.length;i++){ if(model.visible[i].stop.id===stopId){ item=model.visible[i]; break; } }
+  var num=item? item.num : (ctx.idx+1);
+  var cs=trPickField(st,'course');
+  var vlabel=vehicleLabel((tr.vehicle && tr.vehicle!==tr.vehicleMgmtNo)? tr.vehicle:'', tr.vehicleMgmtNo) || tr.vehicle || '—';
+  var msg=T('delStopConfirm',{ worker:tr.worker, vehicle:vlabel, date:dateLabel(tr.date||state.date), num:num, time:st.t, place:(cs.val||zoneName(st.zone)) });
+  if(typeof window!=='undefined' && window.confirm && !window.confirm(msg)) return;
+  var isSheet=isSheetTrip(tr);
+  if(isSheet && typeof navigator!=='undefined' && navigator.onLine===false){ toast(T('delOffline')); return; }
+  var uiBtn=btn || $('#epDelete');
+  function restore(){
+    if(uiBtn){ uiBtn.disabled=false; uiBtn.classList.remove('busy'); }
+    if(fromModal && ep.open){ ep.saving=false; var sb=$('#epSave'); if(sb) sb.disabled=false; }
+  }
+  function fail(msg){
+    restore();
+    toast(msg);
+    if(fromModal && ep.open) epShowErr(msg);
+  }
+  if(!isSheet){
+    removeLocalStop(tr.id, stopId);
+    if(state.selectedStopId===stopId){ state.selectedStopId=null; $('#detailCard').hidden=true; }
+    if(pb.running || pb.paused) resetPlayback();
+    if(fromModal){ ep.saving=false; closePlaceEditor(); }
+    render();
+    toast(T('delStopLocalOk'));
+    return;
+  }
+  if(uiBtn){ uiBtn.disabled=true; uiBtn.classList.add('busy'); }
+  if(fromModal){ ep.saving=true; epShowErr(''); var sb=$('#epSave'); if(sb) sb.disabled=true; }
+  postDeleteStop(tr.id, stopId).then(function(d){
+    if(d && d.ok===true && d.deleted===true){
+      removeStopFromSheet(tr.id, stopId, (d.distanceKm!=null? d.distanceKm : null));
+      if(state.selectedStopId===stopId){ state.selectedStopId=null; $('#detailCard').hidden=true; }
+      restore();
+      if(fromModal) closePlaceEditor();
+      if(pb.running || pb.paused) resetPlayback();
+      render();
+      toast(T('delStopOk'));
+      fetchSheet();
+      return;
+    }
+    if(d && d.error==='unknown action'){ fail(T('delStopLegacy')); return; }
+    if(d && d.error==='not_found'){ fail(T('delNotFound')); return; }
+    if(d && d.error==='stop_not_found'){ fail(T('epStopNotFound')); return; }
+    fail(T('delFail',{msg:(d && (d.message||d.error)) || 'error'}));
+  }, function(err){
+    fail(T('delFail',{msg:String((err && err.message) || err || 'network')}));
+  });
+}
+
 /* ---------- ✏️ 장소 수정 모달 (경유지 코스 장소 · 출발 장소) ---------- */
 var ep={ open:false, kind:'', tripId:'', stopId:'', saving:false, curLat:null, curLng:null, origLat:null, origLng:null, coordEdited:false, picked:false };
 function epPresetsHtml(){
@@ -1925,6 +2086,8 @@ function openPlaceEditor(kind, id){
     epCoordUi();
   }
   $('#epPlaceList').innerHTML=epPresetsHtml();
+  var delb=$('#epDelete');
+  if(delb){ delb.hidden=isStart; delb.disabled=false; delb.innerHTML='<span aria-hidden="true">🗑️</span> '+esc(T('epDelStop')); }
   epShowErr('');
   $('#epSave').disabled=false; $('#epSave').textContent=T('epSave');
   $('#epOverlay').hidden=false;
@@ -2222,8 +2385,10 @@ function submitPlaceEdit(){
   postJson(body).then(function(d){
     if(d && d.ok===true && d.saved===true && d.stop){
       patchSheetStop(tripId, stopId, d.stop, (d.distanceKm!=null? d.distanceKm : null));
+      /* 구버전 Code.gs 는 lat/lng 를 무시하고 옛 좌표·coordEdited 없음으로 응답한다 — 거짓 “저장됨” 대신 재배포 안내 */
+      var staleCoord = !!coord && !(d.coordEdited===true && d.stop.lat!=null && d.stop.lng!=null && Math.abs(+d.stop.lat-coord.lat)<1e-6 && Math.abs(+d.stop.lng-coord.lng)<1e-6);
       done(); closePlaceEditor(); render();
-      toast(T(coord? 'epSavedCoord' : 'epSaved'));
+      toast(staleCoord ? T('epCoordLegacy') : T(coord? 'epSavedCoord' : 'epSaved'), staleCoord ? 5600 : 0);
       fetchSheet();
       return;
     }
@@ -2641,9 +2806,9 @@ function closeDailyLog(){
 
 /* ---------- 토스트 ---------- */
 var toastTimer=null;
-function toast(msg){
+function toast(msg, ms){
   var el=$('#toast'); el.textContent=msg; el.classList.add('on');
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); }, 2800);
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); }, ms||2800);
 }
 
 /* ---------- 정적 i18n ---------- */
@@ -2718,6 +2883,7 @@ function bind(){
   $('#epCancel').addEventListener('click', closePlaceEditor);
   $('#epClose').addEventListener('click', closePlaceEditor);
   $('#epOverlay').addEventListener('click', function(e){ if(e.target===this) closePlaceEditor(); });
+  if($('#epDelete')) $('#epDelete').addEventListener('click', function(){ if(ep.open && ep.kind==='stop') confirmAndDeleteStop(null, ep.stopId, true); });
   $('#epOverlay').addEventListener('keydown', function(e){ if(e.key==='Escape' && ep.open && !lb.open){ e.stopPropagation(); closePlaceEditor(); } });
   $('#epCur').addEventListener('click', function(e){ var b=e.target.closest ? e.target.closest('[data-ep-photo]') : null; if(b){ e.preventDefault(); openPhotoLightbox(b.getAttribute('data-ep-photo')); } });
   /* 📍 지도에서 핀 위치 지정 */
@@ -2763,6 +2929,8 @@ function bind(){
     if(phb){ e.preventDefault(); e.stopPropagation(); openPhotoLightbox(phb.getAttribute('data-photo-open')); return; }
     var db=e.target.closest ? e.target.closest('[data-del-trip]') : null;
     if(db){ e.preventDefault(); confirmAndDeleteTrip(db); return; }
+    var dsb=e.target.closest ? e.target.closest('[data-del-stop]') : null;
+    if(dsb){ e.preventDefault(); e.stopPropagation(); confirmAndDeleteStop(dsb, dsb.getAttribute('data-del-stop'), false); return; }
     var esb=e.target.closest ? e.target.closest('[data-edit-stop]') : null;
     if(esb){ e.preventDefault(); e.stopPropagation(); openPlaceEditor('stop', esb.getAttribute('data-edit-stop')); return; }
     var est=e.target.closest ? e.target.closest('[data-edit-start]') : null;
@@ -2772,7 +2940,7 @@ function bind(){
     if(li) selectStop(li.getAttribute('data-stop-id'), {focus:true});
   });
   $('#timeline').addEventListener('keydown', function(e){
-    if(e.target.closest && e.target.closest('.st-edit')) return;
+    if(e.target.closest && (e.target.closest('.st-edit') || e.target.closest('.st-del'))) return;
     var phb=e.target.closest ? e.target.closest('[data-photo-open]') : null;
     if(phb && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); openPhotoLightbox(phb.getAttribute('data-photo-open')); return; }
     if(e.target.closest && e.target.closest('[data-del-trip]')) return;

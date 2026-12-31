@@ -59,9 +59,16 @@
 - `Code.gs` 의 **`updateStopPlace`** 가 선택 파라미터 `lat` · `lng`(위도 -90~90, 경도 -180~180 검증)를 받도록 확장했습니다. 좌표가 오면 해당 스톱의 `lat`·`lng` 만 바꾸고 최초 수정 시 `origLat`·`origLng` 보존 + `coordEdited:true`, 그리고 **동선 총거리 `distanceKm` 를 서버에서 다시 계산**합니다. 좌표가 오지 않으면 기존 좌표·거리는 그대로입니다.
 - **새 `Code.gs`(이 커밋)를 Apps Script에 붙여넣고 새 버전으로 배포해야 핀 위치 수정이 저장됩니다.** 구버전 배포에서는 `vehicleSync` 폴백으로 좌표만 갱신됩니다(원본 GPS 보존·거리 재계산은 새 배포 후).
 
+## 2026-12-31 (4) 가짜 꼬리선 제거 · 핀 좌표 1:1 일치 · 경유지 삭제
+
+- **가짜 출발/종료 꼬리선 제거**: 구글 시트 운행에는 `start.lat/lng`·`end.lat/lng` 가 없는데 구역 대표 좌표(`zoneAnchor`)를 출발점·종료점으로 이어 붙여 ① 밑·마지막 경유지 뒤로 엉뚱한 선이 생기고 총 이동거리(`km`)까지 부풀려졌습니다. 이제 **실제 GPS 좌표가 있을 때만 출발·종료점을 경로에 넣고**, 경유지가 있으면 실제 경유지 좌표에서 시작·종료합니다(경유지 0개 운행만 구역 대표 좌표 폴백 유지). 화면 총 이동거리가 시트의 `distanceKm`(경유지 좌표 합)과 일치합니다.
+- **핀 위치 어긋남 수정**: 같은 `zone` 경유지(예: T1 5·6·7번)를 좌우로 펼치려고 핀 좌표를 `±0.00026°` 밀던 로직을 없앴습니다. 이제 핀 끝점이 경유지의 실제 `lat/lng`(동선 꼭짓점)와 정확히 일치합니다. (약 25m 이내 경유지는 기본 확대에서 핀이 겹쳐 보이지만, 확대하면 분리되고 좌표는 정확합니다.)
+- **경유지 1개 삭제**: 타임라인 각 경유지의 `🗑️ 삭제` 버튼과 `✏️ 장소 수정` 모달의 빨간 **`🗑️ 이 경유지 삭제`** 버튼으로 확인 후 삭제합니다. `Code.gs` 에 **`deleteStop`**(`tripId`, `stopId`)을 추가 — `stopsJson` 에서 해당 경유지만 빼고 `distanceKm` 재계산·`stopCount` 갱신·요약 번역 재계산, 마지막 경유지까지 지우면 빈 배열 `[]` 로 안전 유지합니다.
+- **구버전 Code.gs 감지**: 새 Code.gs 배포 전에 삭제를 쓰면 거짓 성공 없이 재배포 안내를 띄웁니다. 핀 좌표를 보냈는데 응답에서 좌표가 그대로이고 `coordEdited` 가 없으면 `⚠ 좌표 저장은 Apps Script 새 버전(Code.gs) 재배포 후 적용됩니다` 경고 토스트를 띄웁니다.
+
 ## 상태
 
-- ✅ **실시간 시트 연동** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips` · `POST action=deleteTrip`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 연결되어 있습니다. 기존 `ping`·`listTrips`·`vehicleSync`는 그대로이며 `deleteTrip`만 새로 추가됐습니다.
+- ✅ **실시간 시트 연동** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips` · `POST action=deleteTrip` · `deleteStop` · `updateStopPlace` · `updateStartPlace`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 연결되어 있습니다.
 - `index.html`은 페이지 로드·새로고침 때 시트의 `items`를 읽어 이 기기(localStorage)와 `tripId` 기준으로 합산합니다(시트 데이터 우선). 상단 배지: `☁️ 시트 연결됨 (N건)` / 시트 0건이면 `☁️ 시트 연결됨 (0건)` / 오프라인 시 `📴 오프라인 · 이 기기의 로컬 저장 표시`.
 - `tcn-vehicle-checkin.html`은 온라인일 때 기록(운행 시작·경유지 기록·운행 종료)을 곧바로 `POST action=vehicleSync`로 전송하고, 실패하거나 오프라인이면 오프라인 대기함(`bncp.vehicleOfflineQueue.v1`)에 보관했다가 일괄 전송·온라인 복귀 시 같은 URL로 다시 보냅니다.
 - TCN 화면은 `GET ?action=listTrips` 만 추가로 호출합니다(읽기 전용, 관리자 수정분 표시용). 쓰기는 기존처럼 `vehicleSync` 하나뿐입니다.
@@ -96,6 +103,6 @@ assets/leaflet/images/layers-2x.png
 |---|---|
 | `index.html` | 운행 현황 대시보드 (Leaflet Google 지도 · 차량 5종 · 중장비 세부 5종 · 관리번호 검색 · 타임라인/재생 · 시트 실시간 합산) |
 | `tcn-vehicle-checkin.html` | 작업자 체크인 (운행 시작 → 도착·사진·내용 기록 → 다시 출발 반복 → 운행 종료 · 오프라인 대기함 · 시트 전송) |
-| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` · `updateStopPlace`(장소·메모·핀 좌표) · `updateStartPlace` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
+| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` · `deleteStop`(경유지 1개 삭제·거리 재계산) · `updateStopPlace`(장소·메모·핀 좌표) · `updateStartPlace` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
 | `assets/camp-satellite.jpg` | 첨부 캠프 위성 지도 — 타일 차단/오프라인 폴백 |
 | `assets/leaflet/` | Leaflet 1.9.4 로컬 사본 (JS·CSS·이미지) |
