@@ -11,10 +11,13 @@
  *        성공 { ok:true, deleted:true, tripId } · 없음 { ok:false, error:'not_found', message:'Trip not found' }
  *
  * 관리자 코스 장소 수정 (2026-12-31 추가 · 행 유지 · 지정 필드만 수정 · 나머지 필드/사진/좌표/시각 보존)
- *   POST { action:'updateStopPlace', tripId, stopId, place, placeKo?, memo?, memoChanged? }
+ *   POST { action:'updateStopPlace', tripId, stopId, place, placeKo?, memo?, memoChanged?, lat?, lng? }
  *        → 해당 stop 의 장소(building=place) 와 표시명(courseKo=placeKo||번역, courseEn=번역),
  *          메모를 바꾼 경우에만 memo 와 issueKo/issueEn 을 갱신. edited:true · editedAt · origCourse · placeKo 저장.
- *        성공 { ok:true, saved:true, tripId, stopId, stop } · 없음 { ok:false, error:'not_found' | 'stop_not_found' }
+ *        → lat·lng(유효 숫자)가 오면 위성 지도의 핀 좌표도 그 값으로 옮기고(true 인 경우에만)
+ *          최초 수정 시 원본 좌표를 origLat · origLng 에 보존하며 coordEdited:true 를 남긴다.
+ *          좌표가 바뀌면 동선 총거리 distanceKm 도 서버에서 다시 계산한다. 오지 않으면 좌표는 그대로 둔다.
+ *        성공 { ok:true, saved:true, tripId, stopId, stop, coordEdited?, distanceKm } · 없음 { ok:false, error:'not_found' | 'stop_not_found' }
  *   POST { action:'updateStartPlace', tripId, place, placeKo? }
  *        → trip 의 출발 장소 표시(startPlace · startPlaceKo · startPlaceEn)만 수정. 지도 좌표용 startZone 은 그대로 둔다.
  *        성공 { ok:true, saved:true, tripId, startPlace, startPlaceKo, startPlaceEn }
@@ -230,6 +233,10 @@ function updateStopPlace_(body, d) {
   var memoHas = (body && Object.prototype.hasOwnProperty.call(body, 'memoChanged')) ? !!body.memoChanged
               : ((body && Object.prototype.hasOwnProperty.call(body, 'memo')) || (d && Object.prototype.hasOwnProperty.call(d, 'memo')));
   var memoIn = memoHas ? clip_(pick_(body, d, 'memo'), 500) : '';
+  /* 위성 지도 핀 좌표 수정(선택) — 유효 범위를 벗어나면 좌표를 바꾸지 않는다 */
+  var latIn = vehicleNum_(pick_(body, d, 'lat'), -90, 90, 6);
+  var lngIn = vehicleNum_(pick_(body, d, 'lng'), -180, 180, 6);
+  var coordEdit = (latIn !== null && lngIn !== null);
   var sh = ensureVehicleTripsSheet_();
   var row = findRow_(sh, tripId, 1);
   if (!row) return { ok: false, error: 'not_found', message: 'Trip not found', tripId: tripId, serverTime: new Date().toISOString() };
@@ -256,12 +263,25 @@ function updateStopPlace_(body, d) {
     st.issueEn = trI.en;
     st.memoEdited = true;
   }
+  if (coordEdit) {
+    var hadCoord = (typeof st.lat === 'number' && isFinite(st.lat) && typeof st.lng === 'number' && isFinite(st.lng));
+    if (!st.coordEdited) {
+      st.origLat = hadCoord ? Math.round(st.lat * 1e6) / 1e6 : null;
+      st.origLng = hadCoord ? Math.round(st.lng * 1e6) / 1e6 : null;
+    }
+    st.lat = latIn;
+    st.lng = lngIn;
+    st.coordEdited = true;
+    st.coordEditedAt = st.editedAt;
+  }
   /* srcLang 이 비어 있으면 요약 단계가 자동 번역으로 courseKo/En 을 덮어쓰므로 고정해 둔다 */
   if (!st.srcLang) st.srcLang = detectTextLang_(place) || 'other';
+  if (coordEdit) { try { rec.distanceKm = computeDistanceKm_(rec.stops, rec.endPoint); } catch (dErr) {} }
   rec.updatedAt = new Date().toISOString();
   try { summarizeTripTranslations_(rec); } catch (trErr) {}
   writeRow_(sh, row, tripToRow_(rec));
-  return { saved: true, tripId: tripId, stopId: stopId, stop: st, updatedAt: rec.updatedAt, serverTime: rec.updatedAt };
+  return { saved: true, tripId: tripId, stopId: stopId, stop: st, coordEdited: !!st.coordEdited, distanceKm: rec.distanceKm,
+           updatedAt: rec.updatedAt, serverTime: rec.updatedAt };
 }
 
 /* ---------- 핸들러: 출발 장소 표시 수정 (지도 좌표용 startZone 은 유지) ---------- */

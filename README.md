@@ -43,11 +43,28 @@
 - `Code.gs` 에 **`updateStopPlace`**(스톱 장소·메모만 수정, 사진 URL·photoFileId·좌표·시각·구역·거리 등 나머지 필드 보존) · **`updateStartPlace`**(출발 장소 표시만 수정 — 지도 좌표용 `startZone` 은 그대로) 두 액션과 시트 열 4개(`startPlace` · `startPlaceKo` · `startPlaceEn` · `startPlaceKoUser`)를 추가했습니다(뒤에 붙으므로 기존 24열 행과 호환).
 - **새 `Code.gs`를 Apps Script에 붙여넣고 새 버전으로 배포해야 출발 장소 수정·`수정됨` 표시·한국어 표시명 고정이 켜집니다.** 구버전 배포에서는 스톱 장소 수정만 `vehicleSync`(같은 stop.id 덮어쓰기, 나머지 필드 보존)로 간이 저장되고(자동 번역으로 표시), 출발 장소 수정은 재배포 안내로 막힙니다.
 
+## 2026-12-31 (2) 관리자 장소·메모 수정 → 작업자 폰(TCN) 자동 반영
+
+- 관리자가 `index.html` 타임라인에서 고친 **코스 장소·한국어 표시명·작업 메모**와 **출발 장소**가 **작업자 개인 폰(`tcn-vehicle-checkin.html`)에도 자동으로 보입니다.**
+- TCN은 앱을 열 때 · 화면으로 돌아올 때(다른 앱에서 복귀) · 온라인 복귀 시 · 3분마다 · 상단 `☁️ 관리자 수정 확인` 배지를 누를 때 **읽기 전용 `GET ?action=listTrips`** 로 수정분만 받아 옵니다.
+- 수정된 항목은 **EN/BN/KR 모두** 배지(`Edited by admin` / `অ্যাডমিন সংশোধিত` / `관리자 수정됨`)와 함께 표시되고, **원문(작업자가 입력한 값)도 작은 회색 글씨로 병기**되어 자기 실수를 바로 알아볼 수 있습니다.
+- **유실 금지**: 사진(폰 썸네일)·GPS 좌표·시각·진행 상태·오프라인 대기함은 절대 덮어쓰지 않습니다. 저장은 **표시용 짧은 텍스트만**(`bncp.vehicleAdminSync.v1`, 1건당 수백 바이트) → `Storage error` 재발 없음. 서버에서 수정이 사라지면 폰 표시도 원래 값으로 돌아옵니다.
+- `Code.gs` 추가 수정 없음 — 기존 `listTrips` 응답의 `edited` · `courseKo/En` · `origCourse` · `memoEdited` · `issueKo/En` · `startPlace*` 필드를 그대로 사용합니다.
+
+## 2026-12-31 (3) 위성 지도 ①②③ 핀 위치(좌표) 수정
+
+- `✏️ 장소 수정` 모달(경유지 스톱)에 **`📍 지도 위치 (핀 좌표)`** 블록을 추가했습니다 — 현재 `lat, lng` 표시, **`📍 지도에서 위치 지정`**, **`↩ 원본 GPS로 복원`**(수정 이력이 있을 때만).
+- `📍 지도에서 위치 지정` 을 누르면 모달이 잠시 접히고 지도 위에 **`위성 지도에서 원하는 위치를 클릭하세요`** 안내 바(`✔ 이 위치로 지정` / `취소`)가 뜹니다. 위성 지도에서 원하는 곳을 클릭하거나 주황 핀을 끌어 옮기면 좌표가 갱신되고, `✔ 이 위치로 지정` 으로 모달에 채워 넣은 뒤 **`저장`** 하면 반영됩니다. `Esc` 로 취소할 수 있습니다.
+- 저장하면 **핀 ①②③ 즉시 이동 · 동선 폴리라인 재계산 · 총 이동거리(km) 갱신 · `Google 지도로 열기` 링크 새 좌표** · 상세 카드/타임라인에 `📍 좌표 수정` 표시. **원본 GPS 는 `origLat`·`origLng` 로 보존**되어 상세 카드·모달에 `원본 GPS 33.17648, 44.65100` 처럼 함께 보입니다.
+- `Code.gs` 의 **`updateStopPlace`** 가 선택 파라미터 `lat` · `lng`(위도 -90~90, 경도 -180~180 검증)를 받도록 확장했습니다. 좌표가 오면 해당 스톱의 `lat`·`lng` 만 바꾸고 최초 수정 시 `origLat`·`origLng` 보존 + `coordEdited:true`, 그리고 **동선 총거리 `distanceKm` 를 서버에서 다시 계산**합니다. 좌표가 오지 않으면 기존 좌표·거리는 그대로입니다.
+- **새 `Code.gs`(이 커밋)를 Apps Script에 붙여넣고 새 버전으로 배포해야 핀 위치 수정이 저장됩니다.** 구버전 배포에서는 `vehicleSync` 폴백으로 좌표만 갱신됩니다(원본 GPS 보존·거리 재계산은 새 배포 후).
+
 ## 상태
 
 - ✅ **실시간 시트 연동** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips` · `POST action=deleteTrip`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 연결되어 있습니다. 기존 `ping`·`listTrips`·`vehicleSync`는 그대로이며 `deleteTrip`만 새로 추가됐습니다.
 - `index.html`은 페이지 로드·새로고침 때 시트의 `items`를 읽어 이 기기(localStorage)와 `tripId` 기준으로 합산합니다(시트 데이터 우선). 상단 배지: `☁️ 시트 연결됨 (N건)` / 시트 0건이면 `☁️ 시트 연결됨 (0건)` / 오프라인 시 `📴 오프라인 · 이 기기의 로컬 저장 표시`.
 - `tcn-vehicle-checkin.html`은 온라인일 때 기록(운행 시작·경유지 기록·운행 종료)을 곧바로 `POST action=vehicleSync`로 전송하고, 실패하거나 오프라인이면 오프라인 대기함(`bncp.vehicleOfflineQueue.v1`)에 보관했다가 일괄 전송·온라인 복귀 시 같은 URL로 다시 보냅니다.
+- TCN 화면은 `GET ?action=listTrips` 만 추가로 호출합니다(읽기 전용, 관리자 수정분 표시용). 쓰기는 기존처럼 `vehicleSync` 하나뿐입니다.
 - 크레인(`crane`)·휠로더(`wheel_loader`) 세부 장비는 기존 `Code.gs`가 허용하지 않으므로 시트 전송 시 `vehicleSubtype`을 비우고, 대시보드에서 관리번호 접두어(`CN-`, `WL-`)로 자동 판별합니다.
 
 ## GitHub 업로드 파일 (폴더 구조 유지)
@@ -79,6 +96,6 @@ assets/leaflet/images/layers-2x.png
 |---|---|
 | `index.html` | 운행 현황 대시보드 (Leaflet Google 지도 · 차량 5종 · 중장비 세부 5종 · 관리번호 검색 · 타임라인/재생 · 시트 실시간 합산) |
 | `tcn-vehicle-checkin.html` | 작업자 체크인 (운행 시작 → 도착·사진·내용 기록 → 다시 출발 반복 → 운행 종료 · 오프라인 대기함 · 시트 전송) |
-| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` · `updateStopPlace` · `updateStartPlace` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
+| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` · `updateStopPlace`(장소·메모·핀 좌표) · `updateStartPlace` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
 | `assets/camp-satellite.jpg` | 첨부 캠프 위성 지도 — 타일 차단/오프라인 폴백 |
 | `assets/leaflet/` | Leaflet 1.9.4 로컬 사본 (JS·CSS·이미지) |

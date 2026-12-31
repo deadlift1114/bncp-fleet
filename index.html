@@ -349,6 +349,40 @@ body.ph-lock{overflow:hidden}
 .ep-fld small{font-size:10.5px;font-weight:700;color:#8a8069;line-height:1.35}
 .ep-err{display:none;font-size:11.5px;font-weight:800;color:#b3261e;background:#fdecea;border:1px solid #f5c2bc;border-radius:9px;padding:6px 9px;line-height:1.4;overflow-wrap:anywhere}
 .ep-err.on{display:block}
+/* ---------- 📍 지도 위치(핀 좌표) 수정 ---------- */
+.ep-coord{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ep-coord input{width:auto;flex:1 1 92px;min-width:88px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.ep-coord .ep-sep{font-size:11px;font-weight:900;color:#8a8069;flex:none}
+.ep-coord .ep-cbtn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #c9d8ee;background:#f2f7ff;color:#1d4f97;border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:900;min-height:36px;white-space:nowrap;flex:none}
+.ep-coord .ep-cbtn:hover{background:#e3eefc}
+.ep-coord .ep-cbtn.ghost{border-color:#e0d4bb;background:#fbf8f0;color:#7b7566}
+.ep-coord .ep-cbtn[hidden]{display:none}
+.ep-newpos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:10.5px;font-weight:900;color:#17784a;background:#eefaf3;border:1px solid #b6e0c8;border-radius:8px;padding:4px 8px;line-height:1.4;overflow-wrap:anywhere}
+.ep-newpos[hidden]{display:none}
+.ep-newpos b{font-variant-numeric:tabular-nums}
+.ep-newpos a{color:#1d4f97;font-weight:900;text-decoration:underline}
+.ep-origgps{font-size:10.5px;font-weight:800;color:#8a8069;font-variant-numeric:tabular-nums}
+.ep-origgps[hidden]{display:none}
+/* 위성 지도에서 위치 클릭 — 모달을 잠시 접고 지도 위에 뜨는 안내 바 */
+.coord-pickbar{position:absolute;left:8px;right:8px;top:8px;z-index:780;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(10,24,44,.94);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:7px 9px;box-shadow:0 10px 28px rgba(0,0,0,.42);font-size:11.5px;font-weight:800;line-height:1.4}
+.map-wrap.picking .map-layer-ctrl,.map-wrap.picking .map-legend,.map-wrap.picking .map-fallback-note{display:none}
+.coord-pickbar[hidden]{display:none}
+.coord-pickbar .cp-t{flex:1 1 190px;min-width:0;overflow-wrap:anywhere}
+.coord-pickbar .cp-t b{font-weight:900;color:#ffd7b3}
+.coord-pickbar .cp-t small{display:block;font-size:10.5px;font-weight:700;color:#bcd0ea;font-variant-numeric:tabular-nums}
+.coord-pickbar .cp-b{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:900;min-height:32px}
+.coord-pickbar .cp-b.ok{background:#f26a1b;border-color:#f26a1b}
+.coord-pickbar .cp-b:hover{filter:brightness(1.12)}
+.map-wrap.picking{box-shadow:inset 0 0 0 3px #f26a1b}
+.pick-pin-wrap{background:transparent}
+.pick-pin{position:relative;width:36px;height:36px;border-radius:50%;background:rgba(242,106,27,.96);border:2.5px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);display:grid;place-items:center;font-size:13px;line-height:1;cursor:grab;animation:blink 1.4s infinite}
+.pick-pin::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.22)}
+.pick-pin>span{position:absolute;top:-15px;font-size:12px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.pick-pin:active{cursor:grabbing}
+/* 상세 카드/타임라인 좌표 수정 표시 */
+.dc-coord-badge{display:inline-block;font-size:9.5px;font-weight:900;color:#1d4f97;background:#e8f0fc;border:1px solid #c3d7f5;border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.dc-orig-coord{display:block;margin-top:2px;font-size:10px;font-weight:800;color:#8a96a8;font-variant-numeric:tabular-nums}
+.st-coord{display:block;font-size:9.5px;font-weight:900;color:#1d4f97;background:#e8f0fc;border:1px solid #c3d7f5;border-radius:999px;padding:0 5px;margin-top:2px;width:fit-content;white-space:nowrap}
 .ep-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px 13px;position:sticky;bottom:0;background:#fffdf7;border-top:1px dashed #d9ccb2;border-radius:0 0 18px 18px}
 .ep-foot .btn{flex:0 0 auto;min-width:76px;justify-content:center}
 @media (max-width:600px){
@@ -601,6 +635,11 @@ body.ph-lock{overflow:hidden}
       </div>
       <div class="map-wrap" id="mapWrap">
         <div id="map" role="application" aria-label="BNCP camp satellite map"></div>
+        <div class="coord-pickbar" id="coordPickBar" hidden>
+          <div class="cp-t"><b data-i18n="cpTitle">위성 지도에서 원하는 위치를 클릭하세요</b><small id="cpCoord">—</small></div>
+          <button type="button" class="cp-b ok" id="cpOk"><span aria-hidden="true">✔</span> <span data-i18n="cpOk">이 위치로 지정</span></button>
+          <button type="button" class="cp-b" id="cpCancel"><span data-i18n="epCancel">취소</span></button>
+        </div>
         <div class="map-layer-ctrl" id="layerCtrl" role="group" aria-label="Map layers">
           <button type="button" data-layer="hybrid" class="on" data-i18n="layerHybrid">위성</button>
           <button type="button" data-layer="road" data-i18n="layerRoad">일반</button>
@@ -627,7 +666,7 @@ body.ph-lock{overflow:hidden}
   </section>
 
   <footer class="foot">
-    <span class="vb" data-i18n="verBadge">v2026.12.31 · Google 지도 · 시트 연동 · 자동 번역 · 사진 · 장소 수정</span>
+    <span class="vb" data-i18n="verBadge">v2026.12.31 · Google 지도 · 시트 연동 · 자동 번역 · 사진 · 장소/핀 위치 수정</span>
     <span data-i18n="footNote">BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)</span>
   </footer>
 </main>
@@ -670,6 +709,18 @@ body.ph-lock{overflow:hidden}
         <div class="ep-cur" id="epCur"></div>
         <label class="ep-fld"><span><span data-i18n="epPlace">장소명 (코스 장소)</span> <i data-i18n="epReq">필수</i></span><input type="text" id="epPlace" list="epPlaceList" maxlength="80" data-i18n-ph="epPlacePh" placeholder="예: Main Laundry / 정비 작업장"><datalist id="epPlaceList"></datalist></label>
         <label class="ep-fld"><span><span data-i18n="epPlaceKo">한국어 표시명</span> <i class="opt" data-i18n="epOpt">선택</i></span><input type="text" id="epPlaceKo" maxlength="80" data-i18n-ph="epPlaceKoPh" placeholder="비우면 자동 번역 — 한글로 입력하면 그대로 표시"><small data-i18n="epPlaceKoHint">한국어로 입력하면 화면·일일 운행 일지에 그대로 우선 표시됩니다</small></label>
+        <label class="ep-fld" id="epCoordFld"><span><span data-i18n="epCoord">지도 위치 (핀 좌표)</span> <i class="opt" data-i18n="epOpt">선택</i></span>
+          <div class="ep-coord">
+            <input type="text" id="epLat" inputmode="decimal" autocomplete="off" data-i18n-aria="epLatAria" aria-label="Latitude">
+            <span class="ep-sep">,</span>
+            <input type="text" id="epLng" inputmode="decimal" autocomplete="off" data-i18n-aria="epLngAria" aria-label="Longitude">
+            <button type="button" class="ep-cbtn" id="epPickMap"><span aria-hidden="true">📍</span> <span data-i18n="epPickMap">지도에서 위치 지정</span></button>
+            <button type="button" class="ep-cbtn ghost" id="epRestoreGps" hidden><span aria-hidden="true">↩</span> <span data-i18n="epRestoreGps">원본 GPS로 복원</span></button>
+          </div>
+          <div class="ep-newpos" id="epNewPos" hidden></div>
+          <div class="ep-origgps" id="epOrigGps" hidden></div>
+          <small data-i18n="epCoordHint">위성 지도에서 실제 위치를 콕 찍거나 핀을 끌어 옮기면 그 좌표로 저장됩니다</small>
+        </label>
         <label class="ep-fld" id="epMemoFld"><span><span data-i18n="epMemo">작업 메모</span> <i class="opt" data-i18n="epOpt">선택</i></span><textarea id="epMemo" maxlength="500" rows="2" data-i18n-ph="epMemoPh" placeholder="작업 내용 메모 (선택)"></textarea></label>
         <div class="ep-err" id="epErr" role="alert"></div>
       </div>
@@ -1046,7 +1097,7 @@ ko:{
   mapTitle:'캠프 위성 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동',
   layerHybrid:'위성', layerRoad:'일반', layerCamp:'캠프 사진', layerFallbackNote:'캠프 위성 사진 표시 중 (타일 연결 대기)',
   hudLabel:'재생 시각', tlTitle:'개인별 일일 동선 타임라인', tlHint:'항목을 누르면 지도에서 해당 위치를 보여 줍니다',
-  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.31 · Google 지도 · 시트 연동 · 자동 번역 · 사진 · 장소 수정',
+  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.31 · Google 지도 · 시트 연동 · 자동 번역 · 사진 · 장소/핀 위치 수정',
   allWorkers:'전체 작업자', allZones:'전체 구역',
   running:'운행 중', ended:'운행 종료', onTrip:'운행 중', tripEnded:'운행 종료',
   tlStart:'출발', tlEnd:'운행 종료', tlLast:'운행 중 · 마지막 기록',
@@ -1082,7 +1133,17 @@ ko:{
   epRequiredMsg:'장소명을 입력해 주세요.', epFail:'저장하지 못했습니다 — {msg}',
   epOffline:'오프라인 상태에서는 저장할 수 없습니다', epNotFound:'시트에서 해당 운행 기록을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요',
   epStopNotFound:'시트에서 해당 경유지를 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요',
-  epStartLegacy:'출발 장소 수정은 새 Code.gs 를 Apps Script 에 배포한 뒤 사용할 수 있습니다'
+  epStartLegacy:'출발 장소 수정은 새 Code.gs 를 Apps Script 에 배포한 뒤 사용할 수 있습니다',
+  epCancel:'취소',
+  epCoord:'지도 위치 (핀 좌표)', epLatAria:'위도', epLngAria:'경도',
+  epPickMap:'지도에서 위치 지정', epRestoreGps:'원본 GPS로 복원',
+  epCoordHint:'위성 지도에서 실제 위치를 콕 찍거나 핀을 끌어 옮기면 그 좌표로 저장됩니다',
+  epNewPos:'새 위치', epRestoredToOrig:'원본 GPS 위치로 되돌림', epOrigGps:'원본 GPS',
+  epCoordBad:'좌표 형식이 올바르지 않습니다 (위도 -90~90, 경도 -180~180)',
+  epSavedCoord:'✅ 저장됨 — 새 핀 위치 반영 · 원본 GPS 보존',
+  epPickDone:'📍 새 위치를 골랐습니다 — 저장을 눌러 반영하세요', epPickNoMap:'지도를 불러오지 못했습니다 — 잠시 후 다시 시도해 주세요',
+  cpTitle:'위성 지도에서 원하는 위치를 클릭하세요', cpOk:'이 위치로 지정',
+  coordEdited:'📍 좌표 수정', coordChip:'📌 위치 수정'
 },
 en:{
   brandSub:'Bismayah Camp Maintenance Portal', crumbHome:'Home', crumb:'Field Operations',
@@ -1109,7 +1170,7 @@ en:{
   mapTitle:'Camp Satellite Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles move',
   layerHybrid:'Satellite', layerRoad:'Map', layerCamp:'Camp photo', layerFallbackNote:'Showing camp satellite photo (waiting for tiles)',
   hudLabel:'Playback time', tlTitle:'Daily route timeline by worker', tlHint:'Tap an item to focus it on the map',
-  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.31 · Google Maps · sheet sync · auto-translate · photos · edit place',
+  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.31 · Google Maps · sheet sync · auto-translate · photos · edit place & pin',
   allWorkers:'All workers', allZones:'All zones',
   running:'On trip', ended:'Ended', onTrip:'On trip', tripEnded:'Trip ended',
   tlStart:'Start', tlEnd:'Trip end', tlLast:'On trip · last log',
@@ -1145,7 +1206,17 @@ en:{
   epRequiredMsg:'Please enter the place name.', epFail:'Could not save — {msg}',
   epOffline:'Cannot save while offline', epNotFound:'Trip not found in the sheet. Refresh and try again',
   epStopNotFound:'Stop not found in the sheet. Refresh and try again',
-  epStartLegacy:'Editing the start place needs the new Code.gs deployed in Apps Script'
+  epStartLegacy:'Editing the start place needs the new Code.gs deployed in Apps Script',
+  epCancel:'Cancel',
+  epCoord:'Map position (pin)', epLatAria:'Latitude', epLngAria:'Longitude',
+  epPickMap:'Pick on map', epRestoreGps:'Restore original GPS',
+  epCoordHint:'Tap the real spot on the satellite map or drag the pin — that coordinate is saved',
+  epNewPos:'New position', epRestoredToOrig:'Back to original GPS', epOrigGps:'Original GPS',
+  epCoordBad:'Invalid coordinate (lat -90~90, lng -180~180)',
+  epSavedCoord:'✅ Saved — pin moved · original GPS kept',
+  epPickDone:'📍 New spot chosen — press Save to apply', epPickNoMap:'The map is not ready — try again in a moment',
+  cpTitle:'Click the spot on the satellite map', cpOk:'Use this spot',
+  coordEdited:'📍 moved', coordChip:'📌 moved'
 }
 };
 var state={ lang:'ko', date:null, worker:'', vtype:'', vsub:'', mgmt:'', zone:'', selectedStopId:null, baseLayer:'hybrid', requestedBase:'hybrid', fallbackAuto:false };
@@ -1330,7 +1401,9 @@ function normalizeTrip(tr, date){
     var z=normZone(st.zone); var a=zoneAnchor(z); var dur=(st.durMin==null||st.durMin==='')?null:Math.max(0,+st.durMin);
     t.stops.push({ id:st.id||('s_'+Math.random().toString(36).slice(2)), t:st.t||'--:--', ts:st.ts||0, zone:z, building:st.building||'', memo:st.memo||'', remark:st.remark||'', photo:photoSrc(st)||null, photoDropped:!!st.photoDropped, photoRejected:!!st.photoRejected, photoTrimmed:!!st.photoTrimmed, photoOmitted:!!st.photoOmitted, lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng), durMin:isNaN(dur)?null:dur,
       courseKo:st.courseKo||'', courseEn:st.courseEn||'', issueKo:st.issueKo||'', issueEn:st.issueEn||'', remarkKo:st.remarkKo||'', remarkEn:st.remarkEn||'', srcLang:st.srcLang||'',
-      edited:!!st.edited, editedAt:st.editedAt||'', origCourse:st.origCourse||'', placeKo:st.placeKo||'', memoEdited:!!st.memoEdited, origMemo:st.origMemo||'' });
+      edited:!!st.edited, editedAt:st.editedAt||'', origCourse:st.origCourse||'', placeKo:st.placeKo||'', memoEdited:!!st.memoEdited, origMemo:st.origMemo||'',
+      coordEdited:!!st.coordEdited, coordEditedAt:st.coordEditedAt||'',
+      origLat:(st.origLat!=null && isFinite(+st.origLat))? +st.origLat : null, origLng:(st.origLng!=null && isFinite(+st.origLng))? +st.origLng : null });
   });
   return t;
 }
@@ -1645,7 +1718,7 @@ function renderTimeline(model){
         chain += '<li class="step step-stop'+(state.selectedStopId===st.id?' sel':'')+'" data-stop-id="'+esc(st.id)+'" role="button" tabindex="0" title="'+esc(tip)+'">'
           + '<span class="st-num">'+item.num+'</span>'
           + '<span class="st-time">'+esc(st.t)+'</span>'
-          + '<span class="st-txt"><b>'+esc(cs.val)+trBadgeHtml(cs)+'</b><small>'+subHtml+'</small>'+origHtml+gmLinkHtml(pt.lat,pt.lng,'gm-mini')+'</span>'
+          + '<span class="st-txt"><b>'+esc(cs.val)+trBadgeHtml(cs)+'</b><small>'+subHtml+'</small>'+origHtml+gmLinkHtml(pt.lat,pt.lng,'gm-mini')+(st.coordEdited? '<span class="st-coord" title="'+esc(T('coordEdited')+(st.origLat!=null? ' · '+T('epOrigGps')+' '+(+st.origLat).toFixed(5)+', '+(+st.origLng).toFixed(5) : ''))+'"'+'>'+esc(T('coordChip'))+'</span>' : '')+'</span>'
           + phHtml
           + '<span class="st-dur'+(item.dur==null?' og':'')+'">'+esc(durTxt)+'</span>'
           + placeEditBtn('stop', st.id)
@@ -1773,7 +1846,7 @@ function confirmAndDeleteTrip(btn){
 
 
 /* ---------- ✏️ 장소 수정 모달 (경유지 코스 장소 · 출발 장소) ---------- */
-var ep={ open:false, kind:'', tripId:'', stopId:'', saving:false };
+var ep={ open:false, kind:'', tripId:'', stopId:'', saving:false, curLat:null, curLng:null, origLat:null, origLng:null, coordEdited:false, picked:false };
 function epPresetsHtml(){
   var seen={}, out=[];
   ZONES.forEach(function(z){ if(z.code && !seen[z.code]){ seen[z.code]=1; out.push('<option value="'+esc(z.code)+'">'+esc(z.code+(z.kr && z.kr!==z.code ? ' · '+z.kr : ''))+'</option>'); } });
@@ -1834,6 +1907,22 @@ function openPlaceEditor(kind, id){
     $('#epMemoFld').hidden=false;
   }
   $('#epCur').innerHTML=curHtml;
+  /* 📍 지도 핀 좌표(경유지 스톱만) */
+  if(isStart){
+    ep.curLat=null; ep.curLng=null; ep.origLat=null; ep.origLng=null; ep.coordEdited=false;
+    $('#epCoordFld').hidden=true;
+  } else {
+    var pt=stopPoint(st);
+    ep.curLat=+pt.lat; ep.curLng=+pt.lng;
+    ep.coordEdited=!!st.coordEdited;
+    ep.origLat=(st.origLat!=null && isFinite(+st.origLat))? +st.origLat : null;
+    ep.origLng=(st.origLng!=null && isFinite(+st.origLng))? +st.origLng : null;
+    ep.picked=false;
+    $('#epCoordFld').hidden=false;
+    $('#epLat').value=ep.curLat.toFixed(6);
+    $('#epLng').value=ep.curLng.toFixed(6);
+    epCoordUi();
+  }
   $('#epPlaceList').innerHTML=epPresetsHtml();
   epShowErr('');
   $('#epSave').disabled=false; $('#epSave').textContent=T('epSave');
@@ -1842,8 +1931,111 @@ function openPlaceEditor(kind, id){
 }
 function closePlaceEditor(){
   if(ep.saving) return;
-  ep.open=false; ep.kind=''; ep.tripId=''; ep.stopId='';
+  if(epPick.active) cancelCoordPick();
+  ep.open=false; ep.kind=''; ep.tripId=''; ep.stopId=''; ep.coordEdited=false; ep.origLat=null; ep.origLng=null;
   $('#epOverlay').hidden=true;
+}
+
+/* =========================================================
+ *  📍 위성 지도에서 핀(경유지) 위치 지정 — 모달을 잠시 접고 지도에서 클릭/드래그
+ *  저장하면 lat·lng 가 구글 시트에 반영되고, 원본 GPS 는 origLat·origLng 로 보존된다.
+ * ========================================================= */
+var epPick={ active:false, marker:null, lat:null, lng:null };
+function pickPinIcon(){
+  return L.divIcon({ className:'pick-pin-wrap', html:'<div class="pick-pin"><span aria-hidden="true">📍</span></div>', iconSize:[36,36], iconAnchor:[18,18] });
+}
+function epCoordInputs(){
+  var latS=String(($('#epLat')||{}).value||'').trim(), lngS=String(($('#epLng')||{}).value||'').trim();
+  if(!latS || !lngS) return {lat:null, lng:null, valid:false};
+  var lat=Number(latS), lng=Number(lngS);
+  var ok=isFinite(lat)&&isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+  return {lat:ok?lat:null, lng:ok?lng:null, valid:ok};
+}
+function epCoordUi(){
+  var c=epCoordInputs();
+  var np=$('#epNewPos'), og=$('#epOrigGps'), rb=$('#epRestoreGps');
+  var changed=false, back=false;
+  if(c.valid && ep.curLat!=null){
+    changed=(Math.abs(c.lat-ep.curLat)>1e-7 || Math.abs(c.lng-ep.curLng)>1e-7);
+    back=(ep.origLat!=null && Math.abs(c.lat-ep.origLat)<1e-7 && Math.abs(c.lng-ep.origLng)<1e-7);
+  }
+  if(np){
+    if(changed){
+      np.hidden=false;
+      np.innerHTML='<span>'+esc(back? T('epRestoredToOrig') : T('epNewPos'))+'</span><b>'+c.lat.toFixed(6)+', '+c.lng.toFixed(6)+'</b>'
+        +(back?'':'<a href="'+esc(gmUrl(c.lat,c.lng))+'" target="_blank" rel="noopener">'+esc(T('openGoogle'))+'</a>');
+    } else { np.hidden=true; np.innerHTML=''; }
+  }
+  if(og){
+    if(ep.origLat!=null && isFinite(ep.origLat)){ og.hidden=false; og.textContent=T('epOrigGps')+' '+ep.origLat.toFixed(6)+', '+(+ep.origLng).toFixed(6); }
+    else { og.hidden=true; og.textContent=''; }
+  }
+  if(rb){
+    var canRestore=(ep.origLat!=null && isFinite(ep.origLat) && c.valid && (Math.abs(c.lat-ep.origLat)>1e-7 || Math.abs(c.lng-ep.origLng)>1e-7));
+    rb.hidden=!canRestore;
+  }
+  return {changed:changed, back:back, coord:c};
+}
+function epPickSet(lat,lng){
+  if(!isFinite(lat)||!isFinite(lng)) return;
+  epPick.lat=Math.round(lat*1e6)/1e6; epPick.lng=Math.round(lng*1e6)/1e6;
+  if(epPick.marker){ try{ epPick.marker.setLatLng([epPick.lat,epPick.lng]); }catch(e){} }
+  var el=$('#cpCoord');
+  if(el) el.textContent=epPick.lat.toFixed(6)+', '+epPick.lng.toFixed(6);
+}
+function epPickClick(e){ if(e && e.latlng) epPickSet(e.latlng.lat, e.latlng.lng); }
+function startCoordPick(){
+  if(!ep.open || ep.saving || ep.kind!=='stop') return;
+  if(!map){ try{ initMap(); }catch(e){} }
+  if(!map){ toast(T('epPickNoMap')); return; }
+  var c=epCoordInputs();
+  var lat=c.valid? c.lat : ep.curLat, lng=c.valid? c.lng : ep.curLng;
+  if(lat==null || lng==null) return;
+  epPick.active=true;
+  epPick.marker=null;
+  $('#epOverlay').hidden=true;
+  $('#coordPickBar').hidden=false;
+  var mw=$('#mapWrap'); if(mw){ mw.classList.add('picking'); try{ mw.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){ try{ mw.scrollIntoView(); }catch(e2){} } }
+  setTimeout(function(){
+    try{ map.invalidateSize(); }catch(e){}
+    try{ map.setView([lat,lng], Math.max(map.getZoom()||16, 18)); }catch(e){}
+    try{
+      epPick.marker=L.marker([lat,lng],{icon:pickPinIcon(),draggable:true,zIndexOffset:1600,keyboard:false}).addTo(map);
+      epPick.marker.on('dragend', function(){ try{ var p=epPick.marker.getLatLng(); epPickSet(p.lat,p.lng); }catch(e){} });
+      epPick.marker.on('drag', function(){ try{ var p=epPick.marker.getLatLng(); var el=$('#cpCoord'); if(el) el.textContent=(+p.lat).toFixed(6)+', '+(+p.lng).toFixed(6); }catch(e){} });
+    }catch(e){}
+    try{ map.on('click', epPickClick); }catch(e){}
+    epPickSet(lat,lng);
+  }, 60);
+}
+function endCoordPick(){
+  epPick.active=false;
+  try{ if(map) map.off('click', epPickClick); }catch(e){}
+  try{ if(epPick.marker && map){ map.removeLayer(epPick.marker); } }catch(e){}
+  epPick.marker=null;
+  var bar=$('#coordPickBar'); if(bar) bar.hidden=true;
+  var mw=$('#mapWrap'); if(mw) mw.classList.remove('picking');
+}
+function okCoordPick(){
+  var lat=epPick.lat, lng=epPick.lng;
+  endCoordPick();
+  if(lat!=null && lng!=null){
+    ep.picked=true;
+    if($('#epLat')) $('#epLat').value=(+lat).toFixed(6);
+    if($('#epLng')) $('#epLng').value=(+lng).toFixed(6);
+    if(ep.open){ epCoordUi(); toast(T('epPickDone')); }
+  }
+  if(ep.open){ $('#epOverlay').hidden=false; try{ map&&map.invalidateSize(); }catch(e){} }
+}
+function cancelCoordPick(){
+  endCoordPick();
+  if(ep.open){ $('#epOverlay').hidden=false; try{ epCoordUi(); }catch(e){} }
+}
+function restoreOrigGps(){
+  if(ep.origLat==null) return;
+  if($('#epLat')) $('#epLat').value=(+ep.origLat).toFixed(6);
+  if($('#epLng')) $('#epLng').value=(+ep.origLng).toFixed(6);
+  epCoordUi();
 }
 function postJson(body){
   var ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
@@ -1859,10 +2051,11 @@ function postJson(body){
     return d;
   }, function(err){ if(to) clearTimeout(to); throw err; });
 }
-function patchSheetStop(tripId, stopId, stop){
+function patchSheetStop(tripId, stopId, stop, distanceKm){
   var found=false;
   for(var i=0;i<SHEET.items.length;i++){
     var it=SHEET.items[i]; if(String(it.tripId||'')!==String(tripId)) continue;
+    if(distanceKm!=null && isFinite(+distanceKm)) it.distanceKm=+distanceKm;
     var arr=Array.isArray(it.stops)?it.stops:null; if(!arr) continue;
     for(var j=0;j<arr.length;j++){
       if(arr[j] && String(arr[j].id)===String(stopId)){
@@ -1870,6 +2063,22 @@ function patchSheetStop(tripId, stopId, stop){
         for(var k2 in stop) if(Object.prototype.hasOwnProperty.call(stop,k2)) merged[k2]=stop[k2];
         arr[j]=merged; found=true; break;
       }
+    }
+  }
+  /* 정규화된 SHEET.trips 도 같이 갱신 → 저장 직후 핀·동선·이동거리(km) 재계산에 바로 반영 */
+  var keys=['building','memo','courseKo','courseEn','issueKo','issueEn','remarkKo','remarkEn','srcLang','edited','editedAt','origCourse','placeKo','memoEdited','origMemo','photo','photoFileId','coordEdited','coordEditedAt'];
+  for(var a=0;a<SHEET.trips.length;a++){
+    var tr=SHEET.trips[a]; if(String(tr.id)!==String(tripId)) continue;
+    if(distanceKm!=null && isFinite(+distanceKm)) tr.distanceKm=+distanceKm;
+    var sts=Array.isArray(tr.stops)?tr.stops:[];
+    for(var b=0;b<sts.length;b++){
+      var s2=sts[b]; if(!s2 || String(s2.id)!==String(stopId)) continue;
+      for(var q=0;q<keys.length;q++){ var kk=keys[q]; if(stop && stop[kk]!==undefined) s2[kk]=stop[kk]; }
+      if(stop && stop.lat!=null && isFinite(+stop.lat)) s2.lat=+stop.lat;
+      if(stop && stop.lng!=null && isFinite(+stop.lng)) s2.lng=+stop.lng;
+      if(stop && stop.origLat!=null && isFinite(+stop.origLat)) s2.origLat=+stop.origLat;
+      if(stop && stop.origLng!=null && isFinite(+stop.origLng)) s2.origLng=+stop.origLng;
+      found=true;
     }
   }
   return found;
@@ -1890,7 +2099,7 @@ function patchLocalStoreStart(tripId, place, placeKo){
   if(n) try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
   return n;
 }
-function patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged){
+function patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged, coord){
   var cv=localCourseVals(place, placeKo), n=0;
   for(var d in store.days){
     var trs=(store.days[d]&&store.days[d].trips)||[];
@@ -1909,6 +2118,10 @@ function patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged){
           var gen=(md==='bn' && trGlossaryText(memo,'en').hit) ? trGlossaryText(memo,'en').text : memo;
           st.issueKo=(md==='ko')? memo : gko; st.issueEn=(md==='en')? memo : gen; st.memoEdited=true;
         }
+        if(coord && isFinite(+coord.lat) && isFinite(+coord.lng)){
+          if(!st.coordEdited){ st.origLat=(st.lat!=null && isFinite(+st.lat))? +st.lat : null; st.origLng=(st.lng!=null && isFinite(+st.lng))? +st.lng : null; }
+          st.lat=+(+coord.lat).toFixed(6); st.lng=+(+coord.lng).toFixed(6); st.coordEdited=true; st.coordEditedAt=new Date().toISOString();
+        }
         n++;
       }
     }
@@ -1916,7 +2129,7 @@ function patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged){
   if(n) try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
   return n;
 }
-function legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done, fail){
+function legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done, fail, coord){
   var rawStop=null, rawTrip=null;
   for(var i=0;i<SHEET.items.length;i++){
     var it=SHEET.items[i]; if(String(it.tripId||'')!==String(tripId)) continue;
@@ -1928,6 +2141,7 @@ function legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done,
   ['id','ts','t','zone','building','type','status','memo','remark','lat','lng','durMin','photo','photoFileId'].forEach(function(k){ if(rawStop[k]!==undefined && rawStop[k]!==null) payload[k]=rawStop[k]; });
   payload.building=place;
   if(memoChanged) payload.memo=memo;
+  if(coord){ payload.lat=coord.lat; payload.lng=coord.lng; }
   var item={ id:'edit_'+stopId+'_'+Date.now(), kind:'stop', tripId:tripId, date:(rawTrip&&rawTrip.date)||state.date, ts:payload.ts||Date.now(), t:payload.t||'', payload:{ stop:payload, distanceKm:(rawTrip&&rawTrip.distanceKm!=null)? rawTrip.distanceKm : 0 } };
   /* 구버전 Code.gs(updateStopPlace 없음) 폴백 — vehicleSync 로 같은 stop.id 를 덮어쓰고 나머지 필드·사진·좌표·거리 보존.
      구버전은 자동 번역만 하므로 edited 표시·한국어 표시명은 새 Code.gs 배포 후에 유지된다. */
@@ -1952,11 +2166,23 @@ function submitPlaceEdit(){
   var tripId=ep.tripId, stopId=ep.stopId, isStart=(ep.kind==='start');
   var tr=findTripById(tripId); if(!tr){ epShowErr(T('epNotFound')); return; }
   if(typeof navigator!=='undefined' && navigator.onLine===false){ epShowErr(T('epOffline')); return; }
-  var memoChanged=false, memo='';
+  var memoChanged=false, memo='', coord=null;
   if(!isStart){
     var ctx=findStopContext(stopId); if(!ctx){ epShowErr(T('epStopNotFound')); return; }
     memo=String($('#epMemo').value||'').trim();
     memoChanged=(memo!==String(ctx.stop.memo||'').trim());
+    /* 📍 핀 좌표 — 입력값이 있으면 검증하고, 실제로 바뀌었을 때만 전송 */
+    var latS=String($('#epLat').value||'').trim(), lngS=String($('#epLng').value||'').trim();
+    if(latS || lngS){
+      var latN=Number(latS), lngN=Number(lngS);
+      if(!latS || !lngS || !isFinite(latN) || !isFinite(lngN) || latN<-90 || latN>90 || lngN<-180 || lngN>180){
+        epShowErr(T('epCoordBad')); try{ $('#epLat').focus(); }catch(e){} return;
+      }
+      var curLat=(ep.curLat!=null)? ep.curLat : (+ctx.stop.lat), curLng=(ep.curLng!=null)? ep.curLng : (+ctx.stop.lng);
+      if(!isFinite(curLat) || !isFinite(curLng) || Math.abs(latN-curLat)>1e-7 || Math.abs(lngN-curLng)>1e-7){
+        coord={ lat:Math.round(latN*1e6)/1e6, lng:Math.round(lngN*1e6)/1e6 };
+      }
+    }
   }
   ep.saving=true; epShowErr('');
   var btn=$('#epSave'); btn.disabled=true; btn.textContent=T('epSaving');
@@ -1970,9 +2196,9 @@ function submitPlaceEdit(){
   }
   if(!isSheetTrip(tr)){
     if(isStart) patchLocalStoreStart(tripId, place, placeKo);
-    else patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged);
+    else patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged, coord);
     done(); closePlaceEditor(); render();
-    toast(T(isStart?'epSavedStart':'epSaved'));
+    toast(T(coord? 'epSavedCoord' : (isStart?'epSavedStart':'epSaved')));
     return;
   }
   if(isStart){
@@ -1990,15 +2216,17 @@ function submitPlaceEdit(){
     }, function(err){ fail(String((err && err.message) || err || 'network')); });
     return;
   }
-  postJson({ action:'updateStopPlace', tripId:tripId, stopId:stopId, place:place, placeKo:placeKo, memo:memo, memoChanged:memoChanged }).then(function(d){
+  var body={ action:'updateStopPlace', tripId:tripId, stopId:stopId, place:place, placeKo:placeKo, memo:memo, memoChanged:memoChanged };
+  if(coord){ body.lat=coord.lat; body.lng=coord.lng; }
+  postJson(body).then(function(d){
     if(d && d.ok===true && d.saved===true && d.stop){
-      patchSheetStop(tripId, stopId, d.stop);
+      patchSheetStop(tripId, stopId, d.stop, (d.distanceKm!=null? d.distanceKm : null));
       done(); closePlaceEditor(); render();
-      toast(T('epSaved'));
+      toast(T(coord? 'epSavedCoord' : 'epSaved'));
       fetchSheet();
       return;
     }
-    if(d && d.error==='unknown action'){ legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done, fail); return; }
+    if(d && d.error==='unknown action'){ legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done, fail, coord); return; }
     if(d && d.error==='not_found'){ fail(d.message||d.error, 'not_found'); return; }
     if(d && d.error==='stop_not_found'){ fail(d.message||d.error, 'stop_not_found'); return; }
     fail((d && (d.message||d.error)) || 'error');
@@ -2038,7 +2266,8 @@ function renderDetail(s, model){
     + '<div class="dc-row span2"><span>'+esc(T('dcMgmt'))+'</span><b>'+esc(mg||'—')+'</b></div>'
     + '<div class="dc-row span2 memo"><span>'+esc(T('dcMemo'))+'</span><p>'+esc(dci.val||'—')+trBadgeHtml(dci)+'</p>'+(dci.badge&&dci.raw?'<small class="tr-orig" title="'+esc(dci.raw)+'">'+esc(T('trOrig'))+' · '+(dci.edited?'Issue ':'')+esc(dci.raw)+'</small>':'')+'</div>'
     + '<div class="dc-row span2 memo"><span>'+esc(T('dcRemark'))+'</span><p>'+esc(dcr.val||'—')+trBadgeHtml(dcr)+'</p>'+(dcr.badge&&dcr.raw?'<small class="tr-orig" title="'+esc(dcr.raw)+'">'+esc(T('trOrig'))+' · '+(dcr.edited?'Remark ':'')+esc(dcr.raw)+'</small>':'')+'</div>'
-    + '<div class="dc-row span2"><span>'+esc(T('dcGps'))+'</span><b>'+(+lat).toFixed(5)+', '+(+lng).toFixed(5)+'</b></div>'
+    + '<div class="dc-row span2"><span>'+esc(T('dcGps'))+'</span><b>'+(+lat).toFixed(5)+', '+(+lng).toFixed(5)+(st.coordEdited? ' <span class="dc-coord-badge">'+esc(T('coordEdited'))+'</span>' : '')+'</b>'
+    + ((st.coordEdited && st.origLat!=null && st.origLng!=null)? '<small class="dc-orig-coord">'+esc(T('epOrigGps'))+' '+(+st.origLat).toFixed(5)+', '+(+st.origLng).toFixed(5)+'</small>' : '')+'</div>'
     + '<div class="dc-row span2" style="display:block">'+gmLinkHtml(lat,lng,'gm-link')+'</div>'
     + '</div></div></div>';
   dc.hidden=false;
@@ -2490,6 +2719,17 @@ function bind(){
   $('#epOverlay').addEventListener('click', function(e){ if(e.target===this) closePlaceEditor(); });
   $('#epOverlay').addEventListener('keydown', function(e){ if(e.key==='Escape' && ep.open && !lb.open){ e.stopPropagation(); closePlaceEditor(); } });
   $('#epCur').addEventListener('click', function(e){ var b=e.target.closest ? e.target.closest('[data-ep-photo]') : null; if(b){ e.preventDefault(); openPhotoLightbox(b.getAttribute('data-ep-photo')); } });
+  /* 📍 지도에서 핀 위치 지정 */
+  if($('#epPickMap')) $('#epPickMap').addEventListener('click', startCoordPick);
+  if($('#epRestoreGps')) $('#epRestoreGps').addEventListener('click', restoreOrigGps);
+  if($('#epLat')) $('#epLat').addEventListener('input', epCoordUi);
+  if($('#epLng')) $('#epLng').addEventListener('input', epCoordUi);
+  if($('#cpOk')) $('#cpOk').addEventListener('click', okCoordPick);
+  if($('#cpCancel')) $('#cpCancel').addEventListener('click', cancelCoordPick);
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape' || !epPick.active) return;
+    e.preventDefault(); e.stopPropagation(); cancelCoordPick();
+  }, true);
   document.addEventListener('error', function(e){
     var t=e.target; if(!t || t.tagName!=='IMG') return;
     if(t.id==='phImg'){ t.hidden=true; var pe=$('#phErr'); if(pe) pe.classList.add('on'); return; }
