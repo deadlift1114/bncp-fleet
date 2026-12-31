@@ -172,6 +172,15 @@ input,select,textarea{font:inherit;color:inherit}
 .tl-item img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}
 .tl-empty{font-size:12px;font-weight:700;color:#8a96a8;padding:4px 2px}
 
+/* ---------- 관리자 장소·메모 수정 표시 (index.html 수정분 자동 반영) ---------- */
+.adm-badge{display:inline-block;vertical-align:middle;font-size:10px;font-weight:900;line-height:1.35;border-radius:999px;padding:1px 7px;background:#e9f7ef;color:#17784a;border:1px solid #b6e0c8;white-space:nowrap;max-width:100%;letter-spacing:0}
+.tl-m b.adm-ed{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.4}
+.tl-m small.adm-ed-in{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
+.tl-m small.adm-orig{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:10.5px;color:#8a96a8;font-weight:700;line-height:1.4}
+.adm-orig-in{font-size:11px;color:#8a96a8;font-weight:700;overflow-wrap:anywhere}
+button.syncp{cursor:pointer;border:0;font:inherit;font-size:12px;font-weight:700;line-height:1.35;color:#fff}
+button.syncp.busy{opacity:.72}
+
 /* ---------- auto GPS card ---------- */
 .auto-card{padding:12px 12px;display:flex;flex-direction:column;gap:9px}
 .switch-row{display:flex;align-items:center;gap:10px}
@@ -224,6 +233,7 @@ input.switch:checked::after{left:25px}
     <div class="top-pills">
       <div class="state" id="statePill"><i></i><span id="stateTxt">—</span></div>
       <div class="net" id="netPill"><i></i><span id="netTxt">—</span></div>
+      <button type="button" class="net syncp" id="adminSyncPill" aria-label="Check admin edits"><span id="adminSyncTxt">☁️ …</span></button>
     </div>
   </div>
 </header>
@@ -624,6 +634,8 @@ en:{
   preset_forklift_0:'Pallet moving', preset_forklift_1:'Warehouse loading / unloading', preset_forklift_2:'Material loading / unloading',
   preset_other_0:'Material transport', preset_other_1:'Emergency support', preset_other_2:'Site inspection trip',
   stopOngoing:'ongoing', minTxt:'min', startWord:'Start', endWord:'End',
+  editedBadge:'Edited by admin', editedWas:'Before',
+  syncCheck:'☁️ Check admin edits', syncChecking:'☁️ Checking…', syncDone:'☁️ Synced {t}', syncToast:'Admin edits applied ({n})', syncFail:'Could not check updates — try again later',
   foot:'Records are saved on this phone and sent to Google Sheets (queued when offline) — shown in index.html.'
 },
 bn:{
@@ -688,6 +700,8 @@ bn:{
   preset_forklift_0:'প্যালেট পরিবহন', preset_forklift_1:'গুদাম লোড·আনলোড', preset_forklift_2:'মালামাল লোড·আনলোড',
   preset_other_0:'মালামাল পরিবহন', preset_other_1:'জরুরি সহায়তা', preset_other_2:'সাইট পরিদর্শন ভ্রমণ',
   stopOngoing:'চলমান', minTxt:'মিনিট', startWord:'শুরু', endWord:'শেষ',
+  editedBadge:'অ্যাডমিন সংশোধিত', editedWas:'আগে',
+  syncCheck:'☁️ অ্যাডমিন সংশোধন', syncChecking:'☁️ দেখা হচ্ছে…', syncDone:'☁️ সিঙ্ক {t}', syncToast:'অ্যাডমিন সংশোধন প্রয়োগ হয়েছে ({n})', syncFail:'আপডেট দেখা যায়নি — পরে আবার চেষ্টা করুন',
   foot:'রেকর্ড এই ফোনে সেভ হয় ও Google Sheets-এ পাঠানো হয় (অফলাইনে কিউতে থাকে) — index.html-এ দেখা যায়।'
 },
 kr:{
@@ -752,6 +766,8 @@ kr:{
   preset_forklift_0:'팔레트 운반', preset_forklift_1:'창고 입출고', preset_forklift_2:'자재 상하차',
   preset_other_0:'자재 운반', preset_other_1:'긴급 지원', preset_other_2:'현장 점검 이동',
   stopOngoing:'진행 중', minTxt:'분', startWord:'출발', endWord:'종료',
+  editedBadge:'관리자 수정됨', editedWas:'원문',
+  syncCheck:'☁️ 관리자 수정 확인', syncChecking:'☁️ 확인 중…', syncDone:'☁️ {t} 동기화됨', syncToast:'관리자 수정 {n}건 반영됨', syncFail:'업데이트 확인 실패 — 잠시 후 다시 시도',
   foot:'기록은 이 폰에 저장되고 Google 시트로 전송됩니다(오프라인 시 대기함 보관) — index.html에 합산.'
 }
 };
@@ -1012,6 +1028,213 @@ function renderOffline(){
   }
   var bs=$('#btnSync'); if(bs){ bs.disabled = !n || syncBusy || !on; }
 }
+
+/* =========================================================
+ *  관리자 장소·메모 수정 자동 반영 (2026-12-31)
+ *  관리자가 index.html 타임라인에서 고친 장소(출발 · 각 스톱)와 작업 메모를
+ *  GET ?action=listTrips (읽기 전용)로 받아 이 폰의 기록 화면에 그대로 보여 준다.
+ *  · 사진 · GPS 좌표 · 시각 · 진행 상태 · 오프라인 대기함은 절대 건드리지 않는다.
+ *  · 저장은 표시용 짧은 텍스트(장소명 · 한국어/영어 표시명 · 메모 · 원문)만
+ *    — photoUrl · base64 · stops 전체 배열은 localStorage 에 저장하지 않는다(Storage error 방지).
+ * ========================================================= */
+var ADMIN_SYNC_KEY='bncp.vehicleAdminSync.v1';
+var ADMIN_SYNC_TIMEOUT=12000;
+var ADMIN_SYNC_DATES_MAX=3;
+var ADMIN_SYNC_MIN_GAP=15000;     /* 이 시간 안에 이미 받았으면 건너뜀 */
+var ADMIN_SYNC_POLL=180000;       /* 화면이 켜져 있는 동안 3분마다 확인 */
+var adminSyncBusy=false, adminSyncAt=0, adminSyncFail=false, adminSyncSeq=0, adminSyncPollTimer=null, adminSyncThisPage=false;
+var adminSeen={};                 /* 'tripId|stopId' (출발은 'tripId|@start') → 표시용 수정값 */
+function admClip(s,n){ s=String(s==null?'':s).replace(/\s+/g,' ').trim(); return s.length>n ? s.slice(0,n) : s; }
+function isArr(v){ return Object.prototype.toString.call(v)==='[object Array]'; }
+function loadAdminSeen(){
+  try{
+    var raw=localStorage.getItem(ADMIN_SYNC_KEY); if(!raw) return {m:{},at:0};
+    var o=JSON.parse(raw); if(!o||typeof o!=='object'||!o.m||typeof o.m!=='object') return {m:{},at:0};
+    return {m:o.m, at:+o.at||0};
+  }catch(e){ return {m:{},at:0}; }
+}
+var adminStore=loadAdminSeen();
+adminSeen=adminStore.m||{};
+adminSyncAt=adminStore.at||0;
+
+/* 서버 stop → 표시용 수정값(관리자가 장소나 메모를 고친 경우에만) */
+function adminEntryForStop(st){
+  if(!st) return null;
+  var e=null;
+  if(st.edited && admClip(st.building,80)){
+    e={}; e.p=admClip(st.building,80); e.pk=admClip(st.courseKo,120); e.pe=admClip(st.courseEn,120); e.o=admClip(st.origCourse,80);
+  }
+  if(st.memoEdited){
+    e=e||{}; e.m=admClip(st.memo,200); e.mk=admClip(st.issueKo,200); e.me=admClip(st.issueEn,200); e.om=admClip(st.origMemo,200);
+  }
+  if(!e) return null;
+  e.at=admClip(st.editedAt,30);
+  return e;
+}
+/* 서버 trip → 출발 장소 표시값(관리자가 출발 장소를 고친 경우에만) */
+function adminEntryForStart(it){
+  var p=admClip(it && it.startPlace,80);
+  if(!p) return null;
+  return { p:p, pk:admClip(it.startPlaceKo,120), pe:admClip(it.startPlaceEn,120), at:admClip(it.updatedAt,30) };
+}
+function sameAdm(a,b){ try{ return JSON.stringify(a||null)===JSON.stringify(b||null); }catch(e){ return false; } }
+
+/* 수정값을 이 폰의 기록에 붙인다(표시 전용 필드 adm · admStart 만). 바뀐 항목 수를 돌려준다. */
+function mergeAdminIntoStore(seen, dates){
+  var changed=0;
+  for(var d in store.days){
+    var trs=(store.days[d]&&store.days[d].trips)||[];
+    for(var i=0;i<trs.length;i++){
+      var tr=trs[i]; if(!tr||!tr.id) continue;
+      if(!dates[d] && !dates[String(tr.date||'')]) continue;
+      var sk=tr.id+'|@start';
+      if(seen[sk]){ if(!sameAdm(tr.admStart,seen[sk])){ tr.admStart=seen[sk]; changed++; } }
+      else if(tr.admStart){ delete tr.admStart; changed++; }
+      var sts=isArr(tr.stops)? tr.stops : [];
+      for(var j=0;j<sts.length;j++){
+        var st=sts[j]; if(!st||!st.id) continue;
+        var k=tr.id+'|'+st.id;
+        if(seen[k]){ if(!sameAdm(st.adm,seen[k])){ st.adm=seen[k]; changed++; } }
+        else if(st.adm){ delete st.adm; changed++; }
+      }
+    }
+  }
+  return changed;
+}
+function localAdmCount(){
+  var n=0;
+  for(var d in store.days){
+    var trs=(store.days[d]&&store.days[d].trips)||[];
+    for(var i=0;i<trs.length;i++){
+      var tr=trs[i]; if(!tr) continue;
+      if(tr.admStart) n++;
+      var sts=isArr(tr.stops)? tr.stops : [];
+      for(var j=0;j<sts.length;j++){ if(sts[j]&&sts[j].adm) n++; }
+    }
+  }
+  return n;
+}
+/* 이 폰에 있는 기록에 해당하는 항목만 짧게 남긴다(다음에 오프라인으로 열어도 표시) */
+function saveAdminSeen(){
+  try{
+    var ids={};
+    for(var d in store.days){ var trs=(store.days[d]&&store.days[d].trips)||[]; for(var i=0;i<trs.length;i++){ if(trs[i]&&trs[i].id) ids[String(trs[i].id)]=1; } }
+    var out={}, n=0;
+    for(var k in adminSeen){
+      if(!Object.prototype.hasOwnProperty.call(adminSeen,k)) continue;
+      if(!ids[k.split('|')[0]]) continue;
+      out[k]=adminSeen[k];
+      if(++n>=200) break;
+    }
+    localStorage.setItem(ADMIN_SYNC_KEY, JSON.stringify({v:1, at:adminSyncAt, m:out}));
+    return true;
+  }catch(e){ return false; }
+}
+/* 확인할 날짜: 오늘 + 이 폰 기록의 최근 날짜(자정을 넘겨 시작한 운행 대비, 최대 3일) */
+function adminSyncDates(){
+  var out=[storeToday()], cands=[];
+  for(var d in store.days){
+    var trs=(store.days[d]&&store.days[d].trips)||[];
+    for(var i=0;i<trs.length;i++){ var dt=String((trs[i]&&trs[i].date)||d||''); if(/^\d{4}-\d{2}-\d{2}$/.test(dt) && cands.indexOf(dt)<0) cands.push(dt); }
+  }
+  cands.sort().reverse();
+  for(var k=0;k<cands.length && out.length<ADMIN_SYNC_DATES_MAX;k++){ if(out.indexOf(cands[k])<0) out.push(cands[k]); }
+  return out;
+}
+function fetchAdminItems(dateStr){
+  if(!SYNC_ENDPOINT) return Promise.resolve(null);
+  var ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
+  var to=ctrl? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ADMIN_SYNC_TIMEOUT) : null;
+  var opts={ method:'GET', cache:'no-store' };
+  if(ctrl) opts.signal=ctrl.signal;
+  var url=SYNC_ENDPOINT+'?action=listTrips&date='+encodeURIComponent(dateStr)+'&_='+Date.now();
+  return fetch(url, opts).then(function(r){
+    if(to) clearTimeout(to);
+    if(!(r && r.ok)) return null;
+    return r.text();
+  }).then(function(txt){
+    if(txt==null) return null;
+    var d=null; try{ d=JSON.parse(txt); }catch(e){ return null; }
+    if(!d || d.ok!==true || !isArr(d.items)) return null;
+    return { date:dateStr, items:d.items };
+  }).catch(function(){ if(to) clearTimeout(to); return null; });
+}
+function renderSyncPill(){
+  var el=$('#adminSyncTxt'), pill=$('#adminSyncPill'); if(!el) return;
+  if(pill) pill.classList.toggle('busy', !!adminSyncBusy);
+  var n=localAdmCount();
+  if(adminSyncBusy){ el.textContent=T('syncChecking'); if(pill) pill.title=T('syncChecking'); return; }
+  if(adminSyncAt && !adminSyncFail) el.textContent=T('syncDone',{t:bTime(adminSyncAt)}) + (n? ' · '+n : '');
+  else el.textContent=T('syncCheck');
+  if(pill) pill.title = adminSyncFail ? T('syncFail') : (n? T('syncToast',{n:n}) : T('syncCheck'));
+}
+/* 관리자 수정값 받아오기 — 실패해도 화면·기록은 그대로 (조용히 다음에 재시도) */
+function adminSync(force, opts){
+  if(adminSyncBusy) return Promise.resolve(false);
+  /* 이 화면을 열 때(첫 확인)는 항상 확인하고, 그 뒤에만 최소 간격을 둔다 */
+  if(!force && adminSyncThisPage && adminSyncAt && (Date.now()-adminSyncAt)<ADMIN_SYNC_MIN_GAP) return Promise.resolve(false);
+  adminSyncThisPage=true;
+  if(typeof navigator!=='undefined' && navigator.onLine===false){ adminSyncFail=true; renderSyncPill(); return Promise.resolve(false); }
+  adminSyncBusy=true; adminSyncFail=false; renderSyncPill();
+  var seq=++adminSyncSeq;
+  var acc=[];
+  var chain=Promise.resolve();
+  adminSyncDates().forEach(function(dt){
+    chain=chain.then(function(){
+      if(seq!==adminSyncSeq) return;
+      return fetchAdminItems(dt).then(function(r){ if(r) acc.push(r); });
+    });
+  });
+  return chain.then(function(){
+    if(seq!==adminSyncSeq){ adminSyncBusy=false; return false; }
+    adminSyncBusy=false;
+    if(!acc.length){ adminSyncFail=true; renderSyncPill(); return false; }
+    var seen={}, dates={};
+    acc.forEach(function(f){
+      dates[f.date]=1;
+      (f.items||[]).forEach(function(it){
+        if(!it||!it.tripId) return;
+        var tid=String(it.tripId);
+        var se=adminEntryForStart(it); if(se) seen[tid+'|@start']=se;
+        (isArr(it.stops)? it.stops : []).forEach(function(st){
+          if(!st||!st.id) return;
+          var e=adminEntryForStop(st); if(e) seen[tid+'|'+String(st.id)]=e;
+        });
+      });
+    });
+    var changed=mergeAdminIntoStore(seen, dates);
+    adminSeen=seen;
+    adminSyncAt=Date.now();
+    saveAdminSeen();
+    try{ saveStore(); }catch(e){}      /* 수정 표시값도 이 폰에 남긴다(작은 텍스트만) */
+    try{ render(); }catch(e){}
+    renderSyncPill();
+    if(changed && !(opts && opts.silent)) toast(T('syncToast',{n:changed}));
+    return true;
+  });
+}
+function startAdminPoll(){
+  if(adminSyncPollTimer) return;
+  adminSyncPollTimer=setInterval(function(){
+    try{
+      if(document.visibilityState && document.visibilityState!=='visible') return;
+      adminSync(false);
+    }catch(e){}
+  }, ADMIN_SYNC_POLL);
+}
+
+/* ---------- 관리자 수정값 표시 도우미 (KR=한국어 표시명 / EN·BN=영어 표시명, 없으면 원문) ---------- */
+function admText(a, which){
+  if(!a) return '';
+  var lk=(lang==='kr')? 'ko' : 'en';
+  if(which==='p'){
+    var ko=String(a.pk||'').trim(), en=String(a.pe||'').trim(), raw=String(a.p||'').trim();
+    return lk==='ko' ? (ko||raw) : (en||ko||raw);
+  }
+  var mk=String(a.mk||'').trim(), me=String(a.me||'').trim(), mraw=String(a.m||'').trim();
+  return lk==='ko' ? (mk||mraw) : (me||mk||mraw);
+}
+function admBadgeHtml(){ return '<span class="adm-badge">'+esc(T('editedBadge'))+'</span>'; }
 function downloadText(name, text, mime){
   try{
     var blob=new Blob([text],{type:mime||'text/plain;charset=utf-8'}); var a=document.createElement('a');
@@ -1293,11 +1516,41 @@ function stopRowHtml(st, idx){
   var photo= st.photo? '<img src="'+esc(st.photo)+'" alt="">' : '';
   var dur = st.durMin==null? T('stopOngoing') : (Math.round(st.durMin)+' '+T('minTxt'));
   var label=T('stopLabel',{n:idx+1});
-  var memoLine=esc(st.memo||'—')+(st.remark? ' · <span class="tl-rk">'+esc(st.remark)+'</span>' : '');
+  var a=st.adm||null;
+  var placeShown=String(st.building||zoneName(st.zone)||'').trim();
+  var titleHtml, placeOrig='';
+  if(a && a.p){
+    var disp=admText(a,'p');
+    titleHtml='<b class="adm-ed">'+esc(label)+' · '+esc(disp)+' '+admBadgeHtml()+'</b>';
+    var o=String(a.o||'').trim();
+    if(o && o!==disp) placeOrig='<small class="adm-orig">'+esc(T('editedWas'))+' · '+esc(o)+'</small>';
+  } else {
+    titleHtml='<b>'+esc(label)+' · '+esc(placeShown)+'</b>';
+  }
+  var memoHtml;
+  if(a && a.m){
+    memoHtml='<small class="adm-ed-in">'+esc(admText(a,'m')||'—')+' '+admBadgeHtml()+'</small>';
+    var om=String(a.om||'').trim();
+    var rk=st.remark? ' · <span class="tl-rk">'+esc(st.remark)+'</span>' : '';
+    if(om) memoHtml+='<small class="adm-orig">'+esc(T('editedWas'))+' · '+esc(om)+rk+'</small>';
+    else if(rk) memoHtml+='<small class="adm-orig">'+rk.replace(' · ','')+'</small>';
+  } else {
+    memoHtml='<small>'+esc(st.memo||'—')+(st.remark? ' · <span class="tl-rk">'+esc(st.remark)+'</span>' : '')+'</small>';
+  }
   return '<li class="tl-item"><span class="tl-t">'+esc(st.t)+'</span>'
-    + '<div class="tl-m"><b>'+esc(label)+' · '+esc(st.building||zoneName(st.zone))+'</b>'
-    + '<small>'+memoLine+'</small></div>'
+    + '<div class="tl-m">'+titleHtml+placeOrig+memoHtml+'</div>'
     + '<span class="tl-d">'+esc(dur)+'</span>'+photo+'</li>';
+}
+/* 출발 장소 — 관리자가 고쳤으면 수정값 + 배지, 원래 구역은 작게 병기 */
+function startPlaceHtml(tr){
+  var base=zoneName(tr.start.zone);
+  var a=tr.admStart||null;
+  if(a && a.p){
+    var disp=admText(a,'p');
+    var orig=String(a.o||'').trim()||base;
+    return esc(disp)+' '+admBadgeHtml()+(orig && orig!==disp? ' <span class="adm-orig-in">'+esc(T('editedWas'))+' · '+esc(orig)+'</span>' : '');
+  }
+  return esc(base);
 }
 function renderSummary(trip){
   var km=tripKm(trip);
@@ -1339,7 +1592,7 @@ function render(){
   }
   if(ph!=='idle'){
     var t1= ph==='running'?cur:endedTrip;
-    $('#sum1').innerHTML='<b>'+esc(t1.worker)+'</b> · '+esc(vehicleLabel(t1))+' · '+esc(vtypeLine(t1))+' · '+esc(T('startWord'))+' '+esc(t1.start.t)+' · '+esc(zoneName(t1.start.zone));
+    $('#sum1').innerHTML='<b>'+esc(t1.worker)+'</b> · '+esc(vehicleLabel(t1))+' · '+esc(vtypeLine(t1))+' · '+esc(T('startWord'))+' '+esc(t1.start.t)+' · '+startPlaceHtml(t1);
   }
   $('#btnStart').disabled = ph!=='idle' || !$('#chkConsent').checked;
   $('#autoCard').hidden = ph!=='running';
@@ -1370,7 +1623,7 @@ function render(){
   $('#chkAuto').checked=!!autoOn;
   var simRow=$('#simRow'); if(simRow) simRow.hidden = !SIM_ALLOWED;
   $('#chkSim').checked = SIM_ALLOWED && !!simOn;
-  renderVTypeUI(); renderWorkPresets(); renderRemarkChips(); renderPhoto(); renderOffline();
+  renderVTypeUI(); renderWorkPresets(); renderRemarkChips(); renderPhoto(); renderOffline(); renderSyncPill();
 }
 
 /* ---------- GPS 측정 ---------- */
@@ -1700,7 +1953,11 @@ function bind(){
   $('#btnSync').addEventListener('click', function(){ flushQueue(true); });
   $('#btnExpJson').addEventListener('click', exportOfflineJson);
   $('#btnExpCsv').addEventListener('click', exportOfflineCsv);
-  window.addEventListener('online', function(){ renderOffline(); var n=pendingCount(); if(n) toast(T('offOnlineToast',{n:n})); flushQueue(true); });
+  window.addEventListener('online', function(){ renderOffline(); var n=pendingCount(); if(n) toast(T('offOnlineToast',{n:n})); flushQueue(true); adminSync(true); });
+  /* 관리자 수정 수동 확인 · 화면 복귀 시 자동 확인(다른 앱 갔다 왔을 때 최신 수정 노출) */
+  if($('#adminSyncPill')) $('#adminSyncPill').addEventListener('click', function(){ adminSync(true); });
+  document.addEventListener('visibilitychange', function(){ try{ if(document.visibilityState==='visible'){ renderSyncPill(); adminSync(true); } }catch(e){} });
+  window.addEventListener('focus', function(){ try{ adminSync(false); }catch(e){} });
   window.addEventListener('offline', function(){ renderOffline(); toast(T('offOfflineGo')); });
   window.addEventListener('storage', function(e){ if(e.key===STORE_KEY){ store=loadStore(); render(); } });
 }
@@ -1736,8 +1993,16 @@ function init(){
   bind();
   render();
   if(pref.sim) savePref();   /* 예전에 저장된 sim:true 값 정리 */
+  /* 지난번 받아 둔 관리자 수정값(작은 텍스트)을 먼저 붙여 두면 네트워크가 늦어도 바로 보인다 */
+  try{
+    var allDates={}; for(var dd in store.days) allDates[dd]=1;
+    if(mergeAdminIntoStore(adminSeen, allDates)){ saveStore(); render(); }
+  }catch(e){}
   compactStoreOnLoad();      /* 과거 사진·오래된 날짜 정리 + 예전 큰 사진을 썸네일로 축소 */
   if(isOnline() && pendingCount()) flushQueue(false);
+  renderSyncPill();
+  adminSync(false, {silent:true});   /* 앱 시작 시 관리자 수정값 자동 확인 */
+  startAdminPoll();                  /* 화면이 켜져 있는 동안 3분마다 확인 */
   if(cur && autoOn) startAuto();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
