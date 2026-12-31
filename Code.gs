@@ -10,6 +10,16 @@
  *   POST { action:'deleteTrip', tripId }     → VehicleTrips 시트에서 tripId 일치 행 1개 삭제
  *        성공 { ok:true, deleted:true, tripId } · 없음 { ok:false, error:'not_found', message:'Trip not found' }
  *
+ * 관리자 코스 장소 수정 (2026-12-31 추가 · 행 유지 · 지정 필드만 수정 · 나머지 필드/사진/좌표/시각 보존)
+ *   POST { action:'updateStopPlace', tripId, stopId, place, placeKo?, memo?, memoChanged? }
+ *        → 해당 stop 의 장소(building=place) 와 표시명(courseKo=placeKo||번역, courseEn=번역),
+ *          메모를 바꾼 경우에만 memo 와 issueKo/issueEn 을 갱신. edited:true · editedAt · origCourse · placeKo 저장.
+ *        성공 { ok:true, saved:true, tripId, stopId, stop } · 없음 { ok:false, error:'not_found' | 'stop_not_found' }
+ *   POST { action:'updateStartPlace', tripId, place, placeKo? }
+ *        → trip 의 출발 장소 표시(startPlace · startPlaceKo · startPlaceEn)만 수정. 지도 좌표용 startZone 은 그대로 둔다.
+ *        성공 { ok:true, saved:true, tripId, startPlace, startPlaceKo, startPlaceEn }
+ *   - 시트 열 4개 추가(뒤에): startPlace · startPlaceKo · startPlaceEn · startPlaceKoUser(관리자가 입력한 한국어 표시명) (기존 24열 하위 호환)
+ *
  * 자동 번역 (2026-12-28 추가 · LanguageApp.translate · 무료·API 키 불필요)
  *   - 기존 16개 컬럼은 그대로 두고 뒤에 8개 컬럼을 추가(하위 호환):
  *       remark(원문 비고) · courseKo · courseEn · issueKo · issueEn · remarkKo · remarkEn · srcLang(bn|ko|en|other)
@@ -40,9 +50,11 @@
 var SHEET_TRIPS = 'VehicleTrips';
 var VEHICLE_COLS = ['tripId', 'date', 'worker', 'vehicleNo', 'vehicleMgmtNo', 'vehicleType', 'vehicleSubtype', 'vehicleNote',
   'status', 'startTime', 'startZone', 'endTime', 'endZone', 'distanceKm', 'stopsJson', 'updatedAt',
-  'remark', 'courseKo', 'courseEn', 'issueKo', 'issueEn', 'remarkKo', 'remarkEn', 'srcLang'];
+  'remark', 'courseKo', 'courseEn', 'issueKo', 'issueEn', 'remarkKo', 'remarkEn', 'srcLang',
+  'startPlace', 'startPlaceKo', 'startPlaceEn', 'startPlaceKoUser'];
 var VEHICLE_COLS_LEGACY = 16;                 // 번역 컬럼 추가 전 기존 행 길이 (읽기 하위 호환)
-var VEHICLE_COL = { remark: 16, courseKo: 17, courseEn: 18, issueKo: 19, issueEn: 20, remarkKo: 21, remarkEn: 22, srcLang: 23 };
+var VEHICLE_COL = { remark: 16, courseKo: 17, courseEn: 18, issueKo: 19, issueEn: 20, remarkKo: 21, remarkEn: 22, srcLang: 23,
+  startPlace: 24, startPlaceKo: 25, startPlaceEn: 26, startPlaceKoUser: 27 };
 var VEHICLE_TR_CACHE_TTL = 21600;             // 6시간 — 같은 문구 번역 캐시
 var VEHICLE_BN_RE = /[\u0980-\u09FF]/;
 var VEHICLE_KO_RE = /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/;
@@ -151,6 +163,12 @@ function doPost(e) {
       try { return deleteTrip_(body, d); }
       finally { try { delLock.releaseLock(); } catch (x) {} }
     }
+    if (action === 'updateStopPlace' || action === 'updateStartPlace') {
+      var edLock = LockService.getScriptLock();
+      edLock.waitLock(20000);
+      try { return action === 'updateStopPlace' ? updateStopPlace_(body, d) : updateStartPlace_(body, d); }
+      finally { try { edLock.releaseLock(); } catch (x) {} }
+    }
     if (action !== 'vehicleSync') throw new Error('unknown action');
     var lock = LockService.getScriptLock();
     lock.waitLock(20000);
@@ -199,6 +217,85 @@ function deleteTrip_(body, d) {
   return { deleted: true, tripId: tripId, serverTime: new Date().toISOString() };
 }
 
+/* ---------- 핸들러: 코스(스톱) 장소 수정 (관리자 · 지정 스톱의 장소/메모만 수정, 나머지 필드 보존) ---------- */
+function updateStopPlace_(body, d) {
+  var tripId = clip_(pick_(body, d, 'tripId'), 80);
+  var stopId = clip_(pick_(body, d, 'stopId'), 60);
+  var place = clip_(pick_(body, d, 'place'), 80);
+  var placeKoIn = clip_(pick_(body, d, 'placeKo'), 80);
+  if (!tripId) throw new Error('tripId가 필요합니다.');
+  if (!/^[A-Za-z0-9._:-]+$/.test(tripId)) throw new Error('tripId 형식이 올바르지 않습니다.');
+  if (!stopId) throw new Error('stopId가 필요합니다.');
+  if (!place) throw new Error('장소명을 입력해 주세요.');
+  var memoHas = (body && Object.prototype.hasOwnProperty.call(body, 'memoChanged')) ? !!body.memoChanged
+              : ((body && Object.prototype.hasOwnProperty.call(body, 'memo')) || (d && Object.prototype.hasOwnProperty.call(d, 'memo')));
+  var memoIn = memoHas ? clip_(pick_(body, d, 'memo'), 500) : '';
+  var sh = ensureVehicleTripsSheet_();
+  var row = findRow_(sh, tripId, 1);
+  if (!row) return { ok: false, error: 'not_found', message: 'Trip not found', tripId: tripId, serverTime: new Date().toISOString() };
+  var rec = vehicleRowToTrip_(sh.getRange(row, 1, 1, VEHICLE_COLS.length).getValues()[0]);
+  var idx = -1;
+  for (var i = 0; i < rec.stops.length; i++) {
+    if (rec.stops[i] && String(rec.stops[i].id) === stopId) { idx = i; break; }
+  }
+  if (idx < 0) return { ok: false, error: 'stop_not_found', message: 'Stop not found', tripId: tripId, stopId: stopId, serverTime: new Date().toISOString() };
+  var st = rec.stops[idx];
+  if (!st.edited) st.origCourse = clip_(String(st.building || st.zone || ''), 80);
+  st.building = place;
+  var trC = translateEditedCourse_(place, placeKoIn);
+  st.courseKo = trC.ko;
+  st.courseEn = trC.en;
+  st.placeKo = placeKoIn;
+  st.edited = true;
+  st.editedAt = new Date().toISOString();
+  if (memoHas) {
+    if (!st.memoEdited) st.origMemo = clip_(String(st.memo || ''), 500);
+    st.memo = memoIn;
+    var trI = translateTriplet_(memoIn);
+    st.issueKo = trI.ko;
+    st.issueEn = trI.en;
+    st.memoEdited = true;
+  }
+  /* srcLang 이 비어 있으면 요약 단계가 자동 번역으로 courseKo/En 을 덮어쓰므로 고정해 둔다 */
+  if (!st.srcLang) st.srcLang = detectTextLang_(place) || 'other';
+  rec.updatedAt = new Date().toISOString();
+  try { summarizeTripTranslations_(rec); } catch (trErr) {}
+  writeRow_(sh, row, tripToRow_(rec));
+  return { saved: true, tripId: tripId, stopId: stopId, stop: st, updatedAt: rec.updatedAt, serverTime: rec.updatedAt };
+}
+
+/* ---------- 핸들러: 출발 장소 표시 수정 (지도 좌표용 startZone 은 유지) ---------- */
+function updateStartPlace_(body, d) {
+  var tripId = clip_(pick_(body, d, 'tripId'), 80);
+  var place = clip_(pick_(body, d, 'place'), 80);
+  var placeKoIn = clip_(pick_(body, d, 'placeKo'), 80);
+  if (!tripId) throw new Error('tripId가 필요합니다.');
+  if (!/^[A-Za-z0-9._:-]+$/.test(tripId)) throw new Error('tripId 형식이 올바르지 않습니다.');
+  if (!place) throw new Error('장소명을 입력해 주세요.');
+  var sh = ensureVehicleTripsSheet_();
+  var row = findRow_(sh, tripId, 1);
+  if (!row) return { ok: false, error: 'not_found', message: 'Trip not found', tripId: tripId, serverTime: new Date().toISOString() };
+  var rec = vehicleRowToTrip_(sh.getRange(row, 1, 1, VEHICLE_COLS.length).getValues()[0]);
+  var trC = translateEditedCourse_(place, placeKoIn);
+  rec.startPlace = place;
+  rec.startPlaceKo = trC.ko;
+  rec.startPlaceEn = trC.en;
+  rec.startPlaceKoUser = placeKoIn;
+  rec.updatedAt = new Date().toISOString();
+  writeRow_(sh, row, tripToRow_(rec));
+  return { saved: true, tripId: tripId, startPlace: rec.startPlace, startPlaceKo: rec.startPlaceKo, startPlaceEn: rec.startPlaceEn,
+           startPlaceKoUser: rec.startPlaceKoUser, updatedAt: rec.updatedAt, serverTime: rec.updatedAt };
+}
+
+/* 관리자 수정 장소 → 표시명 { ko, en }. placeKo(관리자가 직접 넣은 한국어)가 있으면 한국어는 그 값을 그대로 쓴다. */
+function translateEditedCourse_(place, placeKoIn) {
+  var p = String(place === null || place === undefined ? '' : place).trim();
+  var koIn = String(placeKoIn === null || placeKoIn === undefined ? '' : placeKoIn).trim();
+  var ko = koIn ? koIn : translateTextTarget_(p, 'ko');
+  var en = translateTextTarget_(p, 'en');
+  return { ko: clip_(ko, 120), en: clip_(en, 120) };
+}
+
 /* ---------- 핸들러: 오프라인 대기함 동기화 (공개 POST · tripId 기준 upsert) ---------- */
 function vehicleSync_(body, d) {
   var item = pick_(body, d, 'item');
@@ -245,7 +342,7 @@ function emptyTrip_(tripId, item) {
   return { tripId: tripId, date: d0, worker: '', vehicleNo: '', vehicleMgmtNo: '', vehicleType: '', vehicleSubtype: '', vehicleNote: '',
            status: 'running', startTime: '', startZone: '', endTime: '', endZone: '', distanceKm: 0, stops: [], updatedAt: '',
            remark: '', courseKo: '', courseEn: '', issueKo: '', issueEn: '', remarkKo: '', remarkEn: '', srcLang: '',
-           endPoint: null };
+           startPlace: '', startPlaceKo: '', startPlaceEn: '', startPlaceKoUser: '', endPoint: null };
 }
 
 function vehicleRowToTrip_(r) {
@@ -284,6 +381,10 @@ function vehicleRowToTrip_(r) {
     remarkKo: vehicleRowText_(r[VEHICLE_COL.remarkKo]),
     remarkEn: vehicleRowText_(r[VEHICLE_COL.remarkEn]),
     srcLang: vehicleRowText_(r[VEHICLE_COL.srcLang]),
+    startPlace: vehicleRowText_(r[VEHICLE_COL.startPlace]),
+    startPlaceKo: vehicleRowText_(r[VEHICLE_COL.startPlaceKo]),
+    startPlaceEn: vehicleRowText_(r[VEHICLE_COL.startPlaceEn]),
+    startPlaceKoUser: vehicleRowText_(r[VEHICLE_COL.startPlaceKoUser]),
     endPoint: null
   };
 }
@@ -293,7 +394,8 @@ function tripToRow_(rec) {
   return [rec.tripId, rec.date, rec.worker, rec.vehicleNo, rec.vehicleMgmtNo, rec.vehicleType, rec.vehicleSubtype, rec.vehicleNote,
           rec.status, rec.startTime, rec.startZone, rec.endTime, rec.endZone, rec.distanceKm, buildStopsJson_(stops), rec.updatedAt,
           rec.remark || '', rec.courseKo || '', rec.courseEn || '', rec.issueKo || '', rec.issueEn || '',
-          rec.remarkKo || '', rec.remarkEn || '', rec.srcLang || ''];
+          rec.remarkKo || '', rec.remarkEn || '', rec.srcLang || '',
+          rec.startPlace || '', rec.startPlaceKo || '', rec.startPlaceEn || '', rec.startPlaceKoUser || ''];
 }
 
 function applyTripStart_(rec, trip, item) {

@@ -316,6 +316,57 @@ body.ph-lock{overflow:hidden}
 .st-dur.og{background:#eef3fb;border-color:#c2d6f2;color:#1e56a8}
 .st-dur.plain{background:#f1ede2;border-color:#e0d4bb;color:#6f6a5c}
 
+/* ===== ✏️ 장소 수정 (타임라인 버튼 + 모달) ===== */
+.st-edit{margin-left:2px;flex:none;align-self:flex-start;margin-top:1px;display:inline-flex;align-items:center;gap:2px;border:1px solid #d9ccb2;background:#fffdf7;color:#12315a;border-radius:8px;padding:2px 5px;font-size:10px;font-weight:900;line-height:1.35;white-space:nowrap;cursor:pointer;font-family:inherit}
+.st-edit:hover{border-color:#f2b27f;background:#fff3e3;color:#b0560f}
+.st-edit:focus-visible{outline:2px solid #f6a56a;outline-offset:1px}
+.st-edit[disabled]{opacity:.5;cursor:wait}
+.ep-overlay{position:fixed;inset:0;z-index:400;background:rgba(12,24,44,.62);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.ep-overlay[hidden]{display:none}
+.ep-shell{width:min(100%,520px);max-height:calc(100vh - 28px);overflow:auto;background:#fffdf7;border:1px solid #e2d6bd;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.42);display:flex;flex-direction:column}
+.ep-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px dashed #d9ccb2;position:sticky;top:0;background:#fffdf7;z-index:1;border-radius:18px 18px 0 0}
+.ep-head b{font-size:15px;font-weight:900;color:var(--navy);flex:1;min-width:0}
+.ep-x{width:30px;height:30px;border-radius:9px;border:1px solid #e0d4bb;background:#fff;color:#7b7566;display:grid;place-items:center;flex:none;padding:0}
+.ep-x:hover{background:#fff1e2;border-color:#f2b27f;color:#b0560f}
+.ep-body{padding:12px 14px 6px;display:flex;flex-direction:column;gap:10px}
+.ep-cur{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;background:#f7f2e6;border:1px solid #ece2cc;border-radius:12px}
+.ep-thumb{flex:none;width:100px;height:76px;border-radius:9px;border:1px solid #e0d4bb;background:#eee;padding:0;overflow:hidden;cursor:zoom-in;display:block}
+.ep-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ep-thumb:hover{border-color:#f2b27f;box-shadow:0 0 0 2px rgba(242,106,27,.25)}
+.ep-noph{flex:none;width:100px;height:76px;border-radius:9px;border:1px dashed #d9ccb2;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#9a9280;background:#fbf8f0;text-align:center;padding:4px}
+.ep-info{flex:1;min-width:0;font-size:11.5px;font-weight:800;color:#4c5567;line-height:1.45}
+.ep-info b{display:block;font-size:12.5px;font-weight:900;color:var(--navy);overflow-wrap:anywhere}
+.ep-info small{display:block;font-size:10.5px;color:#8a8069;font-weight:700;overflow-wrap:anywhere}
+.ep-info small.ep-orig{margin-top:2px;color:#6f6a5c}
+.ep-fld{display:flex;flex-direction:column;gap:3px}
+.ep-fld[hidden]{display:none}
+.ep-fld>span{font-size:11.5px;font-weight:900;color:#5d5a50;display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+.ep-fld>span i{font-style:normal;font-weight:800;font-size:10px;color:#b0560f;background:#fff1da;border:1px solid #ffd08f;border-radius:5px;padding:0 5px;line-height:1.5}
+.ep-fld>span i.opt{color:#8a8069;background:#f3efe3;border-color:#e0d4bb}
+.ep-fld input,.ep-fld textarea{font:inherit;font-size:13px;font-weight:800;border:1.5px solid #d9ccb2;border-radius:10px;padding:8px 10px;background:#fff;color:#182334;width:100%}
+.ep-fld textarea{resize:vertical;min-height:52px;line-height:1.4;font-weight:700}
+.ep-fld input:focus,.ep-fld textarea:focus{outline:2px solid #f6a56a;outline-offset:1px}
+.ep-fld small{font-size:10.5px;font-weight:700;color:#8a8069;line-height:1.35}
+.ep-err{display:none;font-size:11.5px;font-weight:800;color:#b3261e;background:#fdecea;border:1px solid #f5c2bc;border-radius:9px;padding:6px 9px;line-height:1.4;overflow-wrap:anywhere}
+.ep-err.on{display:block}
+.ep-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px 13px;position:sticky;bottom:0;background:#fffdf7;border-top:1px dashed #d9ccb2;border-radius:0 0 18px 18px}
+.ep-foot .btn{flex:0 0 auto;min-width:76px;justify-content:center}
+@media (max-width:600px){
+  .ep-overlay{padding:8px;align-items:flex-start}
+  .ep-shell{max-height:calc(100vh - 16px);border-radius:14px}
+  .ep-head{border-radius:14px 14px 0 0}
+  .ep-foot{border-radius:0 0 14px 14px}
+  .ep-foot .btn{flex:1 1 0}
+}
+/* 좁은 폭(≤460px): 장소 수정 버튼은 ✏️ 아이콘만(aria-label·title='장소 수정')으로 두어 경유지 글자가 잘리지 않게 */
+@media (max-width:460px){
+  .st-edit{padding:3px 4px}
+  .st-edit .se-t{display:none}
+  .step{gap:4px}
+  .st-ph{width:30px;height:30px}
+  .st-dur{padding:1px 5px;font-size:10px}
+}
+
 @media (max-width:600px){
   .wcard-head{flex-wrap:wrap;row-gap:5px}
 }
@@ -363,6 +414,7 @@ body.ph-lock{overflow:hidden}
 
 /* ===== 자동 번역 표시 (BN→KO / BN→EN 배지 · 원문 회색 줄) ===== */
 .tr-badge{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.2px;line-height:1.5;padding:0 5px;border-radius:5px;border:1px solid #b9d2f2;background:#eaf3ff;color:#1e56a8;vertical-align:1px;white-space:nowrap;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif}
+.tr-badge.ed{border-color:#b6e0c8;background:#e9f7ef;color:#17784a}
 .st-txt small.tr-orig{font-size:10px;font-weight:700;color:#a39a86;font-style:normal}
 .st-txt .st-remark{display:inline-block;font-size:10px;font-weight:900;color:#8a4d05;background:#fff1dc;border:1px solid #f0d3a9;border-radius:5px;padding:0 5px;line-height:1.5;margin-left:2px;white-space:nowrap;vertical-align:0}
 .dc-row .tr-orig{display:block;font-size:10.5px;font-weight:700;color:#a39a86;margin-top:1px;text-align:right;overflow-wrap:anywhere}
@@ -575,7 +627,7 @@ body.ph-lock{overflow:hidden}
   </section>
 
   <footer class="foot">
-    <span class="vb" data-i18n="verBadge">v2026.12.30 · Google 지도 · 시트 연동 · 자동 번역 · 사진</span>
+    <span class="vb" data-i18n="verBadge">v2026.12.31 · Google 지도 · 시트 연동 · 자동 번역 · 사진 · 장소 수정</span>
     <span data-i18n="footNote">BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)</span>
   </footer>
 </main>
@@ -607,6 +659,22 @@ body.ph-lock{overflow:hidden}
       <div class="ph-info"><b id="phCapTitle"></b><small id="phCapSub"></small></div>
       <a class="ph-open" id="phOpenLink" data-i18n="photoOpen" target="_blank" rel="noopener">원본 새 탭으로 열기 ↗</a>
     </div>
+  </div>
+</div>
+
+<div class="ep-overlay" id="epOverlay" hidden>
+  <div class="ep-shell" role="dialog" aria-modal="true" aria-labelledby="epTitle">
+    <div class="ep-head"><b id="epTitle">✏️ 장소 수정</b><button type="button" class="ep-x" id="epClose" data-i18n-aria="close" aria-label="닫기"><svg class="ic"><use href="#ic-close"/></svg></button></div>
+    <form id="epForm" autocomplete="off" novalidate>
+      <div class="ep-body">
+        <div class="ep-cur" id="epCur"></div>
+        <label class="ep-fld"><span><span data-i18n="epPlace">장소명 (코스 장소)</span> <i data-i18n="epReq">필수</i></span><input type="text" id="epPlace" list="epPlaceList" maxlength="80" data-i18n-ph="epPlacePh" placeholder="예: Main Laundry / 정비 작업장"><datalist id="epPlaceList"></datalist></label>
+        <label class="ep-fld"><span><span data-i18n="epPlaceKo">한국어 표시명</span> <i class="opt" data-i18n="epOpt">선택</i></span><input type="text" id="epPlaceKo" maxlength="80" data-i18n-ph="epPlaceKoPh" placeholder="비우면 자동 번역 — 한글로 입력하면 그대로 표시"><small data-i18n="epPlaceKoHint">한국어로 입력하면 화면·일일 운행 일지에 그대로 우선 표시됩니다</small></label>
+        <label class="ep-fld" id="epMemoFld"><span><span data-i18n="epMemo">작업 메모</span> <i class="opt" data-i18n="epOpt">선택</i></span><textarea id="epMemo" maxlength="500" rows="2" data-i18n-ph="epMemoPh" placeholder="작업 내용 메모 (선택)"></textarea></label>
+        <div class="ep-err" id="epErr" role="alert"></div>
+      </div>
+      <div class="ep-foot"><button type="button" class="btn" id="epCancel">취소</button><button type="submit" class="btn primary" id="epSave">저장</button></div>
+    </form>
   </div>
 </div>
 
@@ -764,6 +832,11 @@ function trBadgeFor(srcLang, lang){
   if(!s || s===target) return '';
   return s+'→'+target;
 }
+/* 번역 배지 HTML — 관리자가 직접 수정한 값은 초록색 `수정됨` 배지로 구분 */
+function trBadgeHtml(o){
+  if(!o || !o.badge) return '';
+  return ' <span class="tr-badge'+(o.edited?' ed':'')+'">'+esc(o.badge)+'</span>';
+}
 /* 원문 문자열 자체에서 감지 언어를 판단 (방글라어 > 한글 > 영문 > other) — 필드별 배지 정확도 */
 function trDetectLang(text){
   var s=String(text==null?'':text);
@@ -903,6 +976,18 @@ function trPickField(st, kind, lang){
   if(kind==='course') raw=st.building || zoneName(st.zone);
   else if(kind==='issue') raw=st.memo || '';
   else raw=st.remark || '';
+  /* 관리자가 직접 수정한 장소 — 자동 번역이 절대 덮어쓰지 않고 수정값을 우선 표시 */
+  if(kind==='course' && st.edited && st.building){
+    var eKo=String(st.courseKo||'').trim(), eEn=String(st.courseEn||'').trim();
+    var eVal=lk==='ko' ? (eKo || st.building) : (eEn || eKo || st.building);
+    return { raw:String(st.origCourse || raw), val:eVal, translated:false, edited:true, badge:T('editedBadge') };
+  }
+  /* 관리자가 직접 고친 작업 메모 */
+  if(kind==='issue' && st.memoEdited && st.memo){
+    var iKo=String(st.issueKo||'').trim(), iEn=String(st.issueEn||'').trim();
+    var iVal=lk==='ko' ? (iKo || st.memo) : (iEn || iKo || st.memo);
+    return { raw:String(st.origMemo!=null && st.origMemo!=='' ? st.origMemo : ''), val:iVal, translated:false, edited:true, badge:T('editedBadge') };
+  }
   if(kind==='course' && ZONE_MAP[st.zone] && !st.building) return { raw:zoneName(st.zone), val:zoneName(st.zone), translated:false, badge:'' };
   var tr = kind==='course' ? (lk==='en'? st.courseEn : st.courseKo)
          : kind==='issue'  ? (lk==='en'? st.issueEn  : st.issueKo)
@@ -918,6 +1003,12 @@ function trTripZone(tr, which, lang){
   var lk=trLangKey(lang||state.lang);
   var zoneId=which==='start'? tr.start.zone : (tr.end? tr.end.zone : '');
   var raw=zoneName(zoneId);
+  /* 관리자가 고친 출발 장소 — 원래 startZone(지도 좌표용)은 그대로 두고 표시만 바꿔 준다 */
+  if(which==='start' && tr.startPlace){
+    var sKo=String(tr.startPlaceKo||'').trim(), sEn=String(tr.startPlaceEn||'').trim();
+    var sVal=lk==='ko' ? (sKo || tr.startPlace) : (sEn || sKo || tr.startPlace);
+    return { raw:raw, val:sVal, translated:false, edited:true, badge:T('editedBadge') };
+  }
   if(!zoneId || ZONE_MAP[zoneId]) return { raw:raw, val:raw, translated:false, badge:'' };
   var trv=String(lk==='en'? (tr.courseEn||'') : (tr.courseKo||'')).trim();
   var parts=trv? trv.split(' → ') : [];
@@ -955,7 +1046,7 @@ ko:{
   mapTitle:'캠프 위성 지도', mapHint:'핀을 누르면 상세 카드 · 지도를 끌면 이동 · ▶ 동선 재생으로 차량이 이동',
   layerHybrid:'위성', layerRoad:'일반', layerCamp:'캠프 사진', layerFallbackNote:'캠프 위성 사진 표시 중 (타일 연결 대기)',
   hudLabel:'재생 시각', tlTitle:'개인별 일일 동선 타임라인', tlHint:'항목을 누르면 지도에서 해당 위치를 보여 줍니다',
-  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.30 · Google 지도 · 시트 연동 · 자동 번역 · 사진',
+  footNote:'BNCP 운행 현황 — Google 시트 실시간 연동 (오프라인 시 캠프 위성 사진과 로컬 저장 표시)', verBadge:'v2026.12.31 · Google 지도 · 시트 연동 · 자동 번역 · 사진 · 장소 수정',
   allWorkers:'전체 작업자', allZones:'전체 구역',
   running:'운행 중', ended:'운행 종료', onTrip:'운행 중', tripEnded:'운행 종료',
   tlStart:'출발', tlEnd:'운행 종료', tlLast:'운행 중 · 마지막 기록',
@@ -979,7 +1070,19 @@ ko:{
   dlReady:'기록 {n}건 · A4 1장 최대 20행 (행이 길면 다음 장으로 자동 분할)',
   dlPage:'{p} / {n} 쪽',
   dlVehicleLabel:'차량번호', dlDriverLabel:'운전자',
-  dlType_dredging:'준설 SW', dlType_water_tanker:'워터 탱크로리 WT', dlType_bus:'버스 BUS', dlType_heavy_equipment:'중장비 EQ', dlType_other:'기타 OTHER'
+  dlType_dredging:'준설 SW', dlType_water_tanker:'워터 탱크로리 WT', dlType_bus:'버스 BUS', dlType_heavy_equipment:'중장비 EQ', dlType_other:'기타 OTHER',
+  editedBadge:'수정됨', editPlace:'장소 수정', editPlaceAria:'장소 수정',
+  epTitleStop:'✏️ 장소 수정', epTitleStart:'✏️ 출발 장소 수정',
+  epPlace:'장소명 (코스 장소)', epReq:'필수', epOpt:'선택', epPlaceKo:'한국어 표시명', epMemo:'작업 메모',
+  epPlacePh:'예: Main Laundry / 정비 작업장', epPlaceKoPh:'비우면 자동 번역 — 한글로 입력하면 그대로 표시', epMemoPh:'작업 내용 메모 (선택)',
+  epPlaceKoHint:'한국어로 입력하면 화면·일일 운행 일지에 그대로 우선 표시됩니다',
+  epNoPhoto:'사진 없음', epOrig:'원문', epWorker:'작업자', epVehicle:'차량', epPhoto:'사진 크게 보기',
+  epSave:'저장', epSaving:'저장 중…', epSaved:'✅ 장소 수정 저장됨', epSavedStart:'✅ 출발 장소 수정 저장됨',
+  epSavedLegacy:'✅ 장소 수정 저장됨 — 새 Code.gs 재배포 후 한국어 표시명·수정 배지가 적용됩니다',
+  epRequiredMsg:'장소명을 입력해 주세요.', epFail:'저장하지 못했습니다 — {msg}',
+  epOffline:'오프라인 상태에서는 저장할 수 없습니다', epNotFound:'시트에서 해당 운행 기록을 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요',
+  epStopNotFound:'시트에서 해당 경유지를 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요',
+  epStartLegacy:'출발 장소 수정은 새 Code.gs 를 Apps Script 에 배포한 뒤 사용할 수 있습니다'
 },
 en:{
   brandSub:'Bismayah Camp Maintenance Portal', crumbHome:'Home', crumb:'Field Operations',
@@ -1006,7 +1109,7 @@ en:{
   mapTitle:'Camp Satellite Map', mapHint:'Tap a pin for details · drag to pan · Play route to watch vehicles move',
   layerHybrid:'Satellite', layerRoad:'Map', layerCamp:'Camp photo', layerFallbackNote:'Showing camp satellite photo (waiting for tiles)',
   hudLabel:'Playback time', tlTitle:'Daily route timeline by worker', tlHint:'Tap an item to focus it on the map',
-  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.30 · Google Maps · sheet sync · auto-translate · photos',
+  footNote:'BNCP Field Operations — live Google Sheets sync (camp photo and local data shown offline)', verBadge:'v2026.12.31 · Google Maps · sheet sync · auto-translate · photos · edit place',
   allWorkers:'All workers', allZones:'All zones',
   running:'On trip', ended:'Ended', onTrip:'On trip', tripEnded:'Trip ended',
   tlStart:'Start', tlEnd:'Trip end', tlLast:'On trip · last log',
@@ -1030,7 +1133,19 @@ en:{
   dlReady:'{n} record(s) · up to 20 rows per A4 page (long rows continue on the next page)',
   dlPage:'Page {p} / {n}',
   dlVehicleLabel:'Vehicle No.', dlDriverLabel:'Driver',
-  dlType_dredging:'Dredging SW', dlType_water_tanker:'Water Tanker WT', dlType_bus:'Bus BUS', dlType_heavy_equipment:'Heavy Equipment EQ', dlType_other:'Other OTHER'
+  dlType_dredging:'Dredging SW', dlType_water_tanker:'Water Tanker WT', dlType_bus:'Bus BUS', dlType_heavy_equipment:'Heavy Equipment EQ', dlType_other:'Other OTHER',
+  editedBadge:'Edited', editPlace:'Edit place', editPlaceAria:'Edit place',
+  epTitleStop:'✏️ Edit place', epTitleStart:'✏️ Edit start place',
+  epPlace:'Place (course stop)', epReq:'required', epOpt:'optional', epPlaceKo:'Korean label', epMemo:'Work memo',
+  epPlacePh:'e.g. Main Laundry', epPlaceKoPh:'Leave empty for auto-translate — Korean text is shown as typed', epMemoPh:'Work memo (optional)',
+  epPlaceKoHint:'Korean text entered here is shown first on screen and in the daily log',
+  epNoPhoto:'No photo', epOrig:'Original', epWorker:'Worker', epVehicle:'Vehicle', epPhoto:'View photo',
+  epSave:'Save', epSaving:'Saving…', epSaved:'✅ Place updated', epSavedStart:'✅ Start place updated',
+  epSavedLegacy:'✅ Place saved — redeploy the new Code.gs to keep the Korean label and edited badge',
+  epRequiredMsg:'Please enter the place name.', epFail:'Could not save — {msg}',
+  epOffline:'Cannot save while offline', epNotFound:'Trip not found in the sheet. Refresh and try again',
+  epStopNotFound:'Stop not found in the sheet. Refresh and try again',
+  epStartLegacy:'Editing the start place needs the new Code.gs deployed in Apps Script'
 }
 };
 var state={ lang:'ko', date:null, worker:'', vtype:'', vsub:'', mgmt:'', zone:'', selectedStopId:null, baseLayer:'hybrid', requestedBase:'hybrid', fallbackAuto:false };
@@ -1113,7 +1228,9 @@ function sheetToTrip(it){
     stops:stops, track:[], updatedAt:String(it.updatedAt||''),
     /* 자동 번역 컬럼 (새 Code.gs) — 기존 Code.gs 응답에는 없음(빈 문자열) → 원문 표시 폴백 */
     remark:String(it.remark||''), courseKo:String(it.courseKo||''), courseEn:String(it.courseEn||''),
-    issueKo:String(it.issueKo||''), issueEn:String(it.issueEn||''), remarkKo:String(it.remarkKo||''), remarkEn:String(it.remarkEn||''), srcLang:String(it.srcLang||'')
+    issueKo:String(it.issueKo||''), issueEn:String(it.issueEn||''), remarkKo:String(it.remarkKo||''), remarkEn:String(it.remarkEn||''), srcLang:String(it.srcLang||''),
+    /* 관리자 출발 장소 수정값 (새 Code.gs) — 구버전 응답에는 없음 → 빈 문자열 */
+    startPlace:String(it.startPlace||''), startPlaceKo:String(it.startPlaceKo||''), startPlaceEn:String(it.startPlaceEn||''), startPlaceKoUser:String(it.startPlaceKoUser||'')
   };
 }
 function sheetTripsFor(date){
@@ -1206,13 +1323,14 @@ function normalizeTrip(tr, date){
   var vnote=(vtype==='other' && tr.vehicleNote) ? String(tr.vehicleNote).slice(0,60) : '';
   var startZone=normZone(tr.start.zone);
   var endZone=tr.end? normZone(tr.end.zone) : '';
-  var t={ id:tr.id||('u_'+Math.random().toString(36).slice(2)), worker:tr.worker, vehicle:veh, vehicleMgmtNo:mgmt, vehicleType:vtype, vehicleSubtype:vsub, vehicleNote:vnote, date:date||tr.date||'', start:{t:tr.start.t||'--:--',zone:startZone,lat:tr.start.lat,lng:tr.start.lng}, end:tr.end?{t:tr.end.t||'--:--',zone:endZone,lat:tr.end.lat,lng:tr.end.lng}:null, stops:[], track:Array.isArray(tr.track)?tr.track:[], remark:tr.remark||'', courseKo:tr.courseKo||'', courseEn:tr.courseEn||'', issueKo:tr.issueKo||'', issueEn:tr.issueEn||'', remarkKo:tr.remarkKo||'', remarkEn:tr.remarkEn||'', srcLang:tr.srcLang||'' };
+  var t={ id:tr.id||('u_'+Math.random().toString(36).slice(2)), worker:tr.worker, vehicle:veh, vehicleMgmtNo:mgmt, vehicleType:vtype, vehicleSubtype:vsub, vehicleNote:vnote, date:date||tr.date||'', start:{t:tr.start.t||'--:--',zone:startZone,lat:tr.start.lat,lng:tr.start.lng}, end:tr.end?{t:tr.end.t||'--:--',zone:endZone,lat:tr.end.lat,lng:tr.end.lng}:null, stops:[], track:Array.isArray(tr.track)?tr.track:[], remark:tr.remark||'', courseKo:tr.courseKo||'', courseEn:tr.courseEn||'', issueKo:tr.issueKo||'', issueEn:tr.issueEn||'', remarkKo:tr.remarkKo||'', remarkEn:tr.remarkEn||'', srcLang:tr.srcLang||'', startPlace:tr.startPlace||'', startPlaceKo:tr.startPlaceKo||'', startPlaceEn:tr.startPlaceEn||'', startPlaceKoUser:tr.startPlaceKoUser||'' };
   var stops=Array.isArray(tr.stops)?tr.stops:[];
   stops.forEach(function(st){
     if(!st) return;
     var z=normZone(st.zone); var a=zoneAnchor(z); var dur=(st.durMin==null||st.durMin==='')?null:Math.max(0,+st.durMin);
     t.stops.push({ id:st.id||('s_'+Math.random().toString(36).slice(2)), t:st.t||'--:--', ts:st.ts||0, zone:z, building:st.building||'', memo:st.memo||'', remark:st.remark||'', photo:photoSrc(st)||null, photoDropped:!!st.photoDropped, photoRejected:!!st.photoRejected, photoTrimmed:!!st.photoTrimmed, photoOmitted:!!st.photoOmitted, lat:(st.lat!=null?+st.lat:a.lat), lng:(st.lng!=null?+st.lng:a.lng), durMin:isNaN(dur)?null:dur,
-      courseKo:st.courseKo||'', courseEn:st.courseEn||'', issueKo:st.issueKo||'', issueEn:st.issueEn||'', remarkKo:st.remarkKo||'', remarkEn:st.remarkEn||'', srcLang:st.srcLang||'' });
+      courseKo:st.courseKo||'', courseEn:st.courseEn||'', issueKo:st.issueKo||'', issueEn:st.issueEn||'', remarkKo:st.remarkKo||'', remarkEn:st.remarkEn||'', srcLang:st.srcLang||'',
+      edited:!!st.edited, editedAt:st.editedAt||'', origCourse:st.origCourse||'', placeKo:st.placeKo||'', memoEdited:!!st.memoEdited, origMemo:st.origMemo||'' });
   });
   return t;
 }
@@ -1347,10 +1465,10 @@ function setBaseLayer(kind, autoFallback){
     else fn.hidden=true;
   }
 }
-function pinIcon(color, num, selected, stopId){
+function pinIcon(color, num, selected, stopId, tip){
   return L.divIcon({
     className:'fleet-pin-wrap',
-    html:'<div class="fleet-pin'+(selected?' sel':'')+'" data-stop-id="'+esc(stopId)+'" style="--wc:'+color+'"><span class="pin-ring"></span><span class="pin-body">'+esc(String(num))+'</span><span class="pin-tri"></span></div>',
+    html:'<div class="fleet-pin'+(selected?' sel':'')+'" data-stop-id="'+esc(stopId)+'" title="'+esc(tip||'')+'" style="--wc:'+color+'"><span class="pin-ring"></span><span class="pin-body">'+esc(String(num))+'</span><span class="pin-tri"></span></div>',
     iconSize:[34,42], iconAnchor:[17,38]
   });
 }
@@ -1397,7 +1515,8 @@ function renderMap(model){
     pb.markers[w.name]=vm;
   });
   model.visible.forEach(function(s){
-    var m=L.marker([s.lat,s.lng],{icon:pinIcon(s.worker.color,s.num,state.selectedStopId===s.stop.id,s.stop.id),zIndexOffset:(state.selectedStopId===s.stop.id?900:500)});
+    var cs=trPickField(s.stop,'course');
+    var m=L.marker([s.lat,s.lng],{icon:pinIcon(s.worker.color,s.num,state.selectedStopId===s.stop.id,s.stop.id,'#'+s.num+' · '+s.stop.t+' · '+cs.val),zIndexOffset:(state.selectedStopId===s.stop.id?900:500)});
     m.on('click', function(){ selectStop(s.stop.id,{focus:false}); });
     m.addTo(groupPins);
   });
@@ -1486,6 +1605,10 @@ function gmLinkHtml(lat,lng,cls){
 function tripDeleteBtn(tr){
   return '<button type="button" class="trip-del" data-del-trip="'+esc(tr.id)+'" title="'+esc(T('delAria'))+'" aria-label="'+esc(T('delAria'))+'"><span aria-hidden="true">🗑️</span> '+esc(T('del'))+'</button>';
 }
+function placeEditBtn(kind, id){
+  var attr = kind==='start' ? ' data-edit-start="'+esc(id)+'"' : ' data-edit-stop="'+esc(id)+'"';
+  return '<button type="button" class="st-edit"'+attr+' aria-label="'+esc(T('editPlaceAria'))+'" title="'+esc(T('editPlaceAria'))+'"><span aria-hidden="true">✏️</span><span class="se-t"> '+esc(T('editPlace'))+'</span></button>';
+}
 function renderTimeline(model){
   var el=$('#timeline'); var html=''; var shown=0;
   var hasStopFilter=!!state.zone;
@@ -1500,7 +1623,7 @@ function renderTimeline(model){
       var chain='';
       var sp=tripStartPoint(tr);
       var sz=trTripZone(tr,'start');
-      chain += '<li class="step step-meta"><span class="st-dot"></span><span class="st-time">'+esc(tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlStart'))+'</b><small>'+esc(sz.val)+(sz.badge?' <span class="tr-badge">'+esc(sz.badge)+'</span>':'')+'</small>'+(sz.badge?'<small class="tr-orig" title="'+esc(sz.raw)+'">'+esc(T('trOrig'))+' · '+esc(sz.raw)+'</small>':'')+gmLinkHtml(sp.lat,sp.lng,'gm-mini')+'</span></li>';
+      chain += '<li class="step step-meta step-start"><span class="st-dot"></span><span class="st-time">'+esc(tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlStart'))+'</b><small>'+esc(sz.val)+trBadgeHtml(sz)+'</small>'+(sz.badge&&sz.raw?'<small class="tr-orig" title="'+esc(sz.raw)+'">'+esc(T('trOrig'))+' · '+(sz.edited?'Course ':'')+esc(sz.raw)+'</small>':'')+gmLinkHtml(sp.lat,sp.lng,'gm-mini')+'</span>'+placeEditBtn('start', tr.id)+'</li>';
       tr.stops.forEach(function(st){
         var item=wStops.filter(function(s){ return s.stop===st; })[0];
         if(!item) return;
@@ -1508,13 +1631,13 @@ function renderTimeline(model){
         var durTxt = item.dur==null ? T('ongoing') : fmtDurChip(item.dur);
         var pt=stopPoint(st);
         var subHtml = esc(iss.val || zoneName(st.zone));
-        if(iss.val){ if(iss.badge) subHtml += ' <span class="tr-badge">'+esc(iss.badge)+'</span>'; }
+        if(iss.val){ if(iss.badge) subHtml += trBadgeHtml(iss); }
         else { subHtml += ''; }
-        if(rm.val) subHtml += '<span class="st-remark">'+esc(rm.val)+'</span>'+(rm.badge?' <span class="tr-badge">'+esc(rm.badge)+'</span>':'');
+        if(rm.val) subHtml += '<span class="st-remark">'+esc(rm.val)+'</span>'+trBadgeHtml(rm);
         var origParts=[];
-        if(cs.badge) origParts.push('Course '+cs.raw);
-        if(iss.badge) origParts.push('Issue '+iss.raw);
-        if(rm.badge) origParts.push('Remark '+rm.raw);
+        if(cs.badge && cs.raw) origParts.push('Course '+cs.raw);
+        if(iss.badge && iss.raw) origParts.push('Issue '+iss.raw);
+        if(rm.badge && rm.raw) origParts.push('Remark '+rm.raw);
         var origHtml = origParts.length ? '<small class="tr-orig" title="'+esc(origParts.join(' / '))+' · '+esc(T('trOrig'))+'">'+esc(T('trOrig'))+' · '+esc(origParts.join(' / '))+'</small>' : '';
         var tip=[cs.val, iss.val, rm.val].filter(function(x){ return !!x; }).join(' · ');
         var pSrc=photoSrc(st);
@@ -1522,18 +1645,20 @@ function renderTimeline(model){
         chain += '<li class="step step-stop'+(state.selectedStopId===st.id?' sel':'')+'" data-stop-id="'+esc(st.id)+'" role="button" tabindex="0" title="'+esc(tip)+'">'
           + '<span class="st-num">'+item.num+'</span>'
           + '<span class="st-time">'+esc(st.t)+'</span>'
-          + '<span class="st-txt"><b>'+esc(cs.val)+(cs.badge?' <span class="tr-badge">'+esc(cs.badge)+'</span>':'')+'</b><small>'+subHtml+'</small>'+origHtml+gmLinkHtml(pt.lat,pt.lng,'gm-mini')+'</span>'
+          + '<span class="st-txt"><b>'+esc(cs.val)+trBadgeHtml(cs)+'</b><small>'+subHtml+'</small>'+origHtml+gmLinkHtml(pt.lat,pt.lng,'gm-mini')+'</span>'
           + phHtml
-          + '<span class="st-dur'+(item.dur==null?' og':'')+'">'+esc(durTxt)+'</span></li>';
+          + '<span class="st-dur'+(item.dur==null?' og':'')+'">'+esc(durTxt)+'</span>'
+          + placeEditBtn('stop', st.id)
+          + '</li>';
       });
       if(tr.end){
         var ep=tripEndPoint(tr);
         var ez=trTripZone(tr,'end');
-        chain += '<li class="step step-meta"><span class="st-dot sq"></span><span class="st-time">'+esc(tr.end.t)+'</span><span class="st-txt"><b>'+esc(T('tlEnd'))+'</b><small>'+esc(ez.val)+(ez.badge?' <span class="tr-badge">'+esc(ez.badge)+'</span>':'')+'</small>'+(ez.badge?'<small class="tr-orig" title="'+esc(ez.raw)+'">'+esc(T('trOrig'))+' · '+esc(ez.raw)+'</small>':'')+gmLinkHtml(ep.lat,ep.lng,'gm-mini')+'</span></li>';
+        chain += '<li class="step step-meta"><span class="st-dot sq"></span><span class="st-time">'+esc(tr.end.t)+'</span><span class="st-txt"><b>'+esc(T('tlEnd'))+'</b><small>'+esc(ez.val)+trBadgeHtml(ez)+'</small>'+(ez.badge&&ez.raw?'<small class="tr-orig" title="'+esc(ez.raw)+'">'+esc(T('trOrig'))+' · '+esc(ez.raw)+'</small>':'')+gmLinkHtml(ep.lat,ep.lng,'gm-mini')+'</span></li>';
       } else {
         var ls=tr.stops[tr.stops.length-1];
         var lcourse = ls ? trPickField(ls,'course') : trTripZone(tr,'start');
-        chain += '<li class="step step-meta"><span class="st-dot sq" style="animation:blink 1.4s infinite"></span><span class="st-time">'+esc(ls?ls.t:tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlLast'))+'</b><small>'+esc(lcourse.val)+(lcourse.badge?' <span class="tr-badge">'+esc(lcourse.badge)+'</span>':'')+'</small></span></li>';
+        chain += '<li class="step step-meta step-last"><span class="st-dot sq" style="animation:blink 1.4s infinite"></span><span class="st-time">'+esc(ls?ls.t:tr.start.t)+'</span><span class="st-txt"><b>'+esc(T('tlLast'))+'</b><small>'+esc(lcourse.val)+trBadgeHtml(lcourse)+'</small></span>'+(ls?placeEditBtn('stop', ls.id):placeEditBtn('start', tr.id))+'</li>';
       }
       if(multi){
         var spanTxt=esc(tr.start.t)+(tr.end? '–'+esc(tr.end.t) : ' · '+esc(T('tlLast')));
@@ -1647,6 +1772,239 @@ function confirmAndDeleteTrip(btn){
 }
 
 
+/* ---------- ✏️ 장소 수정 모달 (경유지 코스 장소 · 출발 장소) ---------- */
+var ep={ open:false, kind:'', tripId:'', stopId:'', saving:false };
+function epPresetsHtml(){
+  var seen={}, out=[];
+  ZONES.forEach(function(z){ if(z.code && !seen[z.code]){ seen[z.code]=1; out.push('<option value="'+esc(z.code)+'">'+esc(z.code+(z.kr && z.kr!==z.code ? ' · '+z.kr : ''))+'</option>'); } });
+  return out.join('');
+}
+function findTripById(id){
+  var list=tripsFor(state.date);
+  for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i];
+  return null;
+}
+function findStopContext(stopId){
+  var list=tripsFor(state.date);
+  for(var i=0;i<list.length;i++){
+    var stops=list[i].stops||[];
+    for(var j=0;j<stops.length;j++) if(stops[j] && stops[j].id===stopId) return { trip:list[i], stop:stops[j], idx:j };
+  }
+  return null;
+}
+function epShowErr(msg){
+  var el=$('#epErr'); if(!el) return;
+  el.textContent=msg||''; el.classList.toggle('on', !!msg);
+}
+function openPlaceEditor(kind, id){
+  if(ep.saving) return;
+  var tr=null, st=null, num=0;
+  if(kind==='start'){ tr=findTripById(id); if(!tr) return; }
+  else { var ctx=findStopContext(id); if(!ctx) return; tr=ctx.trip; st=ctx.stop; num=ctx.idx+1; }
+  ep.open=true; ep.kind=kind; ep.tripId=tr.id; ep.stopId=st? st.id : '';
+  var isStart=(kind==='start');
+  $('#epTitle').textContent=T(isStart?'epTitleStart':'epTitleStop');
+  var mg=String(tr.vehicleMgmtNo||'');
+  var vlabel=vehicleLabel((tr.vehicle && tr.vehicle!==mg)? tr.vehicle:'', mg) || tr.vehicle || '—';
+  var vtxt=vtypeText(tr.vehicleType||'bus', tr.vehicleSubtype||'', tr.vehicleNote||'');
+  var curHtml='';
+  if(isStart){
+    var sz=trTripZone(tr,'start');
+    curHtml='<div class="ep-info"><b>'+esc(T('tlStart'))+' · '+esc(tr.start.t)+' · '+esc(sz.val)+'</b>'
+      +'<small>'+esc(T('epWorker'))+' '+esc(tr.worker)+' · '+esc(T('epVehicle'))+' '+esc(vlabel)+' · '+esc(vtxt)+'</small>'
+      +'<small>'+esc(dateLabel(tr.date||state.date))+'</small>'
+      +(sz.raw?'<small class="ep-orig">'+esc(T('epOrig'))+' · '+esc(sz.raw)+'</small>':'')
+      +'</div>';
+    $('#epPlace').value=String(tr.startPlace || sz.val || '').trim();
+    $('#epPlaceKo').value=String(tr.startPlaceKoUser || '').trim();
+    $('#epMemoFld').hidden=true;
+  } else {
+    var cs=trPickField(st,'course'), iss=trPickField(st,'issue'), rm=trPickField(st,'remark');
+    var pSrc=photoSrc(st);
+    var thumb = pSrc ? '<button type="button" class="ep-thumb" data-ep-photo="'+esc(st.id)+'" title="'+esc(T('epPhoto'))+'" aria-label="'+esc(T('epPhoto'))+'"><img src="'+esc(pSrc)+'" alt=""></button>' : '<div class="ep-noph">'+esc(T('epNoPhoto'))+'</div>';
+    var orig=[]; if(cs.raw) orig.push('Course '+cs.raw); if(iss.raw) orig.push('Issue '+iss.raw); if(rm.raw) orig.push('Remark '+rm.raw);
+    curHtml=thumb+'<div class="ep-info"><b>#'+num+' · '+esc(st.t)+' · '+esc(cs.val)+'</b>'
+      +'<small>'+esc(T('epWorker'))+' '+esc(tr.worker)+' · '+esc(T('epVehicle'))+' '+esc(vlabel)+' · '+esc(vtxt)+'</small>'
+      +(orig.length?'<small class="ep-orig">'+esc(T('epOrig'))+' · '+esc(orig.join(' / '))+'</small>':'')
+      +(iss.val?'<small>'+esc(T('dcMemo'))+' · '+esc(iss.val)+'</small>':'')
+      +'</div>';
+    $('#epPlace').value=String(st.building || zoneName(st.zone) || '').trim();
+    $('#epPlaceKo').value=String(st.placeKo || '').trim();
+    $('#epMemo').value=String(st.memo || '').trim();
+    $('#epMemoFld').hidden=false;
+  }
+  $('#epCur').innerHTML=curHtml;
+  $('#epPlaceList').innerHTML=epPresetsHtml();
+  epShowErr('');
+  $('#epSave').disabled=false; $('#epSave').textContent=T('epSave');
+  $('#epOverlay').hidden=false;
+  setTimeout(function(){ try{ if(ep.open && !ep.saving) $('#epPlace').focus(); }catch(e){} }, 30);
+}
+function closePlaceEditor(){
+  if(ep.saving) return;
+  ep.open=false; ep.kind=''; ep.tripId=''; ep.stopId='';
+  $('#epOverlay').hidden=true;
+}
+function postJson(body){
+  var ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
+  var to=ctrl? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, SHEET_TIMEOUT_MS) : null;
+  var opts={ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body) };
+  if(ctrl) opts.signal=ctrl.signal;
+  return fetch(SHEET_ENDPOINT, opts).then(function(r){
+    if(!(r && r.ok)) throw new Error('HTTP '+(r && r.status));
+    return r.text();
+  }).then(function(txt){
+    if(to) clearTimeout(to);
+    var d; try{ d=JSON.parse(txt); }catch(e){ throw new Error('unexpected response'); }
+    return d;
+  }, function(err){ if(to) clearTimeout(to); throw err; });
+}
+function patchSheetStop(tripId, stopId, stop){
+  var found=false;
+  for(var i=0;i<SHEET.items.length;i++){
+    var it=SHEET.items[i]; if(String(it.tripId||'')!==String(tripId)) continue;
+    var arr=Array.isArray(it.stops)?it.stops:null; if(!arr) continue;
+    for(var j=0;j<arr.length;j++){
+      if(arr[j] && String(arr[j].id)===String(stopId)){
+        var merged={}; for(var k in arr[j]) if(Object.prototype.hasOwnProperty.call(arr[j],k)) merged[k]=arr[j][k];
+        for(var k2 in stop) if(Object.prototype.hasOwnProperty.call(stop,k2)) merged[k2]=stop[k2];
+        arr[j]=merged; found=true; break;
+      }
+    }
+  }
+  return found;
+}
+function patchSheetStart(tripId, d){
+  for(var i=0;i<SHEET.items.length;i++){ var it=SHEET.items[i]; if(String(it.tripId||'')===String(tripId)){ it.startPlace=d.startPlace||''; it.startPlaceKo=d.startPlaceKo||''; it.startPlaceEn=d.startPlaceEn||''; it.startPlaceKoUser=d.startPlaceKoUser||''; } }
+  for(var k=0;k<SHEET.trips.length;k++){ var tr=SHEET.trips[k]; if(tr.id===tripId){ tr.startPlace=d.startPlace||''; tr.startPlaceKo=d.startPlaceKo||''; tr.startPlaceEn=d.startPlaceEn||''; tr.startPlaceKoUser=d.startPlaceKoUser||''; } }
+}
+function localCourseVals(place, placeKo){
+  var d=trDetectLang(place);
+  var ko=placeKo || (d==='ko' ? place : (d==='bn' && trGlossaryText(place,'ko').hit ? trGlossaryText(place,'ko').text : place));
+  var en=(d==='en' ? place : (d==='bn' && trGlossaryText(place,'en').hit ? trGlossaryText(place,'en').text : place));
+  return {ko:ko, en:en};
+}
+function patchLocalStoreStart(tripId, place, placeKo){
+  var cv=localCourseVals(place, placeKo), n=0;
+  for(var d in store.days){ var trs=(store.days[d]&&store.days[d].trips)||[]; for(var i=0;i<trs.length;i++){ if(trs[i] && trs[i].id===tripId){ trs[i].startPlace=place; trs[i].startPlaceKo=cv.ko; trs[i].startPlaceEn=cv.en; n++; } } }
+  if(n) try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+  return n;
+}
+function patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged){
+  var cv=localCourseVals(place, placeKo), n=0;
+  for(var d in store.days){
+    var trs=(store.days[d]&&store.days[d].trips)||[];
+    for(var i=0;i<trs.length;i++){
+      var tr=trs[i]; if(!tr || tr.id!==tripId) continue;
+      var arr=Array.isArray(tr.stops)?tr.stops:[];
+      for(var j=0;j<arr.length;j++){
+        var st=arr[j]; if(!st || st.id!==stopId) continue;
+        if(!st.edited) st.origCourse=st.building||'';
+        st.building=place; st.courseKo=cv.ko; st.courseEn=cv.en; st.placeKo=placeKo; st.edited=true; st.editedAt=new Date().toISOString();
+        if(memoChanged){
+          if(!st.memoEdited) st.origMemo=st.memo||'';
+          st.memo=memo;
+          var md=trDetectLang(memo);
+          var gko=(md==='bn' && trGlossaryText(memo,'ko').hit) ? trGlossaryText(memo,'ko').text : memo;
+          var gen=(md==='bn' && trGlossaryText(memo,'en').hit) ? trGlossaryText(memo,'en').text : memo;
+          st.issueKo=(md==='ko')? memo : gko; st.issueEn=(md==='en')? memo : gen; st.memoEdited=true;
+        }
+        n++;
+      }
+    }
+  }
+  if(n) try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+  return n;
+}
+function legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done, fail){
+  var rawStop=null, rawTrip=null;
+  for(var i=0;i<SHEET.items.length;i++){
+    var it=SHEET.items[i]; if(String(it.tripId||'')!==String(tripId)) continue;
+    rawTrip=it; var arr=Array.isArray(it.stops)?it.stops:[];
+    for(var j=0;j<arr.length;j++){ if(arr[j] && String(arr[j].id)===String(stopId)){ rawStop=arr[j]; break; } }
+  }
+  if(!rawStop){ fail(T('epStopNotFound')); return; }
+  var payload={};
+  ['id','ts','t','zone','building','type','status','memo','remark','lat','lng','durMin','photo','photoFileId'].forEach(function(k){ if(rawStop[k]!==undefined && rawStop[k]!==null) payload[k]=rawStop[k]; });
+  payload.building=place;
+  if(memoChanged) payload.memo=memo;
+  var item={ id:'edit_'+stopId+'_'+Date.now(), kind:'stop', tripId:tripId, date:(rawTrip&&rawTrip.date)||state.date, ts:payload.ts||Date.now(), t:payload.t||'', payload:{ stop:payload, distanceKm:(rawTrip&&rawTrip.distanceKm!=null)? rawTrip.distanceKm : 0 } };
+  /* 구버전 Code.gs(updateStopPlace 없음) 폴백 — vehicleSync 로 같은 stop.id 를 덮어쓰고 나머지 필드·사진·좌표·거리 보존.
+     구버전은 자동 번역만 하므로 edited 표시·한국어 표시명은 새 Code.gs 배포 후에 유지된다. */
+  postJson({ action:'vehicleSync', item:item }).then(function(d){
+    if(d && d.ok===true && d.saved===true){
+      var optimistic={ building:place, courseKo:(placeKo || place), courseEn:place, edited:false, origCourse:'' };
+      if(memoChanged){ optimistic.memo=memo; optimistic.issueKo=(trDetectLang(memo)==='ko')?memo:''; optimistic.issueEn=(trDetectLang(memo)==='en')?memo:''; }
+      patchSheetStop(tripId, stopId, optimistic);
+      done(); closePlaceEditor(); render();
+      toast(placeKo ? T('epSavedLegacy') : T('epSaved'));
+      fetchSheet();
+      return;
+    }
+    fail((d && (d.message||d.error)) || 'error');
+  }, function(err){ fail(String((err && err.message) || err || 'network')); });
+}
+function submitPlaceEdit(){
+  if(!ep.open || ep.saving) return;
+  var place=String($('#epPlace').value||'').trim();
+  var placeKo=String($('#epPlaceKo').value||'').trim();
+  if(!place){ epShowErr(T('epRequiredMsg')); try{ $('#epPlace').focus(); }catch(e){} return; }
+  var tripId=ep.tripId, stopId=ep.stopId, isStart=(ep.kind==='start');
+  var tr=findTripById(tripId); if(!tr){ epShowErr(T('epNotFound')); return; }
+  if(typeof navigator!=='undefined' && navigator.onLine===false){ epShowErr(T('epOffline')); return; }
+  var memoChanged=false, memo='';
+  if(!isStart){
+    var ctx=findStopContext(stopId); if(!ctx){ epShowErr(T('epStopNotFound')); return; }
+    memo=String($('#epMemo').value||'').trim();
+    memoChanged=(memo!==String(ctx.stop.memo||'').trim());
+  }
+  ep.saving=true; epShowErr('');
+  var btn=$('#epSave'); btn.disabled=true; btn.textContent=T('epSaving');
+  function done(){ ep.saving=false; var b=$('#epSave'); if(b){ b.disabled=false; b.textContent=T('epSave'); } }
+  function fail(msg, code){
+    done();
+    if(code==='not_found') msg=T('epNotFound');
+    else if(code==='stop_not_found') msg=T('epStopNotFound');
+    var txt=T('epFail',{msg:msg});
+    epShowErr(txt); toast(txt);
+  }
+  if(!isSheetTrip(tr)){
+    if(isStart) patchLocalStoreStart(tripId, place, placeKo);
+    else patchLocalStoreStop(tripId, stopId, place, placeKo, memo, memoChanged);
+    done(); closePlaceEditor(); render();
+    toast(T(isStart?'epSavedStart':'epSaved'));
+    return;
+  }
+  if(isStart){
+    postJson({ action:'updateStartPlace', tripId:tripId, place:place, placeKo:placeKo }).then(function(d){
+      if(d && d.ok===true && d.saved===true){
+        patchSheetStart(tripId, d);
+        done(); closePlaceEditor(); render();
+        toast(T('epSavedStart'));
+        fetchSheet();
+        return;
+      }
+      if(d && d.error==='unknown action'){ fail(T('epStartLegacy')); return; }
+      if(d && d.error==='not_found'){ fail(d.message||d.error, 'not_found'); return; }
+      fail((d && (d.message||d.error)) || 'error');
+    }, function(err){ fail(String((err && err.message) || err || 'network')); });
+    return;
+  }
+  postJson({ action:'updateStopPlace', tripId:tripId, stopId:stopId, place:place, placeKo:placeKo, memo:memo, memoChanged:memoChanged }).then(function(d){
+    if(d && d.ok===true && d.saved===true && d.stop){
+      patchSheetStop(tripId, stopId, d.stop);
+      done(); closePlaceEditor(); render();
+      toast(T('epSaved'));
+      fetchSheet();
+      return;
+    }
+    if(d && d.error==='unknown action'){ legacyStopSave(tripId, stopId, place, placeKo, memo, memoChanged, done, fail); return; }
+    if(d && d.error==='not_found'){ fail(d.message||d.error, 'not_found'); return; }
+    if(d && d.error==='stop_not_found'){ fail(d.message||d.error, 'stop_not_found'); return; }
+    fail((d && (d.message||d.error)) || 'error');
+  }, function(err){ fail(String((err && err.message) || err || 'network')); });
+}
+
 /* ---------- 상세 카드 ---------- */
 function renderDetail(s, model){
   var st=s.stop, tr=s.trip, w=s.worker;
@@ -1663,7 +2021,7 @@ function renderDetail(s, model){
       ? '<button type="button" class="dc-ph-btn" data-photo-open="'+esc(st.id)+'" aria-label="'+esc(T('photoView'))+'"><img data-photo-img src="'+esc(pSrc)+'" loading="lazy" alt=""><span class="dc-zoom">🔍 '+esc(T('photoZoom'))+'</span></button><div class="dc-nophoto" hidden>'+esc(T('noPhoto'))+'</div>'
       : '<div class="dc-nophoto">'+esc(T('noPhoto'))+'</div>');
   var dcs=trPickField(st,'course'), dci=trPickField(st,'issue'), dcr=trPickField(st,'remark');
-  var dcHeadCourse=esc(dcs.val)+(dcs.badge?' <span class="tr-badge">'+esc(dcs.badge)+'</span>':'');
+  var dcHeadCourse=esc(dcs.val)+trBadgeHtml(dcs);
   dc.innerHTML =
     '<div class="dc-head">'
     + '<span class="dc-pin">'+s.num+'</span>'
@@ -1675,11 +2033,11 @@ function renderDetail(s, model){
     + '<div class="dc-ph">'+photo+'</div>'
     + '<div class="dc-info"><div class="dc-grid">'
     + '<div class="dc-row"><span>'+esc(T('dcTime'))+'</span><b>'+esc(st.t)+' <em>('+esc(T('dwell'))+' '+esc(durTxt)+')</em></b></div>'
-    + '<div class="dc-row"><span>'+esc(T('dcZone'))+'</span><b>'+esc(dcs.val)+(dcs.badge?' <span class="tr-badge">'+esc(dcs.badge)+'</span>':'')+'</b>'+(dcs.badge?'<small class="tr-orig" title="'+esc(dcs.raw)+'">'+esc(T('trOrig'))+' · '+esc(dcs.raw)+'</small>':'')+'</div>'
+    + '<div class="dc-row"><span>'+esc(T('dcZone'))+'</span><b>'+esc(dcs.val)+trBadgeHtml(dcs)+'</b>'+(dcs.badge&&dcs.raw?'<small class="tr-orig" title="'+esc(dcs.raw)+'">'+esc(T('trOrig'))+' · '+(dcs.edited?'Course ':'')+esc(dcs.raw)+'</small>':'')+'</div>'
     + '<div class="dc-row span2"><span>'+esc(T('dcVType'))+'</span><b>'+esc(vtypeText(vt, vs, vn))+'</b></div>'
     + '<div class="dc-row span2"><span>'+esc(T('dcMgmt'))+'</span><b>'+esc(mg||'—')+'</b></div>'
-    + '<div class="dc-row span2 memo"><span>'+esc(T('dcMemo'))+'</span><p>'+esc(dci.val||'—')+(dci.badge?' <span class="tr-badge">'+esc(dci.badge)+'</span>':'')+'</p>'+(dci.badge?'<small class="tr-orig" title="'+esc(dci.raw)+'">'+esc(T('trOrig'))+' · '+esc(dci.raw)+'</small>':'')+'</div>'
-    + '<div class="dc-row span2 memo"><span>'+esc(T('dcRemark'))+'</span><p>'+esc(dcr.val||'—')+(dcr.badge?' <span class="tr-badge">'+esc(dcr.badge)+'</span>':'')+'</p>'+(dcr.badge?'<small class="tr-orig" title="'+esc(dcr.raw)+'">'+esc(T('trOrig'))+' · '+esc(dcr.raw)+'</small>':'')+'</div>'
+    + '<div class="dc-row span2 memo"><span>'+esc(T('dcMemo'))+'</span><p>'+esc(dci.val||'—')+trBadgeHtml(dci)+'</p>'+(dci.badge&&dci.raw?'<small class="tr-orig" title="'+esc(dci.raw)+'">'+esc(T('trOrig'))+' · '+(dci.edited?'Issue ':'')+esc(dci.raw)+'</small>':'')+'</div>'
+    + '<div class="dc-row span2 memo"><span>'+esc(T('dcRemark'))+'</span><p>'+esc(dcr.val||'—')+trBadgeHtml(dcr)+'</p>'+(dcr.badge&&dcr.raw?'<small class="tr-orig" title="'+esc(dcr.raw)+'">'+esc(T('trOrig'))+' · '+(dcr.edited?'Remark ':'')+esc(dcr.raw)+'</small>':'')+'</div>'
     + '<div class="dc-row span2"><span>'+esc(T('dcGps'))+'</span><b>'+(+lat).toFixed(5)+', '+(+lng).toFixed(5)+'</b></div>'
     + '<div class="dc-row span2" style="display:block">'+gmLinkHtml(lat,lng,'gm-link')+'</div>'
     + '</div></div></div>';
@@ -2063,6 +2421,7 @@ function applyStatic(){
   document.documentElement.lang = state.lang==='ko' ? 'ko' : 'en';
   $$('[data-i18n]').forEach(function(el){ var k=el.getAttribute('data-i18n'); var s=T(k); if(s!=='') el.textContent=s; });
   $$('[data-i18n-ph]').forEach(function(el){ var k=el.getAttribute('data-i18n-ph'); var s=T(k); if(s) el.setAttribute('placeholder', s); });
+  $$('[data-i18n-aria]').forEach(function(el){ var k=el.getAttribute('data-i18n-aria'); var s=T(k); if(s) el.setAttribute('aria-label', s); });
   $$('#langSwitch button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-lang')===state.lang); });
   var fn=$('#fallbackNote'); if(fn && !fn.hidden) fn.textContent=T(state.fallbackAuto?'layerFallbackNote':'layerCamp');
 }
@@ -2123,6 +2482,14 @@ function bind(){
   $('#phOverlay').addEventListener('click', function(e){ if(e.target===this) closePhotoLightbox(); });
   $('#phClose').addEventListener('click', closePhotoLightbox);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && lb.open) closePhotoLightbox(); });
+
+  /* ✏️ 장소 수정 모달 */
+  $('#epForm').addEventListener('submit', function(e){ e.preventDefault(); submitPlaceEdit(); });
+  $('#epCancel').addEventListener('click', closePlaceEditor);
+  $('#epClose').addEventListener('click', closePlaceEditor);
+  $('#epOverlay').addEventListener('click', function(e){ if(e.target===this) closePlaceEditor(); });
+  $('#epOverlay').addEventListener('keydown', function(e){ if(e.key==='Escape' && ep.open && !lb.open){ e.stopPropagation(); closePlaceEditor(); } });
+  $('#epCur').addEventListener('click', function(e){ var b=e.target.closest ? e.target.closest('[data-ep-photo]') : null; if(b){ e.preventDefault(); openPhotoLightbox(b.getAttribute('data-ep-photo')); } });
   document.addEventListener('error', function(e){
     var t=e.target; if(!t || t.tagName!=='IMG') return;
     if(t.id==='phImg'){ t.hidden=true; var pe=$('#phErr'); if(pe) pe.classList.add('on'); return; }
@@ -2155,11 +2522,16 @@ function bind(){
     if(phb){ e.preventDefault(); e.stopPropagation(); openPhotoLightbox(phb.getAttribute('data-photo-open')); return; }
     var db=e.target.closest ? e.target.closest('[data-del-trip]') : null;
     if(db){ e.preventDefault(); confirmAndDeleteTrip(db); return; }
+    var esb=e.target.closest ? e.target.closest('[data-edit-stop]') : null;
+    if(esb){ e.preventDefault(); e.stopPropagation(); openPlaceEditor('stop', esb.getAttribute('data-edit-stop')); return; }
+    var est=e.target.closest ? e.target.closest('[data-edit-start]') : null;
+    if(est){ e.preventDefault(); e.stopPropagation(); openPlaceEditor('start', est.getAttribute('data-edit-start')); return; }
     if(e.target.closest && e.target.closest('a')) return;
     var li=e.target.closest ? e.target.closest('[data-stop-id]') : null;
     if(li) selectStop(li.getAttribute('data-stop-id'), {focus:true});
   });
   $('#timeline').addEventListener('keydown', function(e){
+    if(e.target.closest && e.target.closest('.st-edit')) return;
     var phb=e.target.closest ? e.target.closest('[data-photo-open]') : null;
     if(phb && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); openPhotoLightbox(phb.getAttribute('data-photo-open')); return; }
     if(e.target.closest && e.target.closest('[data-del-trip]')) return;

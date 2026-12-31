@@ -35,6 +35,14 @@
   - 타임라인·상세 카드가 KR 모드면 `*Ko`, EN 모드면 `*En`을 우선 표시하고, 번역본이 원문과 다르면 작은 배지(`BN→KO` / `BN→EN` 등) + 원문 회색 줄을 함께 보여 줍니다.
   - **`📋 일일 운행 일지`** 버튼: 한화 양식 그대로 `No. | Course | Issue | Time | Remark` 20행 고정(20건 초과 시 다음 장 + 헤더 반복), 차종별 헤더 색·제목(SW 주황 `Daily waste water recovery vehicle operation` / WT 초록 `Daily Water tank transport vehicle operation` / BUS 파랑 `Daily Bus operation` / EQ 앰버 `Daily Heavy Equipment operation` / OTHER 슬레이트 `Daily Vehicle operation`), 날짜·차종·차량번호·표시 언어(EN/KO) 필터, Hanwha 로고, 하단 차량번호·운전자 요약, **`🖨️ A4 인쇄`**(A4 세로 1장 꽉 채움, UI 숨김).
 
+## 2026-12-31 수정 — ✏️ 장소 수정 (관리자 · 코스 장소·출발 장소)
+
+- 타임라인 각 행(출발 / 번호 스톱 ① ② ③… / 운행 중 · 마지막 기록) 오른쪽에 **`✏️ 장소 수정`** 버튼을 추가했습니다(좁은 폭 ≤460px 에서는 ✏️ 아이콘만).
+- 버튼을 누르면 현재 사진 썸네일·시각·작업자·차량·원문을 보며 **장소명(필수)·한국어 표시명(선택)·작업 메모(선택)** 를 고치는 모달이 열립니다. 장소명은 캠프 장소 14곳 프리셋(datalist)에서 고르거나 직접 입력할 수 있습니다.
+- 저장하면 구글 시트에 반영되고 타임라인(출발·번호 스톱·마지막 기록)·지도 마커 툴팁·상세 카드·일일 운행 일지(EN/KO)에 즉시 다시 그려집니다. 관리자가 고친 값은 자동 번역이 덮어쓰지 않고 초록 **`수정됨`** 배지로 구분되며, 원문(`원문 · Course …`)은 함께 남습니다.
+- `Code.gs` 에 **`updateStopPlace`**(스톱 장소·메모만 수정, 사진 URL·photoFileId·좌표·시각·구역·거리 등 나머지 필드 보존) · **`updateStartPlace`**(출발 장소 표시만 수정 — 지도 좌표용 `startZone` 은 그대로) 두 액션과 시트 열 4개(`startPlace` · `startPlaceKo` · `startPlaceEn` · `startPlaceKoUser`)를 추가했습니다(뒤에 붙으므로 기존 24열 행과 호환).
+- **새 `Code.gs`를 Apps Script에 붙여넣고 새 버전으로 배포해야 출발 장소 수정·`수정됨` 표시·한국어 표시명 고정이 켜집니다.** 구버전 배포에서는 스톱 장소 수정만 `vehicleSync`(같은 stop.id 덮어쓰기, 나머지 필드 보존)로 간이 저장되고(자동 번역으로 표시), 출발 장소 수정은 재배포 안내로 막힙니다.
+
 ## 상태
 
 - ✅ **실시간 시트 연동** — 전용 Apps Script Web App `/exec` 주소가 `index.html`(`GET ?action=listTrips` · `POST action=deleteTrip`)과 `tcn-vehicle-checkin.html`(`POST action=vehicleSync`)에 연결되어 있습니다. 기존 `ping`·`listTrips`·`vehicleSync`는 그대로이며 `deleteTrip`만 새로 추가됐습니다.
@@ -62,7 +70,7 @@ assets/leaflet/images/layers-2x.png
 ## Apps Script 설정 (다른 시트로 옮길 때만)
 
 1. 새 Google 스프레드시트 → `확장 프로그램 → Apps Script` 에 이 저장소의 `Code.gs`를 붙여넣고 저장합니다.
-2. `setup()`을 한 번 실행해 `VehicleTrips` 시트(머리글 24열 — 기존 16열 + 자동 번역 8열)를 만들고 권한을 승인합니다.
+2. `setup()`을 한 번 실행해 `VehicleTrips` 시트(머리글 28열 — 기존 16열 + 자동 번역 8열 + 관리자 출발 장소 4열)를 만들고 권한을 승인합니다.
 3. `배포 → 새 배포 → 웹 앱`(실행: 나 · 액세스: 모든 사용자)으로 배포한 뒤, 그 `/exec` URL을 `index.html`의 `SHEET_ENDPOINT`와 `tcn-vehicle-checkin.html`의 `SYNC_ENDPOINT`에 함께 넣습니다.
 
 ## 파일
@@ -71,6 +79,6 @@ assets/leaflet/images/layers-2x.png
 |---|---|
 | `index.html` | 운행 현황 대시보드 (Leaflet Google 지도 · 차량 5종 · 중장비 세부 5종 · 관리번호 검색 · 타임라인/재생 · 시트 실시간 합산) |
 | `tcn-vehicle-checkin.html` | 작업자 체크인 (운행 시작 → 도착·사진·내용 기록 → 다시 출발 반복 → 운행 종료 · 오프라인 대기함 · 시트 전송) |
-| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
+| `Code.gs` | 전용 Apps Script 백엔드 — `ping` · `listTrips` · `vehicleSync` · `deleteTrip` · `updateStopPlace` · `updateStartPlace` + 자동 번역(`LanguageApp.translate`) · `translateExistingTrips()` (VehicleTrips 시트) |
 | `assets/camp-satellite.jpg` | 첨부 캠프 위성 지도 — 타일 차단/오프라인 폴백 |
 | `assets/leaflet/` | Leaflet 1.9.4 로컬 사본 (JS·CSS·이미지) |
